@@ -8,6 +8,19 @@ const env = (k, d = '') => (globalThis.Netlify?.env?.get(k) ?? process.env[k] ??
 const DAILY_LIMIT = () => +(env('DAILY_MESSAGE_LIMIT', '60'));
 const MODEL = () => env('CLAUDE_MODEL', 'claude-haiku-5-5');
 const FOUNDERS = () => env('FOUNDER_EMAILS', '1330s2289@utas.edu.om').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+const isKey = (v) => typeof v === 'string' && v.startsWith('sk-ant-') && v.length > 40;
+// The key may be saved under any name in the host's settings, so take the first
+// value that actually looks like an Anthropic key.
+const apiKey = () => {
+  for (const n of ['ANTHROPIC_API_KEY', 'waqt', 'WAQT', 'CLAUDE_API_KEY', 'ANTHROPIC_KEY']) {
+    const v = env(n);
+    if (isKey(v)) return v;
+  }
+  try {
+    for (const v of Object.values(process.env)) if (isKey(v)) return v;
+  } catch {}
+  return '';
+};
 const DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -151,8 +164,8 @@ ${refs}
 
 === STUDENT DETAILS ===
 ${planText(plan)}`;
-  const key = env('ANTHROPIC_API_KEY');
-  if (!key) throw Object.assign(new Error('ANTHROPIC_API_KEY is not set'), { code: 'no_key' });
+  const key = apiKey();
+  if (!key) throw Object.assign(new Error('No Anthropic API key is set'), { code: 'no_key' });
   const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
