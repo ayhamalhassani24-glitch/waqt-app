@@ -7,14 +7,13 @@
 [functions]
   node_bundler = "esbuild"
 
-# The website was written for Azure-style sign-in links; send them to Microsoft sign-in.
 [[redirects]]
-  from = "/.auth/login/*"
+  from = "/login"
   to = "/login.html"
   status = 302
 
 [[redirects]]
-  from = "/.auth/logout"
+  from = "/logout"
   to = "/logout.html"
   status = 302
 

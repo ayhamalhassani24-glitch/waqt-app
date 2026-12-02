@@ -1,113 +1,167 @@
-# Waqt: website, AI agent and Teams app
+# Waqt — complete project
 
-Waqt is a study planner for UTAS students with two options:
+Waqt is an AI study planner for students at the University of Technology and
+Applied Sciences (UTAS), Oman. This folder is the whole product: the website,
+the backend, the AI agent's knowledge, the logo and these instructions.
 
-- **Plan my week**: students add tasks and study hours, and Waqt builds a timetable that checks every deadline.
-- **AI agent**: a chat that answers study-planning questions using Waqt's agent instructions and skill files.
+**Live site:** https://waqt-utas.netlify.app
+**Code:** https://github.com/ayhamalhassani24-glitch/waqt-app
 
-Students **sign in with their UTAS Microsoft (Outlook) account**. The first sign-in creates their Waqt account automatically. Their plan and every chat are saved, so they can sign in from any device or from Microsoft Teams and carry on.
+## The Waqt team
 
-## What's in this folder
-
-| Folder or file | What it is |
+| Founder | Role |
 |---|---|
-| `frontend/` | The website: `index.html`, logo, sign-in pages for Teams, privacy and terms pages, and `staticwebapp.config.json` (sign-in and security settings) |
-| `api/` | The backend (Azure Functions). It saves plans and chats and talks to Claude for the AI agent |
-| `api/src/lib/kb.json` | Waqt's knowledge: your agent instructions and the 3 skill files, split into 64 sections |
-| `teams/` | The Teams app: `manifest.json` and the two icons (kept out of GitHub; Claude gives you the ready zip) |
-| `dev-server.js` | Lets you test everything on your own computer |
+| Ayham Anwar Alhassani | Co-founder · contact (1330s2289@utas.edu.om) |
+| Ibthal Yasser Alhussaini | Co-founder |
+| Hawraa Bader Alaamri | Co-founder |
+| Hind Hilal Alharthi | Co-founder |
+| Hamza Khalid Alhousni | Co-founder |
 
-## What you need
+---
 
-1. **A Microsoft Azure account.** Students can usually get free Azure credit through Azure for Students using a university email. Check Microsoft's current offer.
-2. **A GitHub account.** Azure deploys the website from GitHub.
-3. **A Claude API key** from the Anthropic Console (console.anthropic.com). This pays for the AI agent's answers.
-4. **For all UTAS students in Teams: UTAS IT.** Only a Teams admin can publish an app to everyone in the university.
+## 1. What Waqt does
 
-## Step 1: Create storage for saved plans and chats
+### Option 1 — Plan my week
+Three numbered boxes, in order:
 
-1. In the Azure portal, create a **Storage account** (Standard, LRS is enough).
-2. Open it, go to **Access keys**, and copy the **Connection string**. You'll paste it in Step 3.
+1. **Your study time** — hours per day, start date, which days you study.
+2. **Your tasks** — course, type, task, deadline, hours needed, difficulty.
+3. **Your weekly plan** — built automatically and updated as you type.
 
-## Step 2: Put the website online
+The planner splits big tasks into sessions of up to 2 hours, orders them by
+deadline and then difficulty, never books more than the daily limit, and never
+schedules study on or after a deadline day. The **deadline check** table shows,
+for each task: hours needed, study time available before the deadline, hours
+planned, and whether it fits or is at risk.
 
-1. Upload this whole folder to a new GitHub repository.
-2. In the Azure portal, create a **Static Web App**:
-   - Plan: **Free** (or **Standard**; see Step 6)
-   - Source: **GitHub**, pick your repository and branch
-   - App location: `frontend`
-   - Api location: `api`
-   - Output location: leave empty
-3. Azure builds the site and gives you an address like `https://happy-river-123.azurestaticapps.net`. Write it down.
+Take the plan away as **PDF, Excel, PowerPoint, CSV, print, or email**.
 
-## Step 3: Add the settings
+### Option 2 — Ask the AI agent
+A chat powered by Claude, answering only from Waqt's own agent instructions and
+skill files (64 sections in `api/src/lib/kb.json`). It sees the tasks from
+Option 1. Students never see the sources — only the answer.
 
-In your Static Web App, open **Environment variables** (or **Configuration**) and add:
+Under **every** answer there are buttons: Copy, PDF, Excel, PowerPoint and
+"Email it to me", plus a **"Was this helpful?"** star rating. Ratings and
+feedback go straight to the founder desk.
 
-| Name | Value |
+### Accounts
+Students sign up with a UTAS email and a password. Plans and chats are saved to
+the account and open on any device. Passwords are stored only as a salted
+scrypt hash. Sessions last 30 days. After 10 wrong passwords an account locks
+for 15 minutes.
+
+### Founder access
+The account **1330s2289@utas.edu.om** sees a private **Founder desk** on the
+feedback section: every rating and message, who sent it, average stars, number
+of students, and a CSV download. No other account can load it — the backend
+checks the email on every request.
+
+---
+
+## 2. What is in this folder
+
+| Path | What it is |
 |---|---|
-| `ANTHROPIC_API_KEY` | Your Claude API key |
-| `STORAGE_CONNECTION_STRING` | The connection string from Step 1 |
-| `ALLOWED_EMAIL_DOMAINS` | `utas.edu.om` (only these emails can use Waqt; subdomains are allowed too, for example `student.utas.edu.om`) |
-| `DAILY_MESSAGE_LIMIT` | `60` (messages per student per day, to control AI cost) |
-| `CLAUDE_MODEL` | Optional. Default is `claude-haiku-5-5`, the fastest model |
+| `frontend/index.html` | The whole website: hero, both options, founders, feedback, founder desk |
+| `frontend/login.html` | Sign up and log in |
+| `frontend/logout.html` | Log out |
+| `frontend/privacy.html`, `frontend/terms.html` | Privacy and terms |
+| `frontend/logo.png`, `logo-small.png` | Cleaned Waqt logo, transparent rounded corners |
+| `netlify/functions/api.mjs` | The backend: accounts, plans, chats, AI agent, feedback, email |
+| `api/src/lib/kb.json` | Waqt's knowledge: the agent instructions and 3 skill files, 64 sections |
+| `netlify.toml`, `package.json` | Build and hosting settings |
 
-Check with UTAS IT which domain student emails use. If students have a different domain from staff, list both separated by a comma.
+---
 
-Save, then open your website and press **Sign in**. You'll go to Microsoft's real sign-in page. Waqt never sees passwords.
+## 3. Putting a new version online
 
-UTAS may show a "Permissions requested" or "Need admin approval" screen on first sign-in. If it says admin approval is needed, ask UTAS IT to approve the app.
+The site rebuilds itself whenever the code on GitHub changes.
 
-## Step 4: Add Waqt to Microsoft Teams
+1. Open https://github.com/ayhamalhassani24-glitch/waqt-app
+2. Click **Add file → Upload files**.
+3. Drag in the **contents** of this folder (the `frontend`, `netlify` and `api`
+   folders, plus `netlify.toml`, `package.json`, `README.md`). Keep the folder
+   structure — drag the folders themselves, not the files inside them.
+4. Click **Commit changes**.
+5. Netlify builds in about a minute. Check https://waqt-utas.netlify.app
 
-1. Open `teams/manifest.json` and replace every `YOUR-SITE.azurestaticapps.net` with your real address from Step 2 (without `https://` in `validDomains`).
-2. Select the three files inside `teams` (`manifest.json`, `color.png`, `outline.png`), right-click, and choose **Compress to ZIP file**. Zip the files themselves, not the folder.
-3. **To test it yourself:** in Teams, go to **Apps**, then **Manage your apps**, then **Upload an app**, then **Upload a custom app**, and pick the zip. Your account may need custom app upload turned on.
-4. **For all UTAS students:** send the zip to UTAS IT. They upload it in the **Teams admin center** under **Manage apps** to publish it to the university's app store. They can also pin it for all students with an app setup policy.
+---
 
-Inside Teams, **Sign in** opens a small Microsoft sign-in window, then Waqt loads the student's plan and chats.
+## 4. Settings (Netlify → Site configuration → Environment variables)
 
-## Step 5: Test on your computer first (optional)
+| Name | Needed for | Value |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | The AI agent | Your Claude API key, pasted **in full** |
+| `ALLOWED_EMAIL_DOMAINS` | UTAS-only sign-ups | `utas.edu.om` |
+| `FOUNDER_EMAILS` | Founder desk | `1330s2289@utas.edu.om` (default if unset) |
+| `DAILY_MESSAGE_LIMIT` | Cost control | `60` messages per student per day |
+| `CLAUDE_MODEL` | Optional | `claude-haiku-5-5` (default, fastest) |
+| `BREVO_API_KEY` | Emailing plans | Brevo API key |
+| `MAIL_FROM` | Emailing plans | A sender address verified in Brevo |
+| `MAIL_FROM_NAME` | Optional | `Waqt` |
 
-You need Node.js 20 or newer.
+### The Claude API key
+Create it at **platform.claude.com → API keys → Create key**, then copy the key
+**at the moment it is shown**. The key is long. The value in the keys table is
+masked and contains `…` — pasting that masked value is what causes the agent to
+answer *"Waqt can't connect right now"*, and the logs then show
+`Claude API 401: invalid x-api-key`. Add credit under **Billing**, or even a
+correct key is refused.
+
+After changing the key, redeploy: Netlify → **Deploys** → *Trigger deploy*, or
+commit any small change on GitHub.
+
+### Turning email on (free)
+Without an email provider, "Email my plan" downloads the PDF instead and says
+email is not switched on. To send real email:
+
+1. Create a free account at brevo.com (300 emails a day).
+2. **Senders & domains** → add your email as a sender and confirm it.
+3. **SMTP & API → API keys** → create a key.
+4. In Netlify add `BREVO_API_KEY` and `MAIL_FROM` (the sender you verified).
+
+`RESEND_API_KEY` works instead of Brevo if you prefer Resend.
+
+---
+
+## 5. Testing on your own computer
+
+Needs Node.js 20 or newer.
 
 ```
-cd api
 npm install
-cd ..
-MOCK_AI=1 ALLOWED_EMAIL_DOMAINS=utas.edu.om node dev-server.js
+npx netlify dev
 ```
 
-Open http://localhost:4280. In this test mode, "Sign in" signs you in as a test student and the AI gives sample answers. On Windows PowerShell, set the variables first: `$env:MOCK_AI="1"; node dev-server.js`.
+Then open the address it prints. Option 1 also works by opening
+`frontend/index.html` directly — the plan is kept in that browser, and the
+export buttons need an internet connection for the PDF, Excel and PowerPoint
+libraries.
 
-To test real AI answers locally, leave out `MOCK_AI` and set `ANTHROPIC_API_KEY`.
+---
 
-## Step 6: Only UTAS accounts at the sign-in page (optional)
+## 6. Where the data lives
 
-On the Free plan, any Microsoft account can reach the sign-in page, but Waqt blocks every account outside `ALLOWED_EMAIL_DOMAINS`. That keeps the data UTAS-only.
+Netlify Blobs, in four stores:
 
-To block other accounts at Microsoft's sign-in page itself, switch to the **Standard** plan. Register an app in UTAS's Microsoft Entra ID (UTAS IT does this) and add this to `staticwebapp.config.json`:
+- `waqt-accounts` — one record per student: name, email, salted password hash
+- `waqt-sessions` — login sessions, 30 days
+- `waqt-users` — each student's plan, up to 50 chats, today's message count
+- `waqt-feedback` — ratings and messages, read only by the founder account
 
-```json
-"auth": {
-  "identityProviders": {
-    "azureActiveDirectory": {
-      "registration": {
-        "openIdIssuer": "https://login.microsoftonline.com/<UTAS_TENANT_ID>/v2.0",
-        "clientIdSettingName": "AZURE_CLIENT_ID",
-        "clientSecretSettingName": "AZURE_CLIENT_SECRET"
-      }
-    }
-  }
-}
-```
+Students can delete any chat and remove any task themselves.
 
-Then add `AZURE_CLIENT_ID` and `AZURE_CLIENT_SECRET` to the settings from Step 3.
+---
 
-## Where data is saved
+## 7. Changing what the agent knows
 
-Each student has one private file in your Storage account (container `waqt-users`), named with a scrambled version of their Microsoft account ID. It holds their plan settings, tasks, up to 50 chats and today's message count. Students can delete chats themselves.
+`api/src/lib/kb.json` is a list of sections, each with `src` (which file it came
+from), `t` (heading) and `x` (the text). Edit it, add sections, upload to
+GitHub, and the agent uses the new knowledge on the next deploy. Students never
+see these sources.
 
-## Changing Waqt's knowledge
+---
 
-The agent's knowledge is in `api/src/lib/kb.json`. Each section has `src` (which file), `t` (the heading) and `x` (the text). Edit it or add sections, push to GitHub, and Azure redeploys automatically. Students never see these sources, only the answers.
+Waqt is a student project and not an official UTAS system. Study plans are
+guidance, not a guarantee of results.
