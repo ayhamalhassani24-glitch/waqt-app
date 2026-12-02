@@ -1,0 +1,16 @@
+{
+  "name": "waqt-api",
+  "version": "1.0.0",
+  "description": "Waqt backend: accounts, saved plans and chats, AI agent",
+  "main": "src/functions/*.js",
+  "scripts": {
+    "start": "func start"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.7.0",
+    "@azure/storage-blob": "^12.26.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

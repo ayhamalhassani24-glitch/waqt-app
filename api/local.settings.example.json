@@ -1,0 +1,12 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "",
+    "ANTHROPIC_API_KEY": "paste-your-claude-api-key",
+    "STORAGE_CONNECTION_STRING": "paste-your-storage-connection-string",
+    "ALLOWED_EMAIL_DOMAINS": "utas.edu.om",
+    "DAILY_MESSAGE_LIMIT": "60",
+    "CLAUDE_MODEL": "claude-haiku-5-5"
+  }
+}
