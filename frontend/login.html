@@ -1,42 +1,97 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Signing in to Waqt</title><link rel="icon" href="logo.png"></head>
-<body style="font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;color:#011d61;text-align:center">
-<p id="s">Opening Microsoft sign-in…</p>
-<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.30.0/lib/msal-browser.min.js" integrity="sha384-RGxxfG5yRS8DLU7ZJ8OoLhbV/BsJFHyPuMVHrTLbpj3t5Z15LnviJmaznKY/a7LZ" crossorigin="anonymous"></script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in to Waqt</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font:16px/1.5 Lexend,system-ui,sans-serif;color:#0a1636;background:radial-gradient(120% 90% at 80% 0%,#2a86f0 0%,#0a5cd0 40%,#011d61 100%);display:grid;place-items:center;padding:24px 16px}
+.card{width:100%;max-width:420px;background:#fff;border-radius:24px;padding:28px 24px;box-shadow:0 30px 60px #00103a66}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.top img{width:52px;height:52px;border-radius:14px}
+.top b{font-size:24px}
+.top span{display:block;font-size:14px;color:#4a5a80}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#e9f0ff;border-radius:14px;padding:4px;margin-bottom:18px}
+.tabs button{min-height:44px;border:0;border-radius:11px;background:transparent;font:inherit;font-weight:600;color:#4a5a80;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:#011d61;box-shadow:0 2px 8px #0a5cd022}
+label{display:block;font-size:14px;color:#4a5a80;margin:0 0 4px}
+input{width:100%;min-height:48px;border:1.5px solid #d9e2f5;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;margin-bottom:14px;color:#0a1636;background:#f5f8ff}
+input:focus{outline:3px solid #fd8702;outline-offset:1px;border-color:#fd8702}
+.go{width:100%;min-height:50px;border:0;border-radius:12px;background:#fd8702;color:#1d0f00;font:inherit;font-weight:600;font-size:17px;cursor:pointer}
+.go:disabled{opacity:.6}
+.err{color:#c4321c;font-size:14px;min-height:1.4em;margin:-4px 0 10px}
+.note{font-size:13px;color:#4a5a80;margin-top:14px;text-align:center}
+a{color:#0a5cd0}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="top"><img src="logo.png" alt=""><div><b>Waqt</b><span>Study planner for UTAS students</span></div></div>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="t-in" aria-selected="true">Log in</button>
+    <button type="button" role="tab" id="t-up" aria-selected="false">Sign up</button>
+  </div>
+  <div id="box">
+    <div id="name-row" hidden><label for="name">Your name</label><input id="name" autocomplete="name"></div>
+    <label for="email">UTAS email</label><input id="email" type="email" autocomplete="email" placeholder="you@utas.edu.om">
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <p class="err" id="err" role="alert"></p>
+    <button class="go" type="button" id="go">Log in</button>
+  </div>
+  <p class="note" id="done" hidden>You're logged in. You can close this window.</p>
+  <p class="note"><a href="/">Back to Waqt</a></p>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/@microsoft/teams-js@2.59.0/dist/umd/MicrosoftTeams.min.js" integrity="sha384-uF/e/QuPrfS8PQH8Tn/GHTrmwnGuEB7wAGqVCVj8Y39Fgwsz86rr5w4sZ1EN1ewZ" crossorigin="anonymous"></script>
 <script>
-// Sends the student to Microsoft's own sign-in page, then back to Waqt.
-(async function () {
-  var s = document.getElementById('s');
-  try {
-    var cfg = await (await fetch('/api/config')).json();
-    if (!cfg.clientId) { s.textContent = 'Sign-in is not set up yet (AZURE_CLIENT_ID is missing).'; return; }
-    var pca = new msal.PublicClientApplication({
-      auth: { clientId: cfg.clientId, authority: 'https://login.microsoftonline.com/organizations', redirectUri: location.origin + '/login.html' },
-      cache: { cacheLocation: 'localStorage' }
-    });
-    await pca.initialize();
-    var r = await pca.handleRedirectPromise();
-    if (r) {
-      var next = sessionStorage.getItem('waqtNext') || '/';
+(function () {
+  var $ = function (s) { return document.getElementById(s); };
+  var mode = 'in';
+  var next = new URLSearchParams(location.search).get('post_login_redirect_uri') || '/';
+  if (next.charAt(0) !== '/' || next.charAt(1) === '/') next = '/';
+  function setMode(m) {
+    mode = m;
+    $('t-in').setAttribute('aria-selected', m === 'in');
+    $('t-up').setAttribute('aria-selected', m === 'up');
+    $('name-row').hidden = m !== 'up';
+    $('go').textContent = m === 'in' ? 'Log in' : 'Create my account';
+    $('pw').setAttribute('autocomplete', m === 'in' ? 'current-password' : 'new-password');
+    $('pw').placeholder = m === 'up' ? 'At least 8 characters' : '';
+    $('err').textContent = '';
+    document.title = m === 'in' ? 'Log in to Waqt' : 'Sign up for Waqt';
+  }
+  $('t-in').onclick = function () { setMode('in'); };
+  $('t-up').onclick = function () { setMode('up'); };
+  if (new URLSearchParams(location.search).get('mode') === 'signup') setMode('up');
+
+  async function submit() {
+    var body = { email: $('email').value, password: $('pw').value };
+    if (mode === 'up') body.name = $('name').value;
+    $('go').disabled = true; $('err').textContent = '';
+    try {
+      var r = await fetch('/api/auth/' + (mode === 'in' ? 'login' : 'signup'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok) { $('err').textContent = j.message || 'Something went wrong. Try again.'; $('go').disabled = false; return; }
+      localStorage.setItem('waqtSession', j.token);
       if (next.indexOf('/auth-end.html') === 0) {
-        s.textContent = "You're signed in. You can close this window.";
+        $('box').hidden = true; $('done').hidden = false;
         await microsoftTeams.app.initialize();
-        microsoftTeams.authentication.notifySuccess(JSON.stringify({ idToken: r.idToken }));
+        microsoftTeams.authentication.notifySuccess(JSON.stringify({ token: j.token }));
         return;
       }
       location.replace(next);
-      return;
+    } catch (e) {
+      $('err').textContent = "Couldn't reach Waqt. Check your internet and try again.";
+      $('go').disabled = false;
     }
-    var p = new URLSearchParams(location.search).get('post_login_redirect_uri') || '/';
-    if (p.charAt(0) !== '/' || p.charAt(1) === '/') p = '/';
-    sessionStorage.setItem('waqtNext', p);
-    await pca.loginRedirect({ scopes: ['openid', 'profile', 'email'], prompt: 'select_account' });
-  } catch (e) {
-    console.error(e);
-    s.innerHTML = 'Sign-in did not finish. <a href="/">Back to Waqt</a>';
   }
+  $('go').onclick = submit;
+  $('box').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
 })();
 </script>
 </body>

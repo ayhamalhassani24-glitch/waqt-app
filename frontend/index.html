@@ -245,7 +245,7 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
       <span><b>Option 2: Ask the AI agent</b>Ask any study-planning question and get a quick, clear answer.</span>
     </button>
   </div>
-  <p class="note" style="margin-top:14px;font-size:15px">New to Waqt? Signing in with your UTAS Microsoft account creates your Waqt account automatically. Your plans and chats are saved and ready on any device, including Microsoft Teams.</p>
+  <p class="note" style="margin-top:14px;font-size:15px">New to Waqt? Sign up with your UTAS email to create your free account. Your plans and chats are saved and ready on any device.</p>
 </div></section>
 <section class="band mode" id="planner"><div class="wrap">
   <h2>Plan my week</h2>
@@ -292,7 +292,7 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
   <h2>Ask the Waqt AI agent</h2>
   <p class="note" style="font-size:16px;margin-top:8px;max-width:46em">Option 2. Ask Waqt anything about planning your studies. It can see the tasks in your plan, and every chat is saved to your account.</p>
   <div class="agent">
-    <div class="maincol"><div class="gate" id="gate"><img src="logo.png" alt=""><h3>Sign in to chat with Waqt</h3><p id="gate-msg">Use your UTAS Microsoft (Outlook) account. Your chats are saved to your Waqt account so you can come back to them anytime.</p><button class="btn" type="button" id="gate-btn" data-act="in">Sign in with Microsoft</button></div>
+    <div class="maincol"><div class="gate" id="gate"><img src="logo.png" alt=""><h3>Log in to chat with Waqt</h3><p id="gate-msg">Create a free Waqt account with your UTAS email, or log in. Your chats are saved to your account so you can come back to them anytime.</p><button class="btn" type="button" id="gate-btn" data-act="in">Log in or sign up</button></div>
     <div class="chatbox" id="chatbox" hidden>
       <div class="chat-head"><img src="logo.png" alt=""><div><b>Waqt</b><span>Your study-planning assistant</span></div><button class="btn ghost small" type="button" id="clear">New chat</button></div>
       <div class="msgs" id="msgs" aria-live="polite"></div>
@@ -336,7 +336,7 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 <div class="toast" id="saved" role="status" hidden></div>
 <footer class="band"><div class="wrap">
   <a class="brand" href="#top"><img src="logo.png" alt="">Waqt</a>
-  <p>A student project for UTAS students. Waqt is not an official UTAS system. Sign-in is handled by Microsoft; Waqt never sees your password.</p>
+  <p>A student project for UTAS students. Waqt is not an official UTAS system. Passwords are stored securely hashed and are never shown to anyone.</p>
 </div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@microsoft/teams-js@2.59.0/dist/umd/MicrosoftTeams.min.js" integrity="sha384-uF/e/QuPrfS8PQH8Tn/GHTrmwnGuEB7wAGqVCVj8Y39Fgwsz86rr5w4sZ1EN1ewZ" crossorigin="anonymous"></script>
@@ -454,11 +454,11 @@ async function signIn(){
 }
 const signOut=()=>{location.href='/.auth/logout?post_logout_redirect_uri='+encodeURIComponent('/'+location.search)};
 function paintAccount(){
-  $('#acct').innerHTML=me?`<span class="who" title="${esc(me.email)}"><span class="av">${esc((me.name||me.email||'?').trim()[0].toUpperCase())}</span><span class="nm">${esc(me.name||me.email)}</span></span><button class="btn small ghost" type="button" data-act="out">Sign out</button>`
-    :`<button class="btn small" type="button" data-act="in">Sign in</button>`;
+  $('#acct').innerHTML=me?`<span class="who" title="${esc(me.email)}"><span class="av">${esc((me.name||me.email||'?').trim()[0].toUpperCase())}</span><span class="nm">${esc(me.name||me.email)}</span></span><button class="btn small ghost" type="button" data-act="out">Log out</button>`
+    :`<button class="btn small" type="button" data-act="in">Log in</button>`;
   document.body.classList.toggle('signed-in',!!me);
   $('#gate').hidden=!!me;$('#chatbox').hidden=!me;
-  $('#plan-note').innerHTML=me?`Saved to your account <b>${esc(me.email)}</b>. Open Waqt on any device and your plan is here.`:`<button class="linkbtn" type="button" data-act="in">Sign in</button> with your UTAS Microsoft account to save your plan and open it anywhere.`;
+  $('#plan-note').innerHTML=me?`Saved to your account <b>${esc(me.email)}</b>. Open Waqt on any device and your plan is here.`:`<button class="linkbtn" type="button" data-act="in">Log in</button> or sign up to save your plan and open it anywhere.`;
   paintChats();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='in')signIn();if(b.dataset.act==='out')signOut()});
@@ -469,7 +469,7 @@ async function loadAccount(){
     const p=j&&j.clientPrincipal;
     if(!p){me=null;paintAccount();return}
     const s=await api('state');
-    if(s.status===403){me=null;paintAccount();$('#gate-msg').textContent=s.body.message||'Waqt is for UTAS accounts. Sign out and sign in with your UTAS email.';$('#gate-btn').textContent='Sign out';$('#gate-btn').dataset.act='out';return}
+    if(s.status===403){me=null;paintAccount();$('#gate-msg').textContent=s.body.message||'Waqt is for UTAS accounts. Use your UTAS email.';$('#gate-btn').textContent='Log out';$('#gate-btn').dataset.act='out';return}
     if(!s.ok){me=null;paintAccount();return}
     me=s.body.user;chats=s.body.chats||[];
     const pl=s.body.plan||{};
@@ -513,7 +513,7 @@ function newChat(){chatId=null;$('#msgs').innerHTML='';addMsg('bot',hello());pai
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 function paintChats(){
   const box=$('#mychats');
-  if(!me){box.innerHTML='<p class="note">Sign in to keep your chats.</p>';return}
+  if(!me){box.innerHTML='<p class="note">Log in to keep your chats.</p>';return}
   box.innerHTML=chats.length?chats.map(c=>`<div class="ch ${c.id===chatId?'on':''}"><button type="button" class="open" data-id="${esc(c.id)}"><b>${esc(c.title)}</b><small>${ago(c.updated)}</small></button><button type="button" class="del" data-del="${esc(c.id)}" aria-label="Delete chat ${esc(c.title)}">×</button></div>`).join(''):'<p class="note">Your chats will appear here.</p>';
 }
 async function openChat(id){
@@ -542,7 +542,7 @@ async function askWaqt(q){
       const isNew=!chatId;chatId=r.body.chatId;
       chats=[{id:chatId,title:r.body.title,updated:Date.now()},...chats.filter(c=>c.id!==chatId)];paintChats();
       if(isNew)flash('Chat saved to your account');
-    }else if(r.status===401){bub.innerHTML=md('Your sign-in has expired. Please sign in again.');me=null;paintAccount()}
+    }else if(r.status===401){bub.innerHTML=md('Your login has expired. Please log in again.');me=null;paintAccount()}
     else bub.innerHTML=md(r.body.message||"Waqt can't connect right now. Please send your message again in a moment.");
   }catch(e){bub.innerHTML=md("Waqt can't connect right now. Check your internet and send your message again.")}
   sending=false;$('#send').disabled=false;$('#msgs').scrollTop=bub.offsetTop-8;
