@@ -1,0 +1,26 @@
+# Waqt on Netlify: the website is in "frontend", the backend in "netlify/functions".
+[build]
+  publish = "frontend"
+  functions = "netlify/functions"
+  command = "echo Waqt"
+
+[functions]
+  node_bundler = "esbuild"
+
+# The website was written for Azure-style sign-in links; send them to Microsoft sign-in.
+[[redirects]]
+  from = "/.auth/login/*"
+  to = "/login.html"
+  status = 302
+
+[[redirects]]
+  from = "/.auth/logout"
+  to = "/logout.html"
+  status = 302
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'self' https://teams.microsoft.com https://*.teams.microsoft.com https://*.teams.cloud.microsoft https://*.cloud.microsoft https://*.skype.com https://*.office.com https://*.microsoft365.com https://outlook.office.com https://outlook.office365.com"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
