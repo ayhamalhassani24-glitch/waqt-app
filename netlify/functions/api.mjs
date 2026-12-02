@@ -1,7 +1,6 @@
-// Waqt backend on Netlify: Microsoft sign-in check, saved plans and chats
+// Waqt backend on Netlify: Waqt accounts (sign up / log in), saved plans and chats
 // (Netlify Blobs), and the AI agent (Claude). Students never see sources.
 import { getStore } from '@netlify/blobs';
-import { createRemoteJWKSet, jwtVerify } from 'jose';
 import crypto from 'node:crypto';
 import KB from '../../api/src/lib/kb.json' with { type: 'json' };
 
@@ -9,25 +8,73 @@ const env = (k, d = '') => (globalThis.Netlify?.env?.get(k) ?? process.env[k] ??
 const DAILY_LIMIT = () => +(env('DAILY_MESSAGE_LIMIT', '60'));
 const MODEL = () => env('CLAUDE_MODEL', 'claude-haiku-5-5');
 const DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const JWKS = createRemoteJWKSet(new URL('https://login.microsoftonline.com/common/discovery/v2.0/keys'));
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const err = (status, error, message) => json(status, { error, message });
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Muscat' }).format(new Date());
 
-// ---------- who is signed in (Microsoft ID token) ----------
+// ---------- accounts: sign up, log in, sessions ----------
+const accounts = () => getStore({ name: 'waqt-accounts', consistency: 'strong' });
+const sessions = () => getStore({ name: 'waqt-sessions', consistency: 'strong' });
+const sha = (v) => crypto.createHash('sha256').update(String(v)).digest('hex');
+const SESSION_DAYS = 30;
+const normEmail = (e) => String(e || '').trim().toLowerCase();
+const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 200;
+const hashPassword = (pw, salt) => new Promise((res, rej) => crypto.scrypt(pw, salt, 64, { N: 16384, r: 8, p: 1 }, (e, k) => (e ? rej(e) : res(k.toString('hex')))));
+
+async function newSession(acc) {
+  const token = crypto.randomBytes(32).toString('base64url');
+  await sessions().setJSON(sha(token), { userId: acc.id, email: acc.email, name: acc.name, exp: Date.now() + SESSION_DAYS * 864e5 });
+  return token;
+}
+
 async function userFrom(req) {
   const h = req.headers.get('authorization') || '';
   const token = h.startsWith('Bearer ') ? h.slice(7) : '';
-  if (!token) return null;
-  try {
-    const { payload: p } = await jwtVerify(token, JWKS, { audience: env('AZURE_CLIENT_ID') });
-    if (!p.tid || p.iss !== `https://login.microsoftonline.com/${p.tid}/v2.0`) return null;
-    const email = String(p.preferred_username || p.email || p.upn || '').toLowerCase();
-    return { id: `${p.tid}:${p.oid || p.sub}`, email, name: p.name || '' };
-  } catch {
-    return null;
+  if (!token || token.length > 100) return null;
+  const s = await sessions().get(sha(token), { type: 'json' });
+  if (!s || s.exp < Date.now()) return null;
+  return { id: s.userId, email: s.email, name: s.name, token };
+}
+
+async function authRoute(path, req) {
+  const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
+  if (path === 'auth/signup' && req.method === 'POST') {
+    const name = String(body.name || '').trim().slice(0, 80);
+    const email = normEmail(body.email);
+    const pw = String(body.password || '');
+    if (!name) return err(400, 'name', 'Enter your name.');
+    if (!validEmail(email)) return err(400, 'email', 'Enter a valid email address.');
+    if (!allowed({ email })) return err(403, 'not_utas', 'Use your UTAS email address to sign up.');
+    if (pw.length < 8) return err(400, 'password', 'Use a password with at least 8 characters.');
+    const key = sha(email);
+    if (await accounts().get(key, { type: 'json' })) return err(409, 'exists', 'An account with this email already exists. Log in instead.');
+    const salt = crypto.randomBytes(16).toString('hex');
+    const acc = { id: crypto.randomUUID(), email, name, salt, hash: await hashPassword(pw, salt), created: Date.now(), fails: 0, lockUntil: 0 };
+    await accounts().setJSON(key, acc);
+    return json(200, { token: await newSession(acc), user: { email, name } });
   }
+  if (path === 'auth/login' && req.method === 'POST') {
+    const email = normEmail(body.email);
+    const pw = String(body.password || '');
+    const key = sha(email);
+    const acc = await accounts().get(key, { type: 'json' });
+    if (!acc) return err(401, 'wrong', 'Wrong email or password.');
+    if (acc.lockUntil && acc.lockUntil > Date.now()) return err(429, 'locked', 'Too many wrong tries. Wait 15 minutes, then try again.');
+    const h = await hashPassword(pw, acc.salt);
+    if (!crypto.timingSafeEqual(Buffer.from(h, 'hex'), Buffer.from(acc.hash, 'hex'))) {
+      acc.fails = (acc.fails || 0) + 1;
+      if (acc.fails >= 10) { acc.fails = 0; acc.lockUntil = Date.now() + 15 * 6e4; }
+      await accounts().setJSON(key, acc);
+      return err(401, 'wrong', 'Wrong email or password.');
+    }
+    if (acc.fails || acc.lockUntil) { acc.fails = 0; acc.lockUntil = 0; await accounts().setJSON(key, acc); }
+    return json(200, { token: await newSession(acc), user: { email: acc.email, name: acc.name } });
+  }
+  const user = await userFrom(req);
+  if (path === 'auth/me') return user ? json(200, { user: { id: user.id, email: user.email, name: user.name } }) : err(401, 'signed_out', 'Not logged in.');
+  if (path === 'auth/logout' && req.method === 'POST') { if (user) await sessions().delete(sha(user.token)); return json(200, { ok: true }); }
+  return err(404, 'not_found', 'Not found');
 }
 
 function allowed(user) {
@@ -115,11 +162,11 @@ export default async (req) => {
   const url = new URL(req.url);
   const path = url.pathname.replace(/^\/api\/?/, '');
   try {
-    if (path === 'config') return json(200, { clientId: env('AZURE_CLIENT_ID') });
+    if (path.startsWith('auth/')) return await authRoute(path, req);
 
     const user = await userFrom(req);
-    if (!user) return err(401, 'signed_out', 'Please sign in with your UTAS Microsoft account.');
-    if (!allowed(user)) return err(403, 'not_utas', 'Waqt is for UTAS accounts. Sign out and sign in with your UTAS email.');
+    if (!user) return err(401, 'signed_out', 'Please log in to Waqt.');
+    if (!allowed(user)) return err(403, 'not_utas', 'Waqt is for UTAS accounts.');
     const body = req.method === 'GET' || req.method === 'DELETE' ? {} : await req.json().catch(() => ({}));
     const d = await load(user.id);
 
