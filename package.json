@@ -2,7 +2,6 @@
   "name": "waqt",
   "private": true,
   "dependencies": {
-    "@netlify/blobs": "^11.1.12",
-    "jose": "^6.2.19"
+    "@netlify/blobs": "^11.1.12"
   }
 }
