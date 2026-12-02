@@ -4,557 +4,1110 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Waqt study planner</title>
-<link rel="icon" href="logo.png">
+<meta name="description" content="Waqt is an AI study planner for UTAS students. Build a weekly plan that respects every deadline, and ask the Waqt agent anything about your studies.">
+<link rel="icon" href="logo-small.png">
+<link rel="apple-touch-icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Tajawal:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: friendly, organised study buddy for UTAS students; calm, never preachy
-   IDEA: a student timetable that fills itself in; the site behaves like the planner page of a diary
-   PICTURE: the live weekly timetable, with the WAQAT robot and a big Arabic وقت on the clock-face hero
-   COLOUR and TYPE: logo royal blue #0a5cd0 dominant, deep navy #011d61 support, orange #fd8702 accent; Lexend + Tajawal for وقت
-   LAYOUT: blue hero band, planner as the main working surface, then how it works, ask Waqt, principles, footer */
-:root{color-scheme:light dark;
---bg:light-dark(#f5f8ff,#06102b);--card:light-dark(#ffffff,#0d1b42);--ink:light-dark(#0a1636,#e8eeff);--soft:light-dark(#4a5a80,#a9b7da);
---line:light-dark(#d9e2f5,#22336a);--blue:#0a5cd0;--navy:#011d61;--sky:#56b3f1;--or:#fd8702;--orsoft:light-dark(#fff1df,#3a2508);
---zone:light-dark(#e9f0ff,#0a1738)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: a calm, confident study companion for UTAS students
+   IDEA: the planner page of a student diary, lit like a night desk lamp
+   PICTURE: the live weekly timetable; the WAQAT robot on a glowing clock face
+   COLOUR + TYPE: royal blue #0a5cd0, deep navy #011d61, orange #fd8702; Lexend + Tajawal
+   LAYOUT: hero band, two self-contained option panels, founders, feedback */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f4f7ff,#050e26);
+  --card:light-dark(#ffffff,#0c1736);
+  --card2:light-dark(#f8faff,#101e45);
+  --ink:light-dark(#0a1636,#e9efff);
+  --soft:light-dark(#53648c,#a7b6dc);
+  --line:light-dark(#dde5f7,#20305f);
+  --blue:#0a5cd0; --blue2:#2a86f0; --navy:#011d61; --sky:#56b3f1;
+  --or:#fd8702; --or2:#ffb347;
+  --orsoft:light-dark(#fff3e2,#3a2508);
+  --zone:light-dark(#eef3ff,#0b1838);
+  --good:light-dark(#0a7d52,#49d79e);
+  --bad:#d6402a;
+  --shadow:light-dark(0 18px 40px #0a2a6b1a,0 18px 40px #0004);
+  --r:18px;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
-h2{font-size:clamp(28px,4vw,40px);font-weight:700}
-h3{font-size:18px;font-weight:600}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;line-height:1.1;text-wrap:balance}
+h2{font-size:clamp(26px,3.6vw,38px);font-weight:700;letter-spacing:-.02em}
+h3{font-size:19px;font-weight:600}
 p{margin:0}
-a{color:inherit}
-.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-button,input,select{font:inherit;font-size:16px}
+a{color:var(--blue)}
+img{max-width:100%}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--or);outline-offset:2px}
-.btn{min-height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--or);color:#1d0f00;font-weight:600}
-.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
-.btn.small{min-height:40px;padding:0 14px;font-size:14px}
-/* nav */
-nav{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff}
-nav .wrap{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;text-decoration:none}
-.brand img{width:40px;height:40px;border-radius:10px}
-nav .links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-nav .links a{text-decoration:none;padding:10px 12px;border-radius:10px;font-size:15px;color:#cfe0ff}
-nav .links a:hover{background:#ffffff1a;color:#fff}
-/* hero */
-.hero{background:radial-gradient(120% 90% at 80% 10%,#2a86f0 0%,var(--blue) 40%,var(--navy) 100%);color:#fff;position:relative;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;position:relative}
-.hero h1{font-size:clamp(36px,5.4vw,60px);font-weight:800;letter-spacing:-.01em}
-.hero p.lede{font-size:18px;color:#dbe8ff;max-width:34em;margin:18px 0 26px}
-.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
-.hero .ghost{color:#fff}
-.clock{position:relative;aspect-ratio:1;max-width:420px;width:100%;justify-self:center}
-.clock svg{position:absolute;inset:0;width:100%;height:100%}
-.clock img{position:absolute;left:50%;top:52%;width:46%;transform:translate(-50%,-50%);border-radius:28px;box-shadow:0 24px 50px #00103a88}
-.ar{position:absolute;right:3%;bottom:-2%;font:800 clamp(140px,20vw,280px)/1.2 Tajawal,sans-serif;color:#ffffff12;pointer-events:none;user-select:none}
-.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:34px;font-size:14px;color:#cfe0ff}
-.facts b{display:block;font-size:22px;color:#fff;font-weight:700}
-@media(prefers-reduced-motion:no-preference){.hand{transform-origin:200px 200px;animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
-/* planner */
-.planner{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start;margin-top:28px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
-.panel h3{margin-bottom:12px}
-label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
-input,select{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
-.days{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.days button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px}
-.days button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-.tasks{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
-.tasks li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--zone)}
-.tasks .dot{width:10px;height:100%;min-height:34px;border-radius:5px}
-.tasks small{display:block;color:var(--soft);font-size:13px}
-.tasks .x{width:36px;height:36px;border-radius:8px;border:0;background:transparent;color:var(--soft);font-size:20px}
-.tasks .x:hover{background:var(--line);color:var(--ink)}
-.empty{padding:16px;border:1.5px dashed var(--line);border-radius:12px;color:var(--soft);font-size:14px;margin-bottom:12px}
-.err{color:#d6402a;font-size:14px;min-height:1.3em;margin:4px 0 8px}
-.note{font-size:13px;color:var(--soft)}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-.tools .btn{flex:1}
-.tools .ghost{color:var(--blue)}
-/* results */
-.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
-.sum div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.sum b{display:block;font-size:clamp(24px,3vw,32px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sum span{font-size:13px;color:var(--soft)}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px;border-radius:6px}
+.band{padding:clamp(30px,4.5vw,70px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.lede{color:var(--soft);font-size:17px;max-width:62ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--or),var(--or2));color:#231000;font-weight:600;text-decoration:none;box-shadow:0 8px 20px #fd870244;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px #fd870255}
+.btn:disabled{opacity:.55;transform:none;box-shadow:none;cursor:default}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--blue);background:light-dark(#f2f6ff,#132351)}
+.btn.blue{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;box-shadow:0 8px 20px #0a5cd044}
+.btn.sm{min-height:38px;padding:0 13px;font-size:14px;border-radius:10px;font-weight:500}
+.btn.wide{width:100%}
+.note{font-size:13.5px;color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:40;background:light-dark(#ffffffe8,#061129e8);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:14px;padding:9px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:21px;letter-spacing:-.02em;text-decoration:none;color:inherit}
+.brand img{width:42px;height:42px;filter:drop-shadow(0 4px 10px #0a5cd055)}
+.brand small{display:block;font-size:11.5px;font-weight:400;color:var(--soft);letter-spacing:.01em}
+.navlinks{display:flex;gap:2px;margin-left:auto}
+.navlinks a{text-decoration:none;color:var(--soft);padding:9px 12px;border-radius:10px;font-size:15px;font-weight:500}
+.navlinks a:hover{background:var(--zone);color:var(--ink)}
+.acct{display:flex;align-items:center;gap:9px}
+.who{display:flex;align-items:center;gap:9px;max-width:210px}
+.av{width:34px;height:34px;flex:none;border-radius:50%;background:linear-gradient(135deg,var(--or),var(--or2));color:#231000;display:grid;place-items:center;font-weight:700;font-size:15px}
+.who b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who span{display:block;font-size:12px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;background:
+  radial-gradient(90% 120% at 82% 6%,#3a97ff 0%,#0a5cd0 36%,#02164d 76%,#010c2c 100%)}
+.hero::after{content:"";position:absolute;inset:0;background-image:
+  radial-gradient(1px 1px at 12% 22%,#fff8,transparent),radial-gradient(1px 1px at 68% 14%,#fff6,transparent),
+  radial-gradient(1.6px 1.6px at 36% 68%,#fff5,transparent),radial-gradient(1px 1px at 88% 56%,#fff6,transparent),
+  radial-gradient(1.4px 1.4px at 22% 84%,#fff4,transparent);pointer-events:none}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(22px,4vw,60px);align-items:center}
+.ar-mark{position:absolute;right:2%;bottom:-6%;font:800 clamp(150px,21vw,300px)/1 Tajawal,sans-serif;color:#ffffff0f;z-index:1;pointer-events:none;user-select:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:#ffffff1a;border:1px solid #ffffff2e;font-size:13.5px;color:#dce9ff;margin-bottom:18px}
+.eyebrow b{background:var(--or);color:#231000;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.hero h1{font-size:clamp(34px,5.2vw,58px);font-weight:800;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--or2),var(--or));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{font-size:17.5px;color:#d6e5ff;max-width:36em;margin:18px 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .btn.ghost{color:#fff;border-color:#ffffff55}
+.hero .btn.ghost:hover{background:#ffffff1a;border-color:#fff}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px}
+.stats div{background:#ffffff12;border:1px solid #ffffff20;border-radius:14px;padding:11px 15px;min-width:116px}
+.stats b{display:block;font-size:21px;font-weight:700}
+.stats span{font-size:12.5px;color:#bed3f5}
+.orb{position:relative;width:100%;max-width:400px;aspect-ratio:1;justify-self:center}
+.orb svg{position:absolute;inset:0;width:100%;height:100%}
+.orb img{position:absolute;left:50%;top:50%;width:52%;transform:translate(-50%,-50%);filter:drop-shadow(0 22px 44px #00061e99)}
+@media(prefers-reduced-motion:no-preference){
+  .spin{transform-origin:200px 200px;animation:sp 26s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .pulse{animation:pl 4.5s ease-in-out infinite}
+  @keyframes pl{0%,100%{opacity:.5}50%{opacity:1}}
+  .orb img{animation:fl 7s ease-in-out infinite}
+  @keyframes fl{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,calc(-50% - 10px))}}
+}
+
+/* ---------- option chooser ---------- */
+.chooser{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:24px}
+.opt{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;text-align:left;padding:22px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--soft);font-size:15px;box-shadow:var(--shadow);transition:transform .18s,border-color .18s}
+.opt:hover{transform:translateY(-3px);border-color:var(--blue2)}
+.opt .ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--zone);color:var(--blue)}
+.opt .ic svg{width:30px;height:30px}
+.opt b{display:block;font-size:20px;font-weight:700;color:var(--ink);margin-bottom:5px;letter-spacing:-.01em}
+.opt .tagrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.opt .tagrow i{font-style:normal;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--zone);color:var(--soft)}
+.opt[aria-pressed=true]{border-color:var(--blue);background:linear-gradient(135deg,var(--blue2),var(--blue));color:#dbe8ff;box-shadow:0 18px 40px #0a5cd055}
+.opt[aria-pressed=true] b{color:#fff}
+.opt[aria-pressed=true] .ic{background:#ffffff26;color:#fff}
+.opt[aria-pressed=true] .tagrow i{background:#ffffff26;color:#eaf2ff}
+.opt .pick{position:absolute;top:14px;right:16px;font-size:12px;font-weight:600;color:#fff;opacity:0}
+.opt[aria-pressed=true] .pick{opacity:1}
+
+/* ---------- panels + step boxes ---------- */
+.panel-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:999px;background:var(--zone);color:var(--blue);font-size:13px;font-weight:600}
+.steps{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:18px;align-items:start;margin-top:22px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.box+.box{margin-top:16px}
+.box-h{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.num{width:30px;height:30px;flex:none;border-radius:9px;background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.box-h h3{font-size:17px}
+.box-h .hint{margin-left:auto;font-size:12.5px;color:var(--soft)}
+.field{margin-bottom:13px}
+.field:last-child{margin-bottom:0}
+label{display:block;font-size:13.5px;color:var(--soft);margin-bottom:5px;font-weight:500}
+input,select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:11px;background:var(--card2);padding:0 12px}
+textarea{padding:11px 12px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px #0a5cd028}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}
+.days{display:flex;gap:7px;flex-wrap:wrap}
+.days button{width:46px;height:46px;border-radius:13px;border:1.5px solid var(--line);background:var(--card2);font-size:14px;font-weight:500;transition:transform .12s}
+.days button[aria-pressed=true]{background:linear-gradient(135deg,var(--blue2),var(--blue));border-color:transparent;color:#fff;transform:scale(1.04)}
+.rangerow{display:flex;align-items:center;gap:12px}
+.rangerow input[type=range]{flex:1;min-height:34px;padding:0;accent-color:var(--or);background:none;border:0}
+.rangerow output{min-width:92px;text-align:right;font-weight:600;font-size:14px}
+.err{color:var(--bad);font-size:13.5px;min-height:1.3em;margin:2px 0 8px}
+.tasks{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px;max-height:330px;overflow:auto}
+.tasks li{display:grid;grid-template-columns:5px minmax(0,1fr) auto;gap:11px;align-items:center;padding:10px 11px;border-radius:13px;background:var(--card2);border:1px solid var(--line)}
+.tasks .bar{width:5px;height:100%;min-height:36px;border-radius:3px}
+.tasks b{font-size:14.5px;font-weight:600}
+.tasks small{display:block;color:var(--soft);font-size:12.5px;margin-top:1px}
+.tasks .x{width:34px;height:34px;border-radius:9px;border:0;background:transparent;color:var(--soft);font-size:19px;line-height:1}
+.tasks .x:hover{background:var(--zone);color:var(--bad)}
+.empty{padding:22px 16px;border:1.6px dashed var(--line);border-radius:14px;color:var(--soft);font-size:14px;text-align:center;margin-bottom:12px}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:3px}
+.rowbtns{display:flex;gap:9px;flex-wrap:wrap}
+.rowbtns .btn{flex:1 1 auto}
+
+/* ---------- plan output ---------- */
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:16px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:13px 15px}
+.sum b{display:block;font-size:clamp(21px,2.6vw,28px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+.sum span{font-size:12.5px;color:var(--soft)}
 .sum .warn{background:var(--orsoft);border-color:var(--or)}
-.weeks{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
-.weeks button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;white-space:nowrap}
+.sum .ok b{color:var(--good)}
+.weeks{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:13px}
+.weeks button{flex:none;min-height:38px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:14px;white-space:nowrap}
 .weeks button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
-.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:190px;display:flex;flex-direction:column;gap:6px}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px;min-height:188px;display:flex;flex-direction:column;gap:6px}
 .day.off{background:transparent;border-style:dashed}
-.day .hd{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--soft)}
-.day .hd b{font-size:15px;color:var(--ink)}
-.meter{height:6px;border-radius:3px;background:var(--zone);overflow:hidden;margin-bottom:4px}
-.meter i{display:block;height:100%;background:var(--blue)}
-.ses{border-radius:10px;padding:8px;font-size:13px;line-height:1.3;color:#fff}
-.ses b{display:block;font-size:14px}
+.day.today{border-color:var(--or);box-shadow:0 0 0 3px #fd870226}
+.dh{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--soft)}
+.dh b{font-size:14.5px;color:var(--ink)}
+.meter{height:6px;border-radius:3px;background:var(--zone);overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--blue2),var(--blue));border-radius:3px}
+.ses{border-radius:11px;padding:8px 9px;font-size:12.5px;line-height:1.3;color:#fff}
+.ses b{display:block;font-size:13.5px}
 .ses.due{background:var(--orsoft)!important;color:var(--ink);border:1.5px solid var(--or)}
-.day .free{font-size:12px;color:var(--soft);margin-top:auto}
-.verify{margin-top:20px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--soft);font-weight:500}
+.free{font-size:12px;color:var(--soft);margin-top:auto;padding-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--soft);font-weight:600}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;white-space:nowrap}
-.ok{background:light-dark(#e3f0ff,#10306a);color:light-dark(#0a4bb0,#9cc8ff)}
-.risk{background:var(--orsoft);color:light-dark(#8a4300,#ffb766)}
-.advice{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--orsoft);border:1px solid var(--or);display:none}
-.advice.show{display:block}
-.advice ul{margin:6px 0 0;padding-left:20px}
-/* options + agent */
-.opts{padding-bottom:0}
-.opt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
-.opt{display:flex;gap:16px;align-items:flex-start;text-align:left;padding:20px;border-radius:20px;border:2px solid var(--line);background:var(--card);color:var(--soft);font-size:15px}
-.opt svg{width:48px;height:48px;flex:none;color:var(--blue)}
-.opt b{display:block;font-size:19px;margin-bottom:4px;color:var(--ink)}
-.opt[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#dbe8ff}
-.opt[aria-pressed=true] svg,.opt[aria-pressed=true] b{color:#fff}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.agent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:24px;margin-top:24px;align-items:start}
-.chatbox{background:var(--card);border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;height:min(640px,78vh);overflow:hidden}
-.chat-head{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--navy);color:#fff}
-.chat-head img{width:40px;height:40px;border-radius:10px}
-.chat-head span{display:block;font-size:13px;color:#9fd6ff}
-.chat-head .btn{margin-left:auto;color:#fff}
-.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:88%;padding:12px 14px;border-radius:16px;font-size:15px;line-height:1.55}
-.msg.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px;white-space:pre-wrap}
-.msg.bot{align-self:flex-start;background:var(--zone);border-bottom-left-radius:4px}
-.msg.bot p+p,.msg.bot ul,.msg.bot ol,.msg.bot .tw{margin-top:8px}
-.msg.bot ul,.msg.bot ol{padding-left:20px;margin-bottom:0}
-.msg.bot h4{margin:10px 0 4px;font-size:15px}
-.msg.bot .tw{overflow-x:auto}.msg.bot table{font-size:13px;background:var(--card);border-radius:8px}
-.msg.bot th,.msg.bot td{padding:6px 8px}
-
-.refs{margin-top:10px;font-size:13px}
-.refs summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:32px;display:flex;align-items:center}
-.refs ul{list-style:none;padding:0}
-.refs li{margin-top:8px}.refs li p{color:var(--soft);white-space:pre-wrap;margin-top:2px;max-height:9em;overflow:auto}
-.typing{color:var(--soft);font-size:14px}
-.composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
-.composer textarea{flex:1;resize:none;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px;font:inherit;font-size:16px;min-height:48px}
-.side h3{margin-bottom:10px}
-.chips{display:flex;flex-direction:column;gap:8px}
-.chips button{text-align:left;min-height:44px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
-.chips button:hover{border-color:var(--blue)}
-.chips b{display:block;color:var(--blue);font-size:13px;font-weight:600}
-.srcs{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
-.srcs li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--zone)}
-.srcs span{color:var(--soft);white-space:nowrap}
-@media(max-width:980px){.agent{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.opt-grid{grid-template-columns:minmax(0,1fr)}.msg{max-width:96%}.chatbox{height:min(600px,82vh)}}
-
-/* accounts */
-.acct{display:flex;align-items:center;gap:8px;margin-left:8px}
-.acct .who{display:flex;align-items:center;gap:8px;font-size:14px;color:#fff;max-width:220px}
-.acct .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.av{width:32px;height:32px;flex:none;border-radius:50%;background:var(--or);color:#1d0f00;display:grid;place-items:center;font-weight:700}
-.acct .ghost{color:#fff}
-.gate{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:40px 24px;text-align:center;display:grid;justify-items:center;gap:12px;min-height:360px;align-content:center}
-.gate img{width:88px;height:88px;border-radius:20px}
-.gate p{color:var(--soft);max-width:30em}
-.linkbtn{background:none;border:0;padding:0;color:var(--blue);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
-.mychats{display:grid;gap:6px}
-.ch{display:flex;align-items:stretch;border-radius:12px;background:var(--card);border:1.5px solid var(--line)}
+.tag{display:inline-block;padding:2px 11px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.tag.fits{background:light-dark(#e2f3ea,#0c3a2a);color:var(--good)}
+.tag.risk{background:var(--orsoft);color:light-dark(#8a4300,#ffb766)}
+.advice{margin-top:14px;padding:15px 17px;border-radius:15px;background:var(--orsoft);border:1px solid var(--or)}
+.advice ul{margin:7px 0 0;padding-left:20px}
+.exportbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.exportbar .lbl{font-size:13.5px;color:var(--soft);font-weight:500;margin-right:2px}
+/* ---------- agent ---------- */
+.agentgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,310px);gap:18px;align-items:start;margin-top:22px}
+.chatbox{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;height:min(660px,80vh);overflow:hidden;box-shadow:var(--shadow)}
+.chat-head{display:flex;align-items:center;gap:11px;padding:11px 15px;background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff}
+.chat-head img{width:38px;height:38px}
+.chat-head b{font-size:15.5px}
+.chat-head span{display:block;font-size:12px;color:#a8d4ff}
+.dot{width:7px;height:7px;border-radius:50%;background:#43e39b;display:inline-block;margin-right:5px}
+.msgs{flex:1;overflow-y:auto;padding:17px;display:flex;flex-direction:column;gap:13px;scroll-behavior:smooth}
+.msg{max-width:90%;padding:12px 15px;border-radius:17px;font-size:15px;line-height:1.58}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-bottom-right-radius:5px;white-space:pre-wrap}
+.msg.bot{align-self:flex-start;background:var(--zone);border-bottom-left-radius:5px;width:100%;max-width:100%}
+.msg.bot p+p,.msg.bot ul,.msg.bot ol,.msg.bot .tw{margin-top:9px}
+.msg.bot ul,.msg.bot ol{padding-left:21px;margin-bottom:0}
+.msg.bot li+li{margin-top:3px}
+.msg.bot h4{margin:11px 0 4px;font-size:15.5px}
+.tw{overflow-x:auto;border-radius:11px;border:1px solid var(--line)}
+.msg.bot table{font-size:13px;background:var(--card)}
+.msg.bot th,.msg.bot td{padding:7px 9px}
+.msg.bot th{background:var(--card2)}
+.typing{color:var(--soft);font-size:14px;display:inline-flex;gap:5px;align-items:center}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--blue);display:inline-block;animation:bo 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes bo{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+.msgtools{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+.msgtools button{min-height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
+.msgtools button:hover{border-color:var(--blue);color:var(--blue)}
+.rate{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:9px 11px;border-radius:12px;background:var(--card2);border:1px dashed var(--line);font-size:13.5px;color:var(--soft)}
+.rate .stars{display:flex;gap:2px}
+.rate .stars button{width:30px;height:30px;border:0;background:none;font-size:18px;line-height:1;padding:0;color:#c4ccdd;transition:transform .12s}
+.rate .stars button:hover,.rate .stars button.on{color:var(--or);transform:scale(1.14)}
+.rate.done{border-style:solid;border-color:var(--good);color:var(--good)}
+.composer{display:flex;gap:9px;padding:12px;border-top:1px solid var(--line);background:var(--card2)}
+.composer textarea{flex:1;min-height:48px;max-height:140px;border-radius:13px;background:var(--card)}
+.side .box{padding:16px}
+.skills{display:grid;gap:7px}
+.skills button{text-align:left;min-height:44px;padding:10px 13px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);font-size:13.5px;display:flex;gap:9px;align-items:center;line-height:1.35}
+.skills button:hover{border-color:var(--blue);background:var(--zone)}
+.skills .em{font-size:17px;flex:none}
+.skills b{display:block;font-size:13.5px;font-weight:600;color:var(--ink)}
+.skills span{color:var(--soft);font-size:12px}
+.chatlist{display:grid;gap:6px;max-height:260px;overflow:auto}
+.ch{display:flex;border-radius:12px;background:var(--card2);border:1.5px solid var(--line)}
 .ch.on{border-color:var(--blue)}
-.ch .open{flex:1;text-align:left;background:none;border:0;padding:10px 12px;color:var(--ink);font-size:14px;min-height:44px}
+.ch .open{flex:1;text-align:left;background:none;border:0;padding:9px 11px;font-size:13.5px;min-height:44px}
 .ch .open b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ch small{color:var(--soft);font-size:13px}
-.ch .del{width:40px;background:none;border:0;color:var(--soft);font-size:20px;border-radius:0 12px 12px 0}
-.ch .del:hover{background:var(--zone);color:var(--ink)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;z-index:50;font-size:15px;box-shadow:0 10px 30px #0004}
-#send:disabled{opacity:.6}
-@media(max-width:600px){.acct .nm{display:none}.acct{margin-left:auto}}
-.btn.small{white-space:nowrap}
-/* how */
-.how{background:var(--card)}
-.steps{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;counter-reset:s}
-.steps li{counter-increment:s;position:relative;padding-top:52px}
-.steps li::before{content:counter(s);position:absolute;top:0;left:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:700}
-.steps li:not(:last-child)::after{content:"";position:absolute;top:20px;left:48px;right:-8px;height:2px;background:var(--line)}
-.steps p{color:var(--soft);font-size:15px;margin-top:6px}
-/* ask */
-.ask{background:var(--navy);color:#fff}
-.ask .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:start}
-.ask p.sub{color:#cfe0ff;margin-top:14px;max-width:30em}
-.chat{display:grid;gap:12px}
-.bubble{background:#ffffff12;border:1px solid #ffffff22;border-radius:18px 18px 18px 6px;padding:14px 16px}
-.bubble:nth-child(even){border-radius:18px 18px 6px 18px;margin-left:8%;background:#0a5cd055}
-.bubble b{display:block;color:var(--sky);font-size:14px;font-weight:600;margin-bottom:2px}
-/* rules */
-.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:28px}
-.rules div{border-top:3px solid var(--blue);padding-top:16px}
-.rules div:nth-child(2){border-color:var(--sky)}.rules div:nth-child(3){border-color:var(--or)}
-.rules p{color:var(--soft);margin-top:8px}
-.tech{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.tech span{padding:10px 16px;border-radius:999px;background:var(--zone);font-size:15px}
-.tech span b{font-weight:600}
-footer{background:var(--navy);color:#cfe0ff;font-size:14px}
-footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-@media(max-width:980px){.planner{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li::after{display:none}.ask .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:820px){.grid7{grid-template-columns:repeat(2,minmax(0,1fr))}.day{min-height:0}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.clock{max-width:280px}nav .links{display:none}.steps{grid-template-columns:minmax(0,1fr)}.grid7{grid-template-columns:minmax(0,1fr)}
-table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+.ch small{color:var(--soft);font-size:12px}
+.ch .del{width:36px;border:0;background:none;color:var(--soft);font-size:18px;border-radius:0 11px 11px 0}
+.ch .del:hover{background:var(--zone);color:var(--bad)}
+
+/* ---------- gate ---------- */
+.gate{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:44px 24px;text-align:center;display:grid;justify-items:center;gap:13px;min-height:380px;align-content:center;box-shadow:var(--shadow)}
+.gate img{width:92px;height:92px;filter:drop-shadow(0 12px 26px #0a5cd055)}
+.gate p{color:var(--soft);max-width:34em}
+.linkbtn{background:none;border:0;padding:0;color:var(--blue);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+
+/* ---------- founders ---------- */
+.founders{background:linear-gradient(140deg,var(--navy),#06245f 55%,#0a5cd0);color:#fff;position:relative;overflow:hidden}
+.founders::before{content:"وقت";position:absolute;left:-2%;top:-28%;font:800 300px/1 Tajawal,sans-serif;color:#ffffff0a}
+.founders .wrap{position:relative}
+.founders p.lede{color:#cbdcf8}
+.fgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin-top:26px}
+.fcard{background:#ffffff14;border:1px solid #ffffff22;border-radius:17px;padding:18px 15px;text-align:center;transition:transform .18s,background .18s}
+.fcard:hover{transform:translateY(-4px);background:#ffffff1f}
+.fav{width:58px;height:58px;margin:0 auto 11px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:19px;background:linear-gradient(135deg,var(--or),var(--or2));color:#231000}
+.fcard b{display:block;font-size:14.5px;font-weight:600;line-height:1.3}
+.fcard span{font-size:12px;color:#a9c4ec}
+
+/* ---------- feedback + founder desk ---------- */
+.fbgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.fbitem{padding:13px 15px;border-radius:14px;background:var(--card2);border:1px solid var(--line);margin-bottom:10px}
+.fbitem .top{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--soft);margin-bottom:5px}
+.fbitem .top b{color:var(--ink);font-size:13.5px}
+.stars-static{color:var(--or);letter-spacing:1px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi div{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:11px 13px}
+.kpi b{display:block;font-size:23px;font-weight:700}
+.kpi span{font-size:12px;color:var(--soft)}
+.locked{display:flex;gap:11px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--zone);font-size:14px;color:var(--soft)}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(10px);background:var(--navy);color:#fff;padding:13px 20px;border-radius:13px;z-index:60;font-size:14.5px;box-shadow:0 14px 34px #00000055;opacity:0;transition:opacity .22s,transform .22s;pointer-events:none;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{background:var(--navy);color:#bed3f5;font-size:14px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:26px}
+footer a{color:#9ec8ff}
+footer h4{font-size:14px;color:#fff;margin-bottom:9px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.fbrand{display:flex;align-items:center;gap:11px;margin-bottom:11px;color:#fff;font-weight:700;font-size:19px}
+.fbrand img{width:40px;height:40px}
+
+@media(max-width:1040px){
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .agentgrid{grid-template-columns:minmax(0,1fr)}
+  .fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fbgrid{grid-template-columns:minmax(0,1fr)}
+  footer .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:860px){
+  .grid7{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .day{min-height:0}
+  .sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .navlinks{display:none}
+}
+@media(max-width:640px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .orb{max-width:260px;order:-1}
+  .chooser{grid-template-columns:minmax(0,1fr)}
+  .grid7{grid-template-columns:minmax(0,1fr)}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .who b,.who span{display:none}
+  footer .wrap{grid-template-columns:minmax(0,1fr)}
+  .msg{max-width:97%}
+  table{font-size:13px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:9px;border-bottom:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.4em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.4em;color:var(--soft);font-size:12.5px}
+  .stack td:empty{display:none}
+}
+@media print{
+  nav,.chooser,.exportbar,.composer,.side,footer,.hero,.toast,#feedback,#founders{display:none!important}
+  body{background:#fff}
+  .box,.day,.sum div{box-shadow:none;border-color:#ccc}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
 <body>
 <nav><div class="wrap">
-  <a class="brand" href="#top"><img src="logo.png" alt="">Waqt</a>
-  <div class="links"><a href="#planner">Plan my week</a><a href="#agent">AI agent</a><a href="#how">How it works</a></div><div class="acct" id="acct"></div>
+  <a class="brand" href="#top"><img src="logo.png" alt=""><span>Waqt<small>Study planner · UTAS</small></span></a>
+  <div class="navlinks">
+    <a href="#start">Plan my week</a><a href="#start">AI agent</a><a href="#founders">Our team</a><a href="#feedback">Feedback</a>
+  </div>
+  <div class="acct" id="acct"></div>
 </div></nav>
 
-<header class="hero band" id="top"><div class="ar" aria-hidden="true">وقت</div>
-<div class="wrap">
-  <div>
-    <h1>Your week, planned around your deadlines.</h1>
-    <p class="lede">Waqt is an AI study planner for students at the University of Technology and Applied Sciences. Tell it your assignments, quizzes, projects and exams, and how many hours you can study. It ranks what's urgent and builds a weekly plan that fits your time.</p>
-    <div class="cta"><a class="btn" href="#planner" style="display:inline-grid;place-items:center;text-decoration:none">Plan my week</a><a class="btn ghost" href="#agent" style="display:inline-grid;place-items:center;text-decoration:none">Ask the AI agent</a></div>
-    <div class="facts"><span><b>5</b>task types tracked</span><span><b>Mon–Sun</b>weekly capacity checks</span><span><b>0</b>invented deadlines</span></div>
-  </div>
-  <div class="clock" aria-hidden="true">
-    <svg viewBox="0 0 400 400">
-      <defs><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd6ff"/><stop offset="1" stop-color="#0a5cd0"/></linearGradient></defs>
-      <circle cx="200" cy="200" r="186" fill="#011d6155" stroke="url(#rim)" stroke-width="6"/>
-      <circle cx="200" cy="200" r="160" fill="none" stroke="#ffffff22" stroke-width="2" stroke-dasharray="2 14"/>
-      <g id="ticks"></g>
-      <path d="M200 14 A186 186 0 0 1 361 107" fill="none" stroke="#fd8702" stroke-width="8" stroke-linecap="round"/>
-      <g class="hand"><line x1="200" y1="200" x2="200" y2="38" stroke="#fd8702" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="38" r="7" fill="#fd8702"/></g>
-    </svg>
-    <img src="logo.png" alt="The WAQAT robot mascot with a graduation cap">
-  </div>
-</div></header>
-
-<main id="modes"><section class="band opts" id="start-here"><div class="wrap">
-  <h2>Choose how to use Waqt</h2>
-  <div class="opt-grid" role="group" aria-label="Choose an option">
-    <button class="opt" type="button" data-mode="planner" aria-pressed="true">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="33" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M6 19h36M16 5v8M32 5v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="13" y="25" width="8" height="6" rx="2" fill="#fd8702"/><rect x="25" y="25" width="10" height="6" rx="2" fill="currentColor" opacity=".45"/><rect x="13" y="34" width="12" height="4" rx="2" fill="currentColor" opacity=".45"/></svg>
-      <span><b>Option 1: Plan my week</b>Add your tasks and study hours. Waqt builds your weekly timetable and checks every deadline.</span>
-    </button>
-    <button class="opt" type="button" data-mode="agent" aria-pressed="false">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10h32a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H22l-9 8v-8H8a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="22" r="3" fill="#fd8702"/><circle cx="31" cy="22" r="3" fill="#fd8702"/></svg>
-      <span><b>Option 2: Ask the AI agent</b>Ask any study-planning question and get a quick, clear answer.</span>
-    </button>
-  </div>
-  <p class="note" style="margin-top:14px;font-size:15px">New to Waqt? Sign up with your UTAS email to create your free account. Your plans and chats are saved and ready on any device.</p>
-</div></section>
-<section class="band mode" id="planner"><div class="wrap">
-  <h2>Plan my week</h2>
-  <p class="note" style="font-size:16px;margin-top:8px;max-width:44em">Option 1. Waqt's planning rules, built into the page: tasks are ranked by deadline and difficulty, split into sessions of up to 2 hours, and never scheduled past your daily limit or after a deadline.</p>
-  <div class="planner">
-    <div class="panel">
-      <h3>Your study time</h3>
-      <div class="row">
-        <div><label for="hpd">Hours per day</label><input id="hpd" type="number" min="0.5" max="12" step="0.5" value="3"></div>
-        <div><label for="start">Start planning on</label><input id="start" type="date"></div>
-      </div>
-      <label>Study days</label>
-      <div class="days" id="days"></div>
-      <h3 style="margin-top:18px">Your tasks</h3>
-      <ul class="tasks" id="tasks"></ul>
-      <div class="empty" id="empty">No tasks yet. Add your first assignment, quiz, project or exam below.</div>
-      <div id="form">
-        <div class="row"><div><label for="course">Course</label><input id="course" placeholder="e.g. BSHR3206"></div>
-          <div><label for="type">Type</label><select id="type"><option>Assignment</option><option>Project</option><option>Quiz</option><option>Exam</option><option>Presentation</option></select></div></div>
-        <div style="margin-bottom:12px"><label for="name">Task</label><input id="name" placeholder="e.g. Case study report"></div>
-        <div class="row"><div><label for="due">Deadline</label><input id="due" type="date"></div>
-          <div><label for="hrs">Estimated hours</label><input id="hrs" type="number" min="0.5" step="0.5" placeholder="6"></div></div>
-        <div style="margin-bottom:4px"><label for="diff">Difficulty: <span id="dv">3</span> of 5</label><input id="diff" type="range" min="1" max="5" value="3" style="min-height:32px;padding:0"></div>
-        <p class="err" id="err" role="alert"></p>
-        <div class="tools"><button class="btn" type="button" id="addtask">Add task</button><button class="btn ghost" type="button" id="sample">Load sample week</button></div>
-      </div>
-      <p class="note" id="plan-note" style="margin-top:12px"></p>
-    </div>
+<header class="hero band" id="top">
+  <div class="ar-mark" aria-hidden="true">وقت</div>
+  <div class="wrap">
     <div>
-      <div class="sum" id="sum"></div>
-      <div class="weeks" id="weeks" role="group" aria-label="Choose week"></div>
-      <div class="grid7" id="grid"></div>
-      <div class="advice" id="advice"></div>
-      <div class="panel verify">
-        <h3>Deadline check</h3>
-        <table class="stack" id="vt"><thead><tr><th>Task</th><th>Deadline</th><th class="n">Estimated</th><th class="n">Capacity before deadline</th><th class="n">Scheduled</th><th class="n">Left</th><th>Status</th></tr></thead><tbody></tbody></table>
-        <p class="note" style="margin-top:10px">Waqt doesn't plan study on a deadline day because your submission time may be early. Plans are guidance, not a guarantee of results; check official dates with your lecturer.</p>
+      <span class="eyebrow"><b>NEW</b> Built by UTAS students, for UTAS students</span>
+      <h1>Your week, planned around <em>every deadline</em>.</h1>
+      <p class="sub">Add your assignments, quizzes, projects and exams. Waqt ranks what is urgent, fills your study hours, and checks that every task fits before its due date. Then ask the AI agent anything, and take your plan away as a PDF, Excel sheet or PowerPoint.</p>
+      <div class="cta">
+        <a class="btn" href="#start">Start planning free</a>
+        <a class="btn ghost" href="#agent-card">Ask the AI agent</a>
+      </div>
+      <div class="stats">
+        <div><b>3 steps</b><span>to a full week</span></div>
+        <div><b>4 formats</b><span>PDF · Excel · PPT · email</span></div>
+        <div><b>0</b><span>invented deadlines</span></div>
+      </div>
+    </div>
+    <div class="orb" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <defs>
+          <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe2ff"/><stop offset="1" stop-color="#0a5cd0"/></linearGradient>
+          <radialGradient id="glow"><stop offset="0" stop-color="#2a86f0" stop-opacity=".55"/><stop offset="1" stop-color="#2a86f0" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="200" cy="200" r="190" fill="url(#glow)"/>
+        <circle cx="200" cy="200" r="178" fill="#01143f66" stroke="url(#rim)" stroke-width="5"/>
+        <circle class="pulse" cx="200" cy="200" r="150" fill="none" stroke="#ffffff30" stroke-width="2" stroke-dasharray="3 13"/>
+        <g id="ticks"></g>
+        <path d="M200 22 A178 178 0 0 1 354 110" fill="none" stroke="#fd8702" stroke-width="7" stroke-linecap="round"/>
+        <g class="spin"><line x1="200" y1="200" x2="200" y2="44" stroke="#fd8702" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="44" r="7" fill="#fd8702"/></g>
+      </svg>
+      <img src="logo.png" alt="The WAQAT robot, the Waqt mascot">
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="start"><div class="wrap">
+  <h2>Choose how to use Waqt</h2>
+  <p class="lede" style="margin-top:9px">Two ways to work. Pick one and everything you need opens right below it.</p>
+  <div class="chooser" role="group" aria-label="Choose how to use Waqt">
+    <button class="opt" type="button" data-mode="planner" aria-pressed="true">
+      <span class="pick">Open ✓</span>
+      <span class="ic"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="9" width="36" height="33" rx="7" stroke="currentColor" stroke-width="3"/><path d="M6 19h36M16 5v8M32 5v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="13" y="25" width="9" height="6" rx="2" fill="#fd8702"/><rect x="26" y="25" width="9" height="6" rx="2" fill="currentColor" opacity=".4"/><rect x="13" y="34" width="13" height="4" rx="2" fill="currentColor" opacity=".4"/></svg></span>
+      <span><b>1 · Plan my week</b>Fill three simple boxes: your study hours, your tasks, and Waqt builds the timetable. Every deadline is checked.
+        <span class="tagrow"><i>Weekly timetable</i><i>Deadline check</i><i>PDF · Excel · PPT</i></span></span>
+    </button>
+    <button class="opt" type="button" data-mode="agent" id="agent-card" aria-pressed="false">
+      <span class="pick">Open ✓</span>
+      <span class="ic"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9 10h30a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5H22l-9 7v-7h-4a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="22" r="3" fill="#fd8702"/><circle cx="30" cy="22" r="3" fill="#fd8702"/></svg></span>
+      <span><b>2 · Ask the AI agent</b>Chat about priorities, exam prep, a missed session or a group project. It can turn any answer into a file.
+        <span class="tagrow"><i>Study advice</i><i>Makes tables</i><i>Emails your plan</i></span></span>
+    </button>
+  </div>
+</div></section>
+
+<!-- ============ OPTION 1 ============ -->
+<section class="band mode" id="planner" style="padding-top:6px"><div class="wrap">
+  <div class="panel-head"><span class="pill">Option 1</span><h2>Plan my week</h2></div>
+  <p class="lede">Three boxes, in order. Waqt splits big tasks into sessions of up to 2 hours, never books more than your daily limit, and never schedules study after a deadline.</p>
+  <div class="steps">
+    <div>
+      <div class="box">
+        <div class="box-h"><span class="num">1</span><h3>Your study time</h3></div>
+        <div class="two">
+          <div class="field"><label for="hpd">Hours per day</label><input id="hpd" type="number" min="0.5" max="14" step="0.5" value="3"></div>
+          <div class="field"><label for="start-date">Start from</label><input id="start-date" type="date"></div>
+        </div>
+        <div class="field"><label>Days you can study</label><div class="days" id="days"></div></div>
+        <p class="note" id="cap-note"></p>
+      </div>
+
+      <div class="box">
+        <div class="box-h"><span class="num">2</span><h3>Your tasks</h3><span class="hint" id="task-count"></span></div>
+        <ul class="tasks" id="tasks"></ul>
+        <div class="empty" id="empty"><b>No tasks yet</b>Add your first assignment, quiz, project or exam below.</div>
+        <div id="form">
+          <div class="two">
+            <div class="field"><label for="course">Course code</label><input id="course" placeholder="BSHR3206" autocomplete="off"></div>
+            <div class="field"><label for="type">Type</label><select id="type"><option>Assignment</option><option>Project</option><option>Quiz</option><option>Exam</option><option>Presentation</option><option>Lab report</option></select></div>
+          </div>
+          <div class="field"><label for="name">Task</label><input id="name" placeholder="Case study report" autocomplete="off"></div>
+          <div class="two">
+            <div class="field"><label for="due">Deadline</label><input id="due" type="date"></div>
+            <div class="field"><label for="hrs">Hours needed</label><input id="hrs" type="number" min="0.5" step="0.5" placeholder="6"></div>
+          </div>
+          <div class="field"><label for="diff">How hard is it?</label><div class="rangerow"><input id="diff" type="range" min="1" max="5" value="3"><output id="dv">Normal</output></div></div>
+          <p class="err" id="err" role="alert"></p>
+          <div class="rowbtns">
+            <button class="btn blue" type="button" id="addtask">Add this task</button>
+            <button class="btn ghost" type="button" id="sample">Try an example week</button>
+          </div>
+        </div>
+        <p class="note" id="plan-note" style="margin-top:12px"></p>
+      </div>
+    </div>
+
+    <div>
+      <div class="box">
+        <div class="box-h"><span class="num">3</span><h3>Your weekly plan</h3><span class="hint">Updates as you type</span></div>
+        <div class="sum" id="sum"></div>
+        <div class="weeks" id="weeks" role="group" aria-label="Choose a week"></div>
+        <div class="grid7" id="grid"></div>
+        <div class="advice" id="advice" hidden></div>
+        <div class="exportbar">
+          <span class="lbl">Take it with you:</span>
+          <button class="btn sm ghost" type="button" data-ex="pdf">PDF</button>
+          <button class="btn sm ghost" type="button" data-ex="xlsx">Excel</button>
+          <button class="btn sm ghost" type="button" data-ex="pptx">PowerPoint</button>
+          <button class="btn sm ghost" type="button" data-ex="csv">CSV</button>
+          <button class="btn sm ghost" type="button" data-ex="print">Print</button>
+          <button class="btn sm" type="button" data-ex="email">Email my plan</button>
+        </div>
+      </div>
+      <div class="box">
+        <h3 style="margin-bottom:12px">Deadline check</h3>
+        <table class="stack" id="vt"><thead><tr><th>Task</th><th>Deadline</th><th class="n">Needed</th><th class="n">Time before deadline</th><th class="n">Planned</th><th class="n">Short by</th><th>Status</th></tr></thead><tbody></tbody></table>
+        <p class="note" style="margin-top:11px">Waqt leaves the deadline day free, because your submission time may be early in the day. A plan is guidance, not a promise: always confirm dates with your lecturer.</p>
       </div>
     </div>
   </div>
 </div></section>
 
-<section class="band mode" id="agent" hidden><div class="wrap">
-  <h2>Ask the Waqt AI agent</h2>
-  <p class="note" style="font-size:16px;margin-top:8px;max-width:46em">Option 2. Ask Waqt anything about planning your studies. It can see the tasks in your plan, and every chat is saved to your account.</p>
-  <div class="agent">
-    <div class="maincol"><div class="gate" id="gate"><img src="logo.png" alt=""><h3>Log in to chat with Waqt</h3><p id="gate-msg">Create a free Waqt account with your UTAS email, or log in. Your chats are saved to your account so you can come back to them anytime.</p><button class="btn" type="button" id="gate-btn" data-act="in">Log in or sign up</button></div>
-    <div class="chatbox" id="chatbox" hidden>
-      <div class="chat-head"><img src="logo.png" alt=""><div><b>Waqt</b><span>Your study-planning assistant</span></div><button class="btn ghost small" type="button" id="clear">New chat</button></div>
-      <div class="msgs" id="msgs" aria-live="polite"></div>
-      <div class="composer" id="composer"><label for="q" class="sr">Your question</label><textarea id="q" rows="2" placeholder="Ask Waqt, e.g. How do I prepare for an exam in 3 days?"></textarea><button class="btn" type="button" id="send">Send</button></div>
-    </div>
+<!-- ============ OPTION 2 ============ -->
+<section class="band mode" id="agent" hidden style="padding-top:6px"><div class="wrap">
+  <div class="panel-head"><span class="pill">Option 2</span><h2>Ask the Waqt AI agent</h2></div>
+  <p class="lede">Waqt knows your plan from Option 1, answers in plain English, and can turn any answer into a PDF, Excel sheet, PowerPoint or an email to you.</p>
+  <div class="agentgrid">
+    <div>
+      <div class="gate" id="gate">
+        <img src="logo.png" alt="">
+        <h3>Log in to chat with Waqt</h3>
+        <p id="gate-msg">Create a free Waqt account with your UTAS email, or log in. Every chat is saved to your account, so you can pick up where you left off on any device.</p>
+        <button class="btn" type="button" id="gate-btn" data-act="in">Log in or sign up</button>
+      </div>
+      <div class="chatbox" id="chatbox" hidden>
+        <div class="chat-head"><img src="logo.png" alt=""><div><b>Waqt</b><span><i class="dot"></i>Your study-planning assistant</span></div>
+          <button class="btn sm ghost" type="button" id="clear" style="margin-left:auto;color:#fff;border-color:#ffffff55">New chat</button></div>
+        <div class="msgs" id="msgs" aria-live="polite"></div>
+        <div class="composer"><label for="q" class="sr">Your question</label>
+          <textarea id="q" rows="2" placeholder="Ask Waqt… e.g. I have an exam in 3 days, what should I do?"></textarea>
+          <button class="btn" type="button" id="send">Send</button></div>
+      </div>
     </div>
     <aside class="side">
-      <div class="side-head"><h3>Your chats</h3></div>
-      <div class="mychats" id="mychats"></div>
-      <h3 style="margin-top:22px">Try asking</h3>
-      <div class="chips" id="chips"></div>
-
+      <div class="box">
+        <h3 style="margin-bottom:11px">What Waqt can do</h3>
+        <div class="skills" id="skills"></div>
+      </div>
+      <div class="box">
+        <h3 style="margin-bottom:11px">Your chats</h3>
+        <div class="chatlist" id="mychats"></div>
+      </div>
+      <div class="box">
+        <h3 style="margin-bottom:9px">Good to know</h3>
+        <p class="note">Waqt never invents deadlines, grades or hours — it asks you. For official rules, extensions and grade weights, check with your lecturer. Waqt is a student project, not an official UTAS system.</p>
+      </div>
     </aside>
   </div>
-</div></section></main>
+</div></section>
+</main>
 
-<section class="band how" id="how"><div class="wrap">
-  <h2>How Waqt plans your week</h2>
-  <ol class="steps">
-    <li><h3>Tell it your time</h3><p>Hours per day and the days you can study. Waqt never asks twice.</p></li>
-    <li><h3>Add your tasks</h3><p>Course, deadline, difficulty from 1 to 5 and estimated hours, one by one or as a list.</p></li>
-    <li><h3>See the priorities</h3><p>Closest deadlines and harder tasks go first, with a short reason for the order.</p></li>
-    <li><h3>Get a checked plan</h3><p>Every session is added up and checked against your daily and weekly limits before you see it.</p></li>
-    <li><h3>Update anytime</h3><p>New task or moved deadline? Waqt rebuilds the plan and shows only what changed.</p></li>
-  </ol>
+<section class="band founders" id="founders"><div class="wrap">
+  <h2>The Waqt team</h2>
+  <p class="lede">Waqt was designed and built by five students at the University of Technology and Applied Sciences.</p>
+  <div class="fgrid" id="fgrid"></div>
+  <p class="note" style="color:#a9c4ec;margin-top:20px">For support or ideas to make Waqt better, send us feedback below — we read every message.</p>
 </div></section>
 
-
-
-<section class="band" id="rules"><div class="wrap">
-  <h2>What Waqt promises</h2>
-  <div class="rules">
-    <div><h3>Never invents your details</h3><p>If a deadline, difficulty or estimate is missing, Waqt asks you. It doesn't guess.</p></div>
-    <div><h3>Checks every number</h3><p>Session totals, remaining hours and weekly capacity have to match before a plan is shown.</p></div>
-    <div><h3>Tells you when it won't fit</h3><p>If work can't fit before a deadline, Waqt shows the shortfall and suggests an extension, a smaller scope or more study time.</p></div>
+<section class="band" id="feedback"><div class="wrap">
+  <h2>Tell us what you think</h2>
+  <p class="lede">Your feedback goes straight to the Waqt team and stays private.</p>
+  <div class="fbgrid">
+    <div class="box">
+      <h3 style="margin-bottom:13px">Send feedback</h3>
+      <div class="field"><label>How is Waqt working for you?</label>
+        <div class="rate" style="border-style:solid"><div class="stars" id="fb-stars" role="group" aria-label="Rating out of 5"></div><span id="fb-rate-label">Tap a star</span></div></div>
+      <div class="field"><label for="fb-msg">Your message</label><textarea id="fb-msg" rows="4" placeholder="What worked well? What should we improve?"></textarea></div>
+      <p class="err" id="fb-err" role="alert"></p>
+      <button class="btn wide" type="button" id="fb-send">Send to the Waqt team</button>
+      <p class="note" style="margin-top:10px" id="fb-who"></p>
+    </div>
+    <div class="box" id="founder-desk">
+      <h3 style="margin-bottom:13px">Founder desk</h3>
+      <div id="desk-body"><div class="locked"><span>🔒</span><span>This area is private to the Waqt founder account. Logged in as the founder, you will see every student's feedback here.</span></div></div>
+    </div>
   </div>
-  <h3 style="margin-top:44px">Study methods Waqt suggests</h3>
-  <div class="tech"><span><b>Active recall</b> to remember</span><span><b>Spaced practice</b> across the week</span><span><b>Past papers</b> before exams</span><span><b>Worked examples</b> for problem solving</span><span><b>Brief to outline to draft</b> for assignments</span><span><b>Mistake log</b> after quizzes</span></div>
 </div></section>
 
-<div class="toast" id="saved" role="status" hidden></div>
 <footer class="band"><div class="wrap">
-  <a class="brand" href="#top"><img src="logo.png" alt="">Waqt</a>
-  <p>A student project for UTAS students. Waqt is not an official UTAS system. Passwords are stored securely hashed and are never shown to anyone.</p>
+  <div>
+    <div class="fbrand"><img src="logo.png" alt="">Waqt</div>
+    <p>An AI study planner built by UTAS students. Waqt is not an official UTAS system, and study plans are guidance rather than a guarantee of results.</p>
+  </div>
+  <div><h4>Waqt</h4><ul>
+    <li><a href="#start">Plan my week</a></li><li><a href="#agent-card">AI agent</a></li><li><a href="#founders">Our team</a></li><li><a href="#feedback">Feedback</a></li></ul></div>
+  <div><h4>Legal</h4><ul>
+    <li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms of use</a></li>
+    <li><a href="mailto:1330s2289@utas.edu.om">Contact the team</a></li></ul></div>
 </div></footer>
-
-<script src="https://cdn.jsdelivr.net/npm/@microsoft/teams-js@2.59.0/dist/umd/MicrosoftTeams.min.js" integrity="sha384-uF/e/QuPrfS8PQH8Tn/GHTrmwnGuEB7wAGqVCVj8Y39Fgwsz86rr5w4sZ1EN1ewZ" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.30.0/lib/msal-browser.min.js" integrity="sha384-RGxxfG5yRS8DLU7ZJ8OoLhbV/BsJFHyPuMVHrTLbpj3t5Z15LnviJmaznKY/a7LZ" crossorigin="anonymous"></script>
-<script src="auth.js"></script>
+<div class="toast" id="toast" role="status"></div>
 <script>
-const showErr=e=>{console.error(e)};
-addEventListener('error',e=>showErr(e.error||e.message));addEventListener('unhandledrejection',e=>showErr(e.reason));
+const WAQT_FOUNDERS=[["Ayham Anwar Alhassani","Co-founder · contact"],["Ibthal Yasser Alhussaini","Co-founder"],["Hawraa Bader Alaamri","Co-founder"],["Hind Hilal Alharthi","Co-founder"],["Hamza Khalid Alhousni","Co-founder"]];
+const WAQT_LIBS={pdf:["https://cdn.jsdelivr.net/npm/jspdf@3.0.3/dist/jspdf.umd.min.js","sha384-GwHhSt8QjC7J+v0zZ0Flfho/T76YHEcCL9w4rvjTIUHauh6gWJeBSIi3vWXxNhtA"],
+ xlsx:["https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js","sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw"],
+ pptx:["https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js","sha384-Cck14aA9cifjYolcnjebXRfWGkz5ltHMBiG4px/j8GS+xQcb7OhNQWZYyWjQ+UwQ"]};
+addEventListener('error',e=>console.error(e.error||e.message));
+addEventListener('unhandledrejection',e=>console.error(e.reason));
 {
 const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-const COLS=['#0a5cd0','#fd8702','#011d61','#2a9ae8','#7a4cd8','#0f8a8a','#c2410c','#3b4fa8'];
+const DIFF=['','Very easy','Easy','Normal','Hard','Very hard'];
+const COLS=['#0a5cd0','#fd8702','#1f9d76','#7a4cd8','#2a9ae8','#c2410c','#0f8a8a','#3b4fa8'];
 const iso=d=>d.toISOString().slice(0,10);
-const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
-const add=(d,n)=>new Date(d.getTime()+n*864e5);
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const addD=(d,n)=>new Date(d.getTime()+n*864e5);
 const wd=d=>(d.getUTCDay()+6)%7;
 const fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const fmtLong=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const h=n=>(Math.round(n*10)/10)+' h';
-const now=new Date();const today=iso(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())));
+const now=new Date();
+const TODAY=iso(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())));
 
-let st={hpd:3,days:[0,1,2,3,6],start:today,tasks:[],week:0};
+/* ---------- state ---------- */
+let st={hpd:3,days:[0,1,2,3,6],start:TODAY,tasks:[],week:0};
 try{const s=JSON.parse(localStorage.getItem('waqt')||'null');if(s&&Array.isArray(s.tasks))st={...st,...s,week:0}}catch(e){}
-const save=()=>{try{localStorage.setItem('waqt',JSON.stringify(st))}catch(e){}try{cloudSave()}catch(e){}};
+let me=null,cloudReady=false,saveT=null,chats=[],chatId=null,sending=false,fbRating=0;
+const save=()=>{try{localStorage.setItem('waqt',JSON.stringify(st))}catch(e){}cloudSave()};
 
-// clock ticks
-$('#ticks').innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${200+170*Math.sin(a)}" y1="${200-170*Math.cos(a)}" x2="${200+(i%3?160:150)*Math.sin(a)}" y2="${200-(i%3?160:150)*Math.cos(a)}" stroke="#ffffffaa" stroke-width="${i%3?2:4}" stroke-linecap="round"/>`}).join('');
+/* ---------- toast ---------- */
+let toastT=null;
+function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3200)}
 
-// starters
-const starters=[["Plan My 15-Hour Week","I can study 3 hours per day, 5 days this week. Ask me for my academic tasks and create my plan."],["Add My Assignments","Help me enter my assignments one by one, including deadlines, difficulty, and estimated time."],["Prioritize My Deadlines","Review my academic tasks and explain which ones I should study first this week."],["Check My Workload","Compare my estimated task hours with my available study time and flag any overload."],["Revise My Study Plan","Update my weekly plan after I add a new task or change a deadline."]];
+/* ---------- api ---------- */
+const token=()=>{try{return localStorage.getItem('waqtSession')}catch(e){return null}};
+async function api(path,opts={}){
+  const hd=new Headers(opts.headers||{});hd.set('content-type','application/json');
+  const t=token();if(t)hd.set('authorization','Bearer '+t);
+  try{const r=await fetch('/api/'+path,{...opts,headers:hd});let b={};try{b=await r.json()}catch(e){}
+    if(r.status===401&&me){me=null;try{localStorage.removeItem('waqtSession')}catch(e){};paintAccount()}
+    return{ok:r.ok,status:r.status,body:b}}
+  catch(e){return{ok:false,status:0,body:{message:"Can't reach Waqt. Check your internet."}}}
+}
+function cloudSave(){if(!me||!cloudReady)return;clearTimeout(saveT);
+  saveT=setTimeout(async()=>{const r=await api('plan',{method:'PUT',body:JSON.stringify({plan:{hpd:st.hpd,days:st.days,start:st.start,tasks:st.tasks}})});
+    if(r.ok)toast('Plan saved to your account')},900)}
+const goLogin=()=>{location.href='/login.html?post_login_redirect_uri='+encodeURIComponent(location.pathname+location.hash)};
+const goLogout=()=>{location.href='/logout.html'};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
+  if(b.dataset.act==='in')goLogin();if(b.dataset.act==='out')goLogout()});
 
-
+/* ---------- planner engine ---------- */
 function plan(){
-  const start=pd(st.start||today),hpd=Math.max(0,+st.hpd||0);
+  const start=pd(st.start||TODAY),hpd=Math.max(0,+st.hpd||0);
   const tasks=st.tasks.map((t,i)=>({...t,ci:i,left:+t.hrs,sched:0,d:pd(t.due)}));
   const last=tasks.reduce((m,t)=>t.d>m?t.d:m,start);
   const days=[];
-  for(let d=start;d<=last||days.length<7;d=add(d,1)){
+  for(let d=start;d<=last||days.length<7;d=addD(d,1)){
     const on=st.days.includes(wd(d));const day={d,on,used:0,ses:[]};
     if(on&&hpd>0){
       const open=tasks.filter(t=>t.left>0&&t.d>d).sort((a,b)=>a.d-b.d||b.diff-a.diff||b.left-a.left);
-      for(const t of open){const cap=hpd-day.used;if(cap<=0)break;const x=Math.min(2,t.left,cap);if(x<=0)continue;
-        t.left-=x;t.sched+=x;day.used+=x;day.ses.push({t,x})}
+      for(const t of open){const cap=hpd-day.used;if(cap<=0.01)break;
+        const x=Math.min(2,t.left,cap);if(x<=0)continue;
+        t.left=Math.round((t.left-x)*100)/100;t.sched=Math.round((t.sched+x)*100)/100;day.used=Math.round((day.used+x)*100)/100;day.ses.push({t,x})}
     }
     days.push(day);
-    if(days.length>370)break;
+    if(days.length>400)break;
   }
   for(const t of tasks){t.cap=days.filter(x=>x.on&&x.d<t.d).length*hpd;if(t.d<=start)t.cap=0}
-  return {days,tasks,hpd};
+  return{days,tasks,hpd,start};
 }
-
+function weeksOf(days){
+  const mon0=addD(days[0].d,-wd(days[0].d));const weeks=[];
+  for(const day of days){const w=Math.floor((day.d-mon0)/(7*864e5));(weeks[w]=weeks[w]||[]).push(day)}
+  return{mon0,weeks};
+}
 function render(){
-  $('#hpd').value=st.hpd;$('#start').value=st.start;
+  $('#hpd').value=st.hpd;$('#start-date').value=st.start;
   $('#days').innerHTML=DN.map((n,i)=>`<button type="button" data-i="${i}" aria-pressed="${st.days.includes(i)}" aria-label="${n}">${n.slice(0,2)}</button>`).join('');
-  $('#tasks').innerHTML=st.tasks.map((t,i)=>`<li><span class="dot" style="background:${COLS[i%COLS.length]}"></span><div><b>${esc(t.course)}</b> ${esc(t.name)}<small>${esc(t.type)}, due ${fmt(pd(t.due))}, ${h(+t.hrs)}, difficulty ${t.diff}/5</small></div><button class="x" data-del="${i}" aria-label="Remove ${esc(t.name)}">×</button></li>`).join('');
-  $('#empty').style.display=st.tasks.length?'none':'block';
+  const weekly=st.days.length*st.hpd;
+  $('#cap-note').textContent=st.days.length?`That is ${h(weekly)} of study a week, across ${st.days.length} day${st.days.length>1?'s':''}.`:'Pick at least one study day.';
+  $('#tasks').innerHTML=st.tasks.map((t,i)=>`<li><span class="bar" style="background:${COLS[i%COLS.length]}"></span><div><b>${esc(t.course)} · ${esc(t.name)}</b><small>${esc(t.type)} · due ${fmt(pd(t.due))} · ${h(+t.hrs)} · ${DIFF[t.diff]||'Normal'}</small></div><button class="x" data-del="${i}" aria-label="Remove ${esc(t.name)}" title="Remove">×</button></li>`).join('');
+  $('#empty').hidden=st.tasks.length>0;
+  $('#task-count').textContent=st.tasks.length?`${st.tasks.length} task${st.tasks.length>1?'s':''}`:'';
   const {days,tasks,hpd}=plan();
-  // weeks from the Monday of the start date
-  const mon0=add(days[0].d,-wd(days[0].d));
-  const weeks=[];for(const day of days){const w=Math.floor((day.d-mon0)/(7*864e5));(weeks[w]=weeks[w]||[]).push(day)}
-  const nW=Math.max(1,weeks.filter(w=>w&&w.some(d=>d.ses.length)).length&&weeks.length);
+  const {mon0,weeks}=weeksOf(days);
   const lastW=Math.max(0,...weeks.map((w,i)=>w&&w.some(d=>d.ses.length)?i:0));
   const shown=Math.max(1,Math.min(lastW+1,weeks.length));
   if(st.week>=shown)st.week=0;
-  $('#weeks').innerHTML=Array.from({length:shown},(_,i)=>{const m=add(mon0,i*7);return `<button type="button" data-w="${i}" aria-pressed="${i===st.week}">Week of ${fmt(m)}</button>`}).join('');
-  const est=tasks.reduce((s,t)=>s+(+t.hrs),0),sch=tasks.reduce((s,t)=>s+t.sched,0),short=est-sch;
+  $('#weeks').innerHTML=Array.from({length:shown},(_,i)=>{const m=addD(mon0,i*7);
+    return `<button type="button" data-w="${i}" aria-pressed="${i===st.week}">Week ${i+1} · ${fmt(m)}</button>`}).join('');
+  const est=tasks.reduce((s,t)=>s+(+t.hrs),0),sch=tasks.reduce((s,t)=>s+t.sched,0),short=Math.round((est-sch)*10)/10;
   const wk=weeks[st.week]||[];const wUsed=wk.reduce((s,d)=>s+d.used,0);
-  const wCap=Array.from({length:7},(_,i)=>add(mon0,st.week*7+i)).filter(d=>d>=days[0].d&&st.days.includes(wd(d))).length*hpd;
-  $('#sum').innerHTML=`<div><b>${h(wUsed)}</b><span>scheduled this week</span></div><div><b>${h(Math.max(0,wCap-wUsed))}</b><span>free this week, of ${h(wCap)}</span></div><div><b>${h(est)}</b><span>total estimated work</span></div><div class="${short>0?'warn':''}"><b>${h(short)}</b><span>${short>0?'won\'t fit before deadlines':'nothing at risk'}</span></div>`;
+  const wCap=Array.from({length:7},(_,i)=>addD(mon0,st.week*7+i)).filter(d=>d>=days[0].d&&st.days.includes(wd(d))).length*hpd;
+  $('#sum').innerHTML=
+    `<div><b>${h(wUsed)}</b><span>planned this week</span></div>`+
+    `<div><b>${h(Math.max(0,wCap-wUsed))}</b><span>still free of ${h(wCap)}</span></div>`+
+    `<div><b>${h(est)}</b><span>total work added</span></div>`+
+    `<div class="${short>0?'warn':'ok'}"><b>${short>0?h(short):'All fits'}</b><span>${short>0?"won't fit before deadlines":'nothing at risk'}</span></div>`;
   const dueOn=d=>tasks.filter(t=>iso(t.d)===iso(d));
-  $('#grid').innerHTML=Array.from({length:7},(_,i)=>{const d=add(mon0,st.week*7+i);const day=days.find(x=>iso(x.d)===iso(d));const before=d<days[0].d;
+  $('#grid').innerHTML=Array.from({length:7},(_,i)=>{
+    const d=addD(mon0,st.week*7+i);const day=days.find(x=>iso(x.d)===iso(d));const before=d<days[0].d;
     const on=!before&&st.days.includes(i);const used=day?day.used:0;
-    const ses=day?day.ses.map(s=>`<div class="ses" style="background:${COLS[s.t.ci%COLS.length]}"><b>${h(s.x)}</b>${esc(s.t.course)} ${esc(s.t.name)}</div>`).join(''):'';
-    const dues=dueOn(d).map(t=>`<div class="ses due"><b>Due today</b>${esc(t.course)} ${esc(t.name)}</div>`).join('');
-    return `<div class="day ${on?'':'off'}"><div class="hd"><b>${DN[i]}</b>${fmt(d)}</div>${on?`<div class="meter"><i style="width:${hpd?used/hpd*100:0}%"></i></div>`:''}${dues}${ses}<span class="free">${before?'Before your start date':on?(hpd-used>0?h(hpd-used)+' free':'Full'):'Rest day'}</span></div>`}).join('');
+    const ses=day?day.ses.map(s=>`<div class="ses" style="background:${COLS[s.t.ci%COLS.length]}"><b>${h(s.x)}</b>${esc(s.t.course)} · ${esc(s.t.name)}</div>`).join(''):'';
+    const dues=dueOn(d).map(t=>`<div class="ses due"><b>⏰ Due today</b>${esc(t.course)} · ${esc(t.name)}</div>`).join('');
+    return `<div class="day ${on?'':'off'} ${iso(d)===TODAY?'today':''}"><div class="dh"><b>${DN[i]}</b>${fmt(d)}</div>`+
+      (on?`<div class="meter"><i style="width:${hpd?Math.min(100,used/hpd*100):0}%"></i></div>`:'')+dues+ses+
+      `<span class="free">${before?'Before your start date':on?(hpd-used>0.05?h(hpd-used)+' free':'Full day'):'Rest day'}</span></div>`}).join('');
   const rows=[...tasks].sort((a,b)=>a.d-b.d||b.diff-a.diff);
-  $('#vt tbody').innerHTML=rows.length?rows.map(t=>{const l=Math.max(0,+t.hrs-t.sched);return `<tr><td><b>${esc(t.course)}</b> ${esc(t.name)}</td><td style="white-space:nowrap">${fmt(t.d)}</td><td class="n">${h(+t.hrs)}</td><td class="n">${h(t.cap)}</td><td class="n">${h(t.sched)}</td><td class="n">${h(l)}</td><td>${l>0?`<span class="tag risk">At risk</span>`:`<span class="tag ok">Fits</span>`}</td></tr>`}).join(''):`<tr><td colspan="7" class="note">Add a task to see whether it fits before its deadline.</td></tr>`;
-  const risky=rows.filter(t=>+t.hrs-t.sched>0);
-  const adv=$('#advice');adv.className='advice'+(risky.length?' show':'');
-  adv.innerHTML=risky.length?`<h3>${risky.length===1?'One task doesn\'t':risky.length+' tasks don\'t'} fit before the deadline</h3><ul>${risky.map(t=>`<li>${esc(t.course)} ${esc(t.name)} is ${h(+t.hrs-t.sched)} short.</li>`).join('')}</ul><p style="margin-top:8px">Try adding a study day, raising your daily hours, or asking your lecturer about an extension or a smaller scope.</p>`:'';
+  $('#vt tbody').innerHTML=rows.length?rows.map(t=>{const l=Math.max(0,Math.round((+t.hrs-t.sched)*10)/10);
+    return `<tr><td><b>${esc(t.course)}</b> ${esc(t.name)}</td><td style="white-space:nowrap">${fmt(t.d)}</td><td class="n">${h(+t.hrs)}</td><td class="n">${h(t.cap)}</td><td class="n">${h(t.sched)}</td><td class="n">${l>0?h(l):'—'}</td><td>${l>0?'<span class="tag risk">At risk</span>':'<span class="tag fits">Fits</span>'}</td></tr>`}).join('')
+    :'<tr><td colspan="7" class="note">Add a task in box 2 to see whether it fits before its deadline.</td></tr>';
+  const risky=rows.filter(t=>+t.hrs-t.sched>0.05);
+  const adv=$('#advice');adv.hidden=!risky.length;
+  if(risky.length)adv.innerHTML=`<h3>${risky.length===1?"One task doesn't":risky.length+" tasks don't"} fit before the deadline</h3><ul>`+
+    risky.map(t=>`<li><b>${esc(t.course)} ${esc(t.name)}</b> is ${h(+t.hrs-t.sched)} short.</li>`).join('')+
+    `</ul><p style="margin-top:9px">Try adding a study day, raising your daily hours, starting earlier, or asking your lecturer about an extension or a smaller scope.</p>`;
   save();
 }
 
-$('#days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;st.days=st.days.includes(i)?st.days.filter(x=>x!==i):[...st.days,i].sort();render()});
+/* ---------- planner inputs ---------- */
+$('#days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const i=+b.dataset.i;st.days=st.days.includes(i)?st.days.filter(x=>x!==i):[...st.days,i].sort((a,b)=>a-b);render()});
 $('#hpd').addEventListener('input',e=>{const v=+e.target.value;if(v>0&&v<=24){st.hpd=v;render()}});
-$('#start').addEventListener('change',e=>{if(e.target.value){st.start=e.target.value;st.week=0;render()}});
+$('#start-date').addEventListener('change',e=>{if(e.target.value){st.start=e.target.value;st.week=0;render()}});
 $('#weeks').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.week=+b.dataset.w;render()}});
-$('#tasks').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){st.tasks.splice(+b.dataset.del,1);render()}});
-$('#diff').addEventListener('input',e=>$('#dv').textContent=e.target.value);
-const addTask=()=>{
+$('#tasks').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){st.tasks.splice(+b.dataset.del,1);render();toast('Task removed')}});
+$('#diff').addEventListener('input',e=>$('#dv').textContent=DIFF[+e.target.value]);
+function addTask(){
   const t={course:$('#course').value.trim(),name:$('#name').value.trim(),type:$('#type').value,due:$('#due').value,hrs:+$('#hrs').value,diff:+$('#diff').value};
-  const miss=[!t.course&&'course',!t.name&&'task name',!t.due&&'deadline',!(t.hrs>0)&&'estimated hours'].filter(Boolean);
-  if(miss.length){$('#err').textContent='Add the '+miss.join(', ')+' so Waqt can plan this task.';return}
-  if(t.due<=st.start){$('#err').textContent='This deadline is on or before your start date, so there is no time left to plan it.';return}
-  $('#err').textContent='';st.tasks.push(t);for(const id of ['course','name','due','hrs'])$('#'+id).value='';$('#diff').value=3;$('#dv').textContent='3';render()};
+  const miss=[!t.course&&'course code',!t.name&&'task name',!t.due&&'deadline',!(t.hrs>0)&&'hours needed'].filter(Boolean);
+  if(miss.length){$('#err').textContent='Please add the '+miss.join(', ')+'.';return}
+  if(t.due<=st.start){$('#err').textContent='That deadline is on or before your start date, so there is no time left to plan it.';return}
+  $('#err').textContent='';st.tasks.push(t);
+  for(const id of ['#course','#name','#due','#hrs'])$(id).value='';
+  $('#diff').value=3;$('#dv').textContent='Normal';render();toast('Task added to your plan');$('#course').focus();
+}
 $('#addtask').addEventListener('click',addTask);
 $('#form').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='range'){e.preventDefault();addTask()}});
-$('#sample').addEventListener('click',()=>{const s=pd(st.start);const d=n=>iso(add(s,n));
-  st.tasks=[{course:'BSHR3206',name:'HR case study report',type:'Assignment',due:d(6),hrs:6,diff:4},{course:'ACCT2101',name:'Chapter 4 quiz',type:'Quiz',due:d(3),hrs:2,diff:2},{course:'MKTG2203',name:'Group project slides',type:'Project',due:d(10),hrs:8,diff:3},{course:'FINC3302',name:'Midterm exam',type:'Exam',due:d(13),hrs:9,diff:5}];
-  st.week=0;render()});
-render();
-
-// ---------- accounts ----------
-const inTeams=new URLSearchParams(location.search).has('inTeams');
-let me=null,cloudReady=false,saveT=null,chats=[],chatId=null,sending=false;
-const api=async(path,opts={})=>{const r=await fetch('/api/'+path,{credentials:'same-origin',headers:{'content-type':'application/json'},...opts});let b={};try{b=await r.json()}catch(e){}return {ok:r.ok,status:r.status,body:b}};
-function cloudSave(){if(!me||!cloudReady)return;clearTimeout(saveT);saveT=setTimeout(()=>{api('plan',{method:'PUT',body:JSON.stringify({plan:{hpd:st.hpd,days:st.days,start:st.start,tasks:st.tasks}})}).then(r=>flash(r.ok?'Plan saved to your account':'Couldn\'t save. Check your connection.'))},700)}
-const flash=t=>{const el=$('#saved');el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,2500)};
-async function signIn(){
-  if(inTeams&&window.microsoftTeams){
-    try{await microsoftTeams.authentication.authenticate({url:location.origin+'/auth-start.html',width:600,height:560});await loadAccount()}
-    catch(e){flash('Sign-in was cancelled.')}
-    return}
-  location.href='/.auth/login/aad?post_login_redirect_uri='+encodeURIComponent(location.pathname+location.search+location.hash);
+$('#sample').addEventListener('click',()=>{const s=pd(st.start),d=n=>iso(addD(s,n));
+  st.tasks=[{course:'BSHR3206',name:'HR case study report',type:'Assignment',due:d(6),hrs:6,diff:4},
+    {course:'ACCT2101',name:'Chapter 4 quiz',type:'Quiz',due:d(3),hrs:2,diff:2},
+    {course:'MKTG2203',name:'Group project slides',type:'Project',due:d(10),hrs:8,diff:3},
+    {course:'FINC3302',name:'Midterm exam',type:'Exam',due:d(13),hrs:9,diff:5}];
+  st.week=0;render();toast('Example week loaded — change anything you like')});
+$('#dv').textContent=DIFF[3];
+/* ---------- export skills ---------- */
+const loaded={};
+function loadLib(key){
+  if(loaded[key])return loaded[key];
+  const [src,integrity]=WAQT_LIBS[key];
+  loaded[key]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.integrity=integrity;s.crossOrigin='anonymous';
+    s.onload=res;s.onerror=()=>{loaded[key]=null;rej(new Error('lib'))};document.head.append(s)});
+  return loaded[key];
 }
-const signOut=()=>{location.href='/.auth/logout?post_logout_redirect_uri='+encodeURIComponent('/'+location.search)};
-function paintAccount(){
-  $('#acct').innerHTML=me?`<span class="who" title="${esc(me.email)}"><span class="av">${esc((me.name||me.email||'?').trim()[0].toUpperCase())}</span><span class="nm">${esc(me.name||me.email)}</span></span><button class="btn small ghost" type="button" data-act="out">Log out</button>`
-    :`<button class="btn small" type="button" data-act="in">Log in</button>`;
-  document.body.classList.toggle('signed-in',!!me);
-  $('#gate').hidden=!!me;$('#chatbox').hidden=!me;
-  $('#plan-note').innerHTML=me?`Saved to your account <b>${esc(me.email)}</b>. Open Waqt on any device and your plan is here.`:`<button class="linkbtn" type="button" data-act="in">Log in</button> or sign up to save your plan and open it anywhere.`;
-  paintChats();
+function planData(){
+  const {days,tasks,hpd}=plan();const {mon0,weeks}=weeksOf(days);
+  const sessions=[];
+  days.forEach(d=>d.ses.forEach(s=>sessions.push({date:iso(d.d),day:DN[wd(d.d)],course:s.t.course,task:s.t.name,type:s.t.type,hours:s.x,due:s.t.due})));
+  const check=[...tasks].sort((a,b)=>a.d-b.d).map(t=>({course:t.course,task:t.name,type:t.type,due:t.due,needed:+t.hrs,capacity:t.cap,planned:t.sched,
+    short:Math.max(0,Math.round((+t.hrs-t.sched)*10)/10),status:(+t.hrs-t.sched)>0.05?'At risk':'Fits'}));
+  const est=tasks.reduce((s,t)=>s+(+t.hrs),0),sch=tasks.reduce((s,t)=>s+t.sched,0);
+  return{sessions,check,weeks,mon0,hpd,days,
+    meta:{owner:me?me.name||me.email:'Waqt student',generated:new Date().toLocaleString('en-GB',{timeZone:'Asia/Muscat'}),
+      hpd,studyDays:st.days.map(d=>DN[d]).join(', '),start:st.start,totalNeeded:Math.round(est*10)/10,totalPlanned:Math.round(sch*10)/10,
+      shortfall:Math.round((est-sch)*10)/10,tasks:tasks.length}};
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='in')signIn();if(b.dataset.act==='out')signOut()});
+function fileName(ext){return 'Waqt-study-plan-'+TODAY+'.'+ext}
+function dl(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 
-async function loadAccount(){
-  try{
-    const r=await fetch('/.auth/me',{credentials:'same-origin'});const j=await r.json();
-    const p=j&&j.clientPrincipal;
-    if(!p){me=null;paintAccount();return}
-    const s=await api('state');
-    if(s.status===403){me=null;paintAccount();$('#gate-msg').textContent=s.body.message||'Waqt is for UTAS accounts. Use your UTAS email.';$('#gate-btn').textContent='Log out';$('#gate-btn').dataset.act='out';return}
-    if(!s.ok){me=null;paintAccount();return}
-    me=s.body.user;chats=s.body.chats||[];
-    const pl=s.body.plan||{};
-    if(Array.isArray(pl.tasks)&&(pl.tasks.length||!st.tasks.length)){st.tasks=pl.tasks;st.hpd=pl.hpd||st.hpd;st.days=pl.days||st.days;st.start=pl.start||st.start}
-    cloudReady=true;
-    if(!(pl.tasks&&pl.tasks.length)&&st.tasks.length)cloudSave();
-    render();paintAccount();if(!chatId)newChat();
-  }catch(e){me=null;paintAccount()}
+async function buildPDF(title,sections){
+  await loadLib('pdf');
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=42;let y=0;
+  const header=()=>{doc.setFillColor(1,29,97);doc.rect(0,0,W,74,'F');
+    doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(19);doc.text('Waqt',M,34);
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(185,210,245);
+    doc.text('Study planner for UTAS students',M,52);
+    doc.setFontSize(9);doc.text(title,W-M,34,{align:'right'});
+    doc.text(planData().meta.generated,W-M,52,{align:'right'});y=104};
+  const foot=()=>{const p=doc.internal.getNumberOfPages();for(let i=1;i<=p;i++){doc.setPage(i);
+    doc.setFontSize(8);doc.setTextColor(130,140,165);
+    doc.text('Waqt · built by UTAS students · plans are guidance, not a guarantee',M,H-22);
+    doc.text(i+' / '+p,W-M,H-22,{align:'right'})}};
+  const space=n=>{if(y+n>H-54){doc.addPage();header()}};
+  header();
+  for(const sec of sections){
+    if(sec.h){space(40);doc.setTextColor(10,92,208);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(sec.h,M,y);y+=19}
+    if(sec.p){doc.setTextColor(60,70,95);doc.setFont('helvetica','normal');doc.setFontSize(10);
+      for(const line of doc.splitTextToSize(sec.p,W-M*2)){space(15);doc.text(line,M,y);y+=14}y+=6}
+    if(sec.table){
+      const [head,...rows]=sec.table;const n=head.length;
+      const widths=sec.widths||head.map(()=>(W-M*2)/n);
+      const draw=(cells,isHead)=>{
+        const hts=cells.map((c,i)=>doc.splitTextToSize(String(c==null?'':c),widths[i]-10).length);
+        const rh=Math.max(...hts)*12+9;space(rh+2);
+        if(isHead){doc.setFillColor(10,92,208);doc.rect(M,y-11,W-M*2,rh,'F');doc.setTextColor(255);doc.setFont('helvetica','bold')}
+        else{doc.setTextColor(35,45,70);doc.setFont('helvetica','normal')}
+        let x=M+5;
+        cells.forEach((c,i)=>{doc.splitTextToSize(String(c==null?'':c),widths[i]-10).forEach((t,k)=>doc.text(t,x,y+k*12));x+=widths[i]});
+        y+=rh;
+        if(!isHead){doc.setDrawColor(224,231,245);doc.line(M,y-7,W-M,y-7)}};
+      doc.setFontSize(9.5);draw(head,true);rows.forEach(r=>draw(r,false));y+=14;
+    }
+  }
+  foot();return doc;
 }
-
-// ---------- options ----------
-const showMode=(m,scroll)=>{for(const id of ['planner','agent'])$('#'+id).hidden=id!==m;
-  document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
-  if(scroll)$('#start-here').scrollIntoView({behavior:'smooth'})};
-document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{showMode(b.dataset.mode);try{history.replaceState(null,'',location.search+'#'+b.dataset.mode)}catch(e){}}));
-const route=()=>{const hsh=location.hash.slice(1);if(hsh==='agent'||hsh==='planner')showMode(hsh,true)};
-addEventListener('hashchange',route);route();
-
-// ---------- AI agent ----------
-const asks=[...starters,["Exam in 3 days","I have an exam in 3 days and I feel behind. What should I do?"],["I missed a session","I missed yesterday's study session. How do I fix my plan without overloading tomorrow?"],["Group project","How should we split a group project so we don't miss the deadline?"]];
-$('#chips').innerHTML=asks.map(([t,x],i)=>`<button type="button" data-a="${i}"><b>${esc(t)}</b>${esc(x)}</button>`).join('');
-
-const inl=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
-function md(src){const L=esc(src).split('\n');let o='',i=0;
-  while(i<L.length){const l=L[i].trim();
+async function exportPlanPDF(ret){
+  const d=planData();
+  if(!d.sessions.length&&!d.check.length){toast('Add a task first, then export.');return null}
+  const weekTables=[];
+  d.weeks.forEach((w,i)=>{if(!w||!w.some(x=>x.ses.length))return;
+    const rows=[];w.forEach(day=>day.ses.forEach(s=>rows.push([DN[wd(day.d)]+' '+fmt(day.d),s.t.course,s.t.name,h(s.x)])));
+    const used=w.reduce((s,x)=>s+x.used,0);
+    weekTables.push({h:`Week ${i+1} — from ${fmt(addD(d.mon0,i*7))} (${h(used)} planned)`,
+      table:[['Day','Course','Task','Hours'],...rows],widths:[120,95,215,61]})});
+  const doc=await buildPDF('Weekly study plan',[
+    {h:'Your study plan',p:`Prepared for ${d.meta.owner}. Study time: ${h(d.meta.hpd)} per day on ${d.meta.studyDays}, starting ${fmtLong(pd(d.meta.start))}. `+
+      `${d.meta.tasks} task${d.meta.tasks===1?'':'s'} need ${h(d.meta.totalNeeded)} in total; ${h(d.meta.totalPlanned)} is scheduled`+
+      (d.meta.shortfall>0.05?`, and ${h(d.meta.shortfall)} does not fit before the deadlines.`:' and everything fits before its deadline.')},
+    ...weekTables,
+    {h:'Deadline check',table:[['Course · task','Deadline','Needed','Planned','Short by','Status'],
+      ...d.check.map(c=>[c.course+' · '+c.task,fmt(pd(c.due)),h(c.needed),h(c.planned),c.short>0?h(c.short):'—',c.status])],widths:[168,74,58,58,58,75]},
+    {p:'Waqt leaves the deadline day free because your submission time may be early. Always confirm dates, grade weights and extensions with your lecturer. Waqt is a student project and not an official UTAS system.'}
+  ]);
+  if(ret)return doc;
+  doc.save(fileName('pdf'));toast('PDF downloaded');return doc;
+}
+async function exportPlanXLSX(){
+  const d=planData();if(!d.check.length){toast('Add a task first, then export.');return}
+  await loadLib('xlsx');
+  const wb=XLSX.utils.book_new();
+  const s1=XLSX.utils.json_to_sheet(d.sessions.map(s=>({Date:s.date,Day:s.day,Course:s.course,Task:s.task,Type:s.type,Hours:s.hours,Deadline:s.due})));
+  s1['!cols']=[{wch:12},{wch:6},{wch:12},{wch:30},{wch:13},{wch:7},{wch:12}];
+  XLSX.utils.book_append_sheet(wb,s1,'Study sessions');
+  const s2=XLSX.utils.json_to_sheet(d.check.map(c=>({Course:c.course,Task:c.task,Type:c.type,Deadline:c.due,'Hours needed':c.needed,'Capacity before deadline':c.capacity,'Hours planned':c.planned,'Short by':c.short,Status:c.status})));
+  s2['!cols']=[{wch:12},{wch:30},{wch:13},{wch:12},{wch:13},{wch:22},{wch:13},{wch:10},{wch:9}];
+  XLSX.utils.book_append_sheet(wb,s2,'Deadline check');
+  const m=d.meta;
+  const s3=XLSX.utils.aoa_to_sheet([['Waqt study plan'],['Student',m.owner],['Generated',m.generated],['Hours per day',m.hpd],['Study days',m.studyDays],['Start date',m.start],['Tasks',m.tasks],['Hours needed',m.totalNeeded],['Hours planned',m.totalPlanned],['Not fitting before deadlines',m.shortfall]]);
+  s3['!cols']=[{wch:30},{wch:40}];XLSX.utils.book_append_sheet(wb,s3,'Summary');
+  XLSX.writeFile(wb,fileName('xlsx'));toast('Excel file downloaded');
+}
+async function exportPlanPPTX(){
+  const d=planData();if(!d.check.length){toast('Add a task first, then export.');return}
+  await loadLib('pptx');
+  const p=new PptxGenJS();p.layout='LAYOUT_16x9';
+  p.defineSlideMaster({title:'WAQT',background:{color:'061231'},objects:[
+    {rect:{x:0,y:0,w:'100%',h:0.52,fill:{color:'011D61'}}},
+    {text:{text:'Waqt · study plan',options:{x:0.35,y:0.03,w:6,h:0.45,fontSize:13,color:'9EC8FF',bold:true}}},
+    {text:{text:d.meta.generated,options:{x:6.5,y:0.03,w:6.2,h:0.45,fontSize:11,color:'7FA3D8',align:'right'}}}]});
+  let s=p.addSlide({masterName:'WAQT'});
+  s.addText('My study plan',{x:0.6,y:1.5,w:9,h:1,fontSize:40,bold:true,color:'FFFFFF'});
+  s.addText(d.meta.owner,{x:0.62,y:2.5,w:9,h:0.5,fontSize:18,color:'FD8702'});
+  s.addText(`${h(d.meta.hpd)} a day on ${d.meta.studyDays} · ${d.meta.tasks} tasks · ${h(d.meta.totalNeeded)} of work`,
+    {x:0.62,y:3.05,w:9.5,h:0.5,fontSize:14,color:'C9DCF7'});
+  d.weeks.forEach((w,i)=>{if(!w||!w.some(x=>x.ses.length))return;
+    const sl=p.addSlide({masterName:'WAQT'});
+    sl.addText(`Week ${i+1} — from ${fmt(addD(d.mon0,i*7))}`,{x:0.45,y:0.75,w:9,h:0.5,fontSize:24,bold:true,color:'FFFFFF'});
+    const rows=[[{text:'Day',options:{bold:true}},{text:'Course',options:{bold:true}},{text:'Task',options:{bold:true}},{text:'Hours',options:{bold:true}}]];
+    w.forEach(day=>day.ses.forEach(x=>rows.push([DN[wd(day.d)]+' '+fmt(day.d),x.t.course,x.t.name,h(x.x)])));
+    sl.addTable(rows,{x:0.45,y:1.4,w:9.1,fontSize:11,color:'EAF1FF',border:{pt:0.5,color:'24407A'},
+      fill:{color:'0C1736'},colW:[1.9,1.7,4.1,1.4]})});
+  const sl=p.addSlide({masterName:'WAQT'});
+  sl.addText('Deadline check',{x:0.45,y:0.75,w:9,h:0.5,fontSize:24,bold:true,color:'FFFFFF'});
+  const rows=[[{text:'Course · task',options:{bold:true}},{text:'Deadline',options:{bold:true}},{text:'Needed',options:{bold:true}},{text:'Planned',options:{bold:true}},{text:'Status',options:{bold:true}}]];
+  d.check.forEach(c=>rows.push([c.course+' · '+c.task,fmt(pd(c.due)),h(c.needed),h(c.planned),c.status]));
+  sl.addTable(rows,{x:0.45,y:1.4,w:9.1,fontSize:11,color:'EAF1FF',border:{pt:0.5,color:'24407A'},fill:{color:'0C1736'},colW:[3.8,1.5,1.3,1.3,1.2]});
+  await p.writeFile({fileName:fileName('pptx')});toast('PowerPoint downloaded');
+}
+function exportPlanCSV(){
+  const d=planData();if(!d.sessions.length){toast('Add a task first, then export.');return}
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[['Date','Day','Course','Task','Type','Hours','Deadline'],...d.sessions.map(s=>[s.date,s.day,s.course,s.task,s.type,s.hours,s.due])];
+  dl(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),fileName('csv'));
+  toast('CSV downloaded');
+}
+async function emailPlan(){
+  if(!me){toast('Log in first so Waqt knows where to send it.');goLogin();return}
+  const d=planData();if(!d.check.length){toast('Add a task first, then email it.');return}
+  toast('Preparing your plan…');
+  let b64=null;
+  try{const doc=await exportPlanPDF(true);b64=doc.output('datauristring').split(',')[1]}
+  catch(e){console.error(e);toast('Could not build the PDF. Downloading instead.');exportPlanCSV();return}
+  const lines=d.check.map(c=>`<tr><td style="padding:6px 10px;border-bottom:1px solid #e3e9f6">${esc(c.course)} · ${esc(c.task)}</td><td style="padding:6px 10px;border-bottom:1px solid #e3e9f6">${esc(fmt(pd(c.due)))}</td><td style="padding:6px 10px;border-bottom:1px solid #e3e9f6">${esc(h(c.needed))}</td><td style="padding:6px 10px;border-bottom:1px solid #e3e9f6">${esc(c.status)}</td></tr>`).join('');
+  const html=`<div style="font-family:Arial,sans-serif;color:#0a1636"><h2 style="color:#0a5cd0;margin:0 0 6px">Your Waqt study plan</h2>
+    <p style="margin:0 0 14px;color:#53648c">${esc(h(d.meta.hpd))} a day on ${esc(d.meta.studyDays)}, from ${esc(fmtLong(pd(d.meta.start)))}.</p>
+    <table style="border-collapse:collapse;font-size:14px"><tr style="background:#eef3ff"><th align="left" style="padding:6px 10px">Task</th><th align="left" style="padding:6px 10px">Deadline</th><th align="left" style="padding:6px 10px">Needed</th><th align="left" style="padding:6px 10px">Status</th></tr>${lines}</table>
+    <p style="margin:16px 0 0;font-size:13px;color:#53648c">The full week-by-week timetable is attached as a PDF.<br>Waqt — built by UTAS students. Plans are guidance, not a guarantee.</p></div>`;
+  const r=await api('email',{method:'POST',body:JSON.stringify({subject:'Your Waqt study plan',html,filename:fileName('pdf'),content:b64})});
+  if(r.ok){toast('Sent to '+me.email+' — check your inbox')}
+  else if(r.status===501){const doc=await exportPlanPDF(true);doc.save(fileName('pdf'));toast('Email is not switched on yet — your PDF was downloaded instead')}
+  else toast(r.body.message||'Could not send the email. Try downloading the PDF.');
+}
+$('.exportbar').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(!b)return;
+  const k=b.dataset.ex;b.disabled=true;
+  const done=()=>{b.disabled=false};
+  ({pdf:()=>exportPlanPDF().catch(err=>{console.error(err);toast('Could not build the PDF.')}).finally(done),
+    xlsx:()=>exportPlanXLSX().catch(err=>{console.error(err);toast('Could not build the Excel file.')}).finally(done),
+    pptx:()=>exportPlanPPTX().catch(err=>{console.error(err);toast('Could not build the PowerPoint.')}).finally(done),
+    csv:()=>{try{exportPlanCSV()}finally{done()}},
+    print:()=>{done();window.print()},
+    email:()=>emailPlan().finally(done)})[k]()});
+/* ---------- markdown ---------- */
+const inl=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?]|$)/g,'$1<i>$2</i>');
+function parseMD(src){
+  const L=esc(src).split('\n');const out=[];let i=0;
+  while(i<L.length){
+    const l=L[i].trim();
     if(!l){i++;continue}
-    if(l.startsWith('|')){const rows=[];while(i<L.length&&L[i].trim().startsWith('|')){rows.push(L[i].trim());i++}
-      const cells=r=>r.replace(/^\||\|$/g,'').split('|').map(c=>inl(c.trim()));
-      const body=rows.filter((r,k)=>k!==1||!/^\|[\s:|-]+\|?$/.test(r));
-      o+='<div class="tw"><table><thead><tr>'+cells(body[0]).map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>'+body.slice(1).map(r=>'<tr>'+cells(r).map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>';continue}
-    if(/^#{1,6} /.test(l)){o+=`<h4>${inl(l.replace(/^#+ /,''))}</h4>`;i++;continue}
-    if(/^([-*]|\d+[.)]) /.test(l)){const ol=/^\d/.test(l);let items='';while(i<L.length&&/^([-*]|\d+[.)]) /.test(L[i].trim())){items+=`<li>${inl(L[i].trim().replace(/^([-*]|\d+[.)]) /,''))}</li>`;i++}
-      o+=ol?`<ol>${items}</ol>`:`<ul>${items}</ul>`;continue}
-    let p=l;i++;while(i<L.length&&L[i].trim()&&!/^(\||#|[-*] |\d+[.)] )/.test(L[i].trim())){p+=' '+L[i].trim();i++}
-    o+=`<p>${inl(p)}</p>`}
-  return o}
+    if(l.startsWith('|')){
+      const raw=[];while(i<L.length&&L[i].trim().startsWith('|')){raw.push(L[i].trim());i++}
+      const cells=r=>r.replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+      const body=raw.filter((r,k)=>!(k===1&&/^\|[\s:|-]+\|?$/.test(r)));
+      out.push({t:'table',rows:body.map(cells)});continue}
+    if(/^#{1,6} /.test(l)){out.push({t:'h',text:l.replace(/^#+ /,'')});i++;continue}
+    if(/^([-*]|\d+[.)]) /.test(l)){
+      const ol=/^\d/.test(l);const items=[];
+      while(i<L.length&&/^([-*]|\d+[.)]) /.test(L[i].trim())){items.push(L[i].trim().replace(/^([-*]|\d+[.)]) /,''));i++}
+      out.push({t:'list',ol,items});continue}
+    let p=l;i++;
+    while(i<L.length&&L[i].trim()&&!/^(\||#|[-*] |\d+[.)] )/.test(L[i].trim())){p+=' '+L[i].trim();i++}
+    out.push({t:'p',text:p});
+  }
+  return out;
+}
+function mdHTML(src){
+  return parseMD(src).map(b=>{
+    if(b.t==='h')return `<h4>${inl(b.text)}</h4>`;
+    if(b.t==='p')return `<p>${inl(b.text)}</p>`;
+    if(b.t==='list')return `<${b.ol?'ol':'ul'}>`+b.items.map(x=>`<li>${inl(x)}</li>`).join('')+`</${b.ol?'ol':'ul'}>`;
+    if(b.t==='table'){const [head,...rows]=b.rows;
+      return '<div class="tw"><table><thead><tr>'+head.map(c=>`<th>${inl(c)}</th>`).join('')+'</tr></thead><tbody>'+
+        rows.map(r=>'<tr>'+r.map(c=>`<td>${inl(c)}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>'}
+    return ''}).join('');
+}
+const unesc=s=>s.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/<\/?[bi]>/g,'');
+function blocksOf(text){return parseMD(text).map(b=>b.t==='table'?{...b,rows:b.rows.map(r=>r.map(unesc))}:{...b,text:b.text?unesc(b.text):b.text,items:b.items?b.items.map(unesc):b.items})}
 
-const addMsg=(who,content,isHtml)=>{const d=document.createElement('div');d.className='msg '+who;if(who==='me')d.textContent=content;else d.innerHTML=isHtml?content:md(content);$('#msgs').append(d);$('#msgs').scrollTop=1e9;return d};
-const hello=()=>`Hi${me&&me.name?' '+me.name.split(' ')[0]:''}, I'm **Waqt**, your study-planning assistant for UTAS. I can help you add tasks, decide what to study first, build a study plan, prepare for an exam or get back on track after a missed session. What would you like to do?`;
+/* ---------- agent ---------- */
+const SKILLS=[
+  ['📅','Plan my week','I can study 3 hours a day, 5 days this week. Ask me for my tasks and build my plan.'],
+  ['🎯','What comes first?','Look at my tasks and tell me what to study first this week, and why.'],
+  ['⚖️','Check my workload','Compare the hours my tasks need with the study time I have, and flag any overload.'],
+  ['📝','Exam in 3 days','I have an exam in 3 days and I feel behind. What should I do?'],
+  ['🔁','I missed a session','I missed yesterday’s study session. How do I fix my plan without overloading tomorrow?'],
+  ['👥','Group project','How should we split a group project so we don’t miss the deadline?'],
+  ['📊','Make me a table','Turn my plan into a day-by-day table I can export.'],
+  ['📈','Revise my plan','Update my weekly plan after a new task or a changed deadline.']];
+$('#skills').innerHTML=SKILLS.map(([e,t,q],i)=>`<button type="button" data-s="${i}"><span class="em">${e}</span><span><b>${esc(t)}</b><span>${esc(q.slice(0,52))}…</span></span></button>`).join('');
+$('#skills').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  showMode('agent');const q=SKILLS[+b.dataset.s][2];if(!me){goLogin();return}ask(q)});
+
+function addMsg(who,content,isHTML){
+  const d=document.createElement('div');d.className='msg '+who;
+  if(who==='me')d.textContent=content;else d.innerHTML=isHTML?content:mdHTML(content);
+  $('#msgs').append(d);$('#msgs').scrollTop=1e9;return d;
+}
+const hello=()=>`Hi${me&&me.name?' '+esc(me.name.split(' ')[0]):''}, I'm **Waqt**, your study-planning assistant.\n\nI can help you decide what to study first, build or fix a weekly plan, get ready for an exam, or recover after a missed session. Every answer can become a PDF, Excel sheet, PowerPoint or an email to you.\n\nWhat would you like to do?`;
 function newChat(){chatId=null;$('#msgs').innerHTML='';addMsg('bot',hello());paintChats()}
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 function paintChats(){
   const box=$('#mychats');
   if(!me){box.innerHTML='<p class="note">Log in to keep your chats.</p>';return}
-  box.innerHTML=chats.length?chats.map(c=>`<div class="ch ${c.id===chatId?'on':''}"><button type="button" class="open" data-id="${esc(c.id)}"><b>${esc(c.title)}</b><small>${ago(c.updated)}</small></button><button type="button" class="del" data-del="${esc(c.id)}" aria-label="Delete chat ${esc(c.title)}">×</button></div>`).join(''):'<p class="note">Your chats will appear here.</p>';
-}
-async function openChat(id){
-  const r=await api('chats/'+encodeURIComponent(id));
-  if(!r.ok){flash(r.body.message||'Couldn\'t open that chat.');return}
-  chatId=id;$('#msgs').innerHTML='';addMsg('bot',hello());
-  for(const m of r.body.messages)addMsg(m.role==='user'?'me':'bot',m.content);
-  paintChats();
+  box.innerHTML=chats.length?chats.map(c=>`<div class="ch ${c.id===chatId?'on':''}"><button type="button" class="open" data-id="${esc(c.id)}"><b>${esc(c.title)}</b><small>${ago(c.updated)}</small></button><button type="button" class="del" data-del="${esc(c.id)}" aria-label="Delete chat" title="Delete">×</button></div>`).join('')
+    :'<p class="note">Your chats appear here once you ask something.</p>';
 }
 $('#mychats').addEventListener('click',async e=>{
-  const o=e.target.closest('.open');if(o){openChat(o.dataset.id);return}
-  const d=e.target.closest('[data-del]');if(d){const id=d.dataset.del;const r=await api('chats/'+encodeURIComponent(id),{method:'DELETE'});if(r.ok){chats=chats.filter(c=>c.id!==id);if(chatId===id)newChat();else paintChats()}}
+  const o=e.target.closest('.open');
+  if(o){const r=await api('chats/'+encodeURIComponent(o.dataset.id));
+    if(!r.ok){toast(r.body.message||"Couldn't open that chat.");return}
+    chatId=o.dataset.id;$('#msgs').innerHTML='';addMsg('bot',hello());
+    r.body.messages.forEach((m,i)=>{const el=addMsg(m.role==='user'?'me':'bot',m.content);
+      if(m.role!=='user')attachTools(el,m.content,r.body.messages[i-1]?r.body.messages[i-1].content:'',true)});
+    paintChats();$('#msgs').scrollTop=1e9;return}
+  const d=e.target.closest('[data-del]');
+  if(d){const id=d.dataset.del;const r=await api('chats/'+encodeURIComponent(id),{method:'DELETE'});
+    if(r.ok){chats=chats.filter(c=>c.id!==id);if(chatId===id)newChat();else paintChats();toast('Chat deleted')}}
 });
 
-async function askWaqt(q){
+/* answer → file */
+async function answerToPDF(text,question){
+  const bl=blocksOf(text);const secs=[{h:'Waqt answer',p:question?'Your question: '+question:''}];
+  for(const b of bl){
+    if(b.t==='table'){const [head,...rows]=b.rows;secs.push({table:[head,...rows]})}
+    else if(b.t==='h')secs.push({h:b.text});
+    else if(b.t==='list')secs.push({p:b.items.map((x,i)=>(b.ol?(i+1)+'. ':'• ')+x).join('\n')});
+    else secs.push({p:b.text})}
+  const doc=await buildPDF('Waqt answer',secs);return doc;
+}
+function tablesIn(text){return blocksOf(text).filter(b=>b.t==='table').map(b=>b.rows)}
+function attachTools(el,text,question,quiet){
+  const tools=document.createElement('div');tools.className='msgtools';
+  tools.innerHTML=`<button type="button" data-t="copy">📋 Copy</button><button type="button" data-t="pdf">📄 PDF</button>`+
+    `<button type="button" data-t="xlsx">📊 Excel</button><button type="button" data-t="pptx">📽️ PowerPoint</button>`+
+    `<button type="button" data-t="email">✉️ Email it to me</button>`;
+  tools.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-t]');if(!b)return;b.disabled=true;
+    try{
+      if(b.dataset.t==='copy'){await navigator.clipboard.writeText(text);toast('Answer copied')}
+      if(b.dataset.t==='pdf'){(await answerToPDF(text,question)).save('Waqt-answer-'+TODAY+'.pdf');toast('PDF downloaded')}
+      if(b.dataset.t==='xlsx'){
+        await loadLib('xlsx');const wb=XLSX.utils.book_new();const ts=tablesIn(text);
+        if(ts.length)ts.forEach((rows,i)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Table '+(i+1)));
+        else XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(text.split('\n').map(l=>[l])),'Answer');
+        XLSX.writeFile(wb,'Waqt-answer-'+TODAY+'.xlsx');toast('Excel file downloaded')}
+      if(b.dataset.t==='pptx'){
+        await loadLib('pptx');const p=new PptxGenJS();p.layout='LAYOUT_16x9';
+        let s=p.addSlide();s.background={color:'061231'};
+        s.addText('Waqt',{x:0.5,y:0.5,w:9,h:0.5,fontSize:16,color:'9EC8FF',bold:true});
+        s.addText(question||'Waqt answer',{x:0.5,y:1.3,w:9,h:1.4,fontSize:28,bold:true,color:'FFFFFF'});
+        for(const bl of blocksOf(text)){
+          const sl=p.addSlide();sl.background={color:'061231'};
+          if(bl.t==='table'){const [head,...rows]=bl.rows;
+            sl.addText('Details',{x:0.45,y:0.5,w:9,h:0.5,fontSize:22,bold:true,color:'FFFFFF'});
+            sl.addTable([head.map(x=>({text:x,options:{bold:true}})),...rows],{x:0.45,y:1.2,w:9.1,fontSize:11,color:'EAF1FF',border:{pt:0.5,color:'24407A'},fill:{color:'0C1736'}})}
+          else if(bl.t==='list')sl.addText(bl.items.map(x=>({text:x,options:{bullet:true}})),{x:0.6,y:1,w:8.8,h:4,fontSize:16,color:'EAF1FF'});
+          else sl.addText(bl.text||'',{x:0.6,y:1,w:8.8,h:4,fontSize:bl.t==='h'?24:16,bold:bl.t==='h',color:'FFFFFF'});
+        }
+        await p.writeFile({fileName:'Waqt-answer-'+TODAY+'.pptx'});toast('PowerPoint downloaded')}
+      if(b.dataset.t==='email'){
+        if(!me){goLogin();return}
+        toast('Preparing the file…');
+        const doc=await answerToPDF(text,question);
+        const r=await api('email',{method:'POST',body:JSON.stringify({subject:'Your Waqt plan',
+          html:`<div style="font-family:Arial,sans-serif;color:#0a1636"><h2 style="color:#0a5cd0">Your Waqt plan</h2>`+
+            (question?`<p style="color:#53648c">You asked: ${esc(question)}</p>`:'')+
+            `<div>${mdHTML(text)}</div><p style="font-size:13px;color:#53648c;margin-top:16px">The same answer is attached as a PDF.<br>Waqt — built by UTAS students.</p></div>`,
+          filename:'Waqt-plan-'+TODAY+'.pdf',content:doc.output('datauristring').split(',')[1]})});
+        if(r.ok)toast('Sent to '+me.email);
+        else if(r.status===501){toast('Email is not switched on yet — downloading instead');doc.save('Waqt-plan-'+TODAY+'.pdf')}
+        else toast(r.body.message||'Could not send the email.')}
+    }catch(err){console.error(err);toast('That did not work. Try another format.')}
+    finally{b.disabled=false}
+  });
+  el.append(tools);
+  if(!quiet)el.append(rateBox(question,text));
+}
+function rateBox(question,answer){
+  const box=document.createElement('div');box.className='rate';
+  box.innerHTML='<span>Was this helpful?</span><span class="stars" role="group" aria-label="Rate this answer"></span>';
+  const stars=box.querySelector('.stars');
+  for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.textContent='★';
+    b.setAttribute('aria-label',i+' out of 5');
+    b.onclick=async()=>{
+      [...stars.children].forEach((x,k)=>x.classList.toggle('on',k<i));
+      box.classList.add('done');
+      const extra=i<=3?' You can tell us more in the feedback box at the bottom of the page.':'';
+      box.lastChild.textContent='Thanks for the feedback!'+extra;
+      await api('feedback',{method:'POST',body:JSON.stringify({rating:i,message:'',where:'agent',question:String(question||'').slice(0,200),answer:String(answer||'').slice(0,400)})});
+    };
+    stars.append(b)}
+  return box;
+}
+async function ask(q){
   if(!q.trim()||sending)return;
-  if(!me){signIn();return}
+  if(!me){goLogin();return}
   sending=true;$('#send').disabled=true;
   addMsg('me',q);
-  const bub=addMsg('bot','<span class="typing">Waqt is thinking…</span>',true);
+  const bub=addMsg('bot','<span class="typing">Waqt is thinking<i></i><i></i><i></i></span>',true);
   if(cloudReady){clearTimeout(saveT);await api('plan',{method:'PUT',body:JSON.stringify({plan:{hpd:st.hpd,days:st.days,start:st.start,tasks:st.tasks}})})}
-  try{
-    const r=await api('chat',{method:'POST',body:JSON.stringify({chatId,message:q})});
-    if(r.ok){
-      bub.innerHTML=md(r.body.reply||'');
-      const isNew=!chatId;chatId=r.body.chatId;
-      chats=[{id:chatId,title:r.body.title,updated:Date.now()},...chats.filter(c=>c.id!==chatId)];paintChats();
-      if(isNew)flash('Chat saved to your account');
-    }else if(r.status===401){bub.innerHTML=md('Your login has expired. Please log in again.');me=null;paintAccount()}
-    else bub.innerHTML=md(r.body.message||"Waqt can't connect right now. Please send your message again in a moment.");
-  }catch(e){bub.innerHTML=md("Waqt can't connect right now. Check your internet and send your message again.")}
-  sending=false;$('#send').disabled=false;$('#msgs').scrollTop=bub.offsetTop-8;
+  const r=await api('chat',{method:'POST',body:JSON.stringify({chatId,message:q})});
+  if(r.ok){
+    bub.innerHTML=mdHTML(r.body.reply||'');
+    attachTools(bub,r.body.reply||'',q);
+    const isNew=!chatId;chatId=r.body.chatId;
+    chats=[{id:chatId,title:r.body.title,updated:Date.now()},...chats.filter(c=>c.id!==chatId)];paintChats();
+    if(isNew)toast('Chat saved to your account');
+  }else if(r.status===401){bub.innerHTML=mdHTML('Your login has expired. Please log in again.')}
+  else bub.innerHTML=mdHTML(r.body.message||"Waqt can't connect right now. Please send your message again in a moment.");
+  sending=false;$('#send').disabled=false;
+  bub.scrollIntoView({block:'nearest'});
 }
-const doSend=()=>{const q=$('#q').value;if(!q.trim()||sending)return;$('#q').value='';askWaqt(q)};
+const doSend=()=>{const q=$('#q').value;if(!q.trim()||sending)return;$('#q').value='';ask(q)};
 $('#send').addEventListener('click',doSend);
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();doSend()}});
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){showMode('agent');askWaqt(asks[+b.dataset.a][1])}});
 $('#clear').addEventListener('click',newChat);
+/* ---------- feedback ---------- */
+const fbStars=$('#fb-stars');
+for(let i=1;i<=5;i++){const b=document.createElement('button');b.type='button';b.textContent='★';b.setAttribute('aria-label',i+' out of 5');
+  b.onclick=()=>{fbRating=i;[...fbStars.children].forEach((x,k)=>x.classList.toggle('on',k<i));
+    $('#fb-rate-label').textContent=['','Not useful','Needs work','Okay','Good','Excellent'][i]};
+  fbStars.append(b)}
+$('#fb-send').addEventListener('click',async()=>{
+  const msg=$('#fb-msg').value.trim();
+  if(!msg&&!fbRating){$('#fb-err').textContent='Add a star rating or a message first.';return}
+  $('#fb-err').textContent='';$('#fb-send').disabled=true;
+  const r=await api('feedback',{method:'POST',body:JSON.stringify({rating:fbRating,message:msg,where:'page'})});
+  $('#fb-send').disabled=false;
+  if(r.ok){$('#fb-msg').value='';fbRating=0;[...fbStars.children].forEach(x=>x.classList.remove('on'));
+    $('#fb-rate-label').textContent='Tap a star';toast('Thank you — the Waqt team has your feedback');
+    if(me&&me.founder)loadDesk()}
+  else $('#fb-err').textContent=r.body.message||'Could not send that. Try again.';
+});
 
-newChat();paintAccount();
-if(inTeams&&window.microsoftTeams){microsoftTeams.app.initialize().catch(()=>{}).finally(loadAccount)}else loadAccount();
-}</script>
+/* ---------- founder desk ---------- */
+async function loadDesk(){
+  const body=$('#desk-body');
+  if(!me||!me.founder){
+    body.innerHTML='<div class="locked"><span>🔒</span><span>This area is private to the Waqt founder account. Logged in as the founder, every student’s feedback appears here.</span></div>';return}
+  body.innerHTML='<p class="note">Loading feedback…</p>';
+  const r=await api('feedback');
+  if(!r.ok){body.innerHTML='<p class="note">Could not load feedback right now.</p>';return}
+  const list=r.body.items||[],s=r.body.stats||{};
+  body.innerHTML=
+    `<div class="kpi"><div><b>${s.count||0}</b><span>messages</span></div><div><b>${s.avg?s.avg.toFixed(1):'—'}</b><span>average stars</span></div><div><b>${s.students||0}</b><span>students</span></div></div>`+
+    `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn sm ghost" type="button" id="desk-refresh">Refresh</button><button class="btn sm ghost" type="button" id="desk-csv">Download CSV</button></div>`+
+    (list.length?`<div style="max-height:420px;overflow:auto">`+list.map(f=>
+      `<div class="fbitem"><div class="top"><b>${esc(f.name||'Student')}</b><span>${esc(f.email||'')}</span>`+
+      `<span class="stars-static">${'★'.repeat(f.rating||0)}${'☆'.repeat(5-(f.rating||0))}</span>`+
+      `<span style="margin-left:auto">${esc(new Date(f.at).toLocaleString('en-GB',{timeZone:'Asia/Muscat'}))}</span></div>`+
+      (f.message?`<p>${esc(f.message)}</p>`:'<p class="note">No message — rating only.</p>')+
+      (f.question?`<p class="note" style="margin-top:6px">On: “${esc(f.question)}”</p>`:'')+
+      `<p class="note" style="margin-top:4px">From: ${esc(f.where||'page')}</p></div>`).join('')+`</div>`
+      :'<p class="note">No feedback yet. It will appear here as students send it.</p>');
+  const rf=$('#desk-refresh');if(rf)rf.onclick=loadDesk;
+  const cs=$('#desk-csv');
+  if(cs)cs.onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const rows=[['When','Name','Email','Rating','Message','From','Question'],
+      ...list.map(f=>[new Date(f.at).toISOString(),f.name,f.email,f.rating,f.message,f.where,f.question])];
+    dl(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'waqt-feedback-'+TODAY+'.csv');
+    toast('Feedback exported')};
+}
+
+/* ---------- founders ---------- */
+$('#fgrid').innerHTML=WAQT_FOUNDERS.map(([n,role])=>{
+  const ini=n.split(' ').filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  return `<div class="fcard"><div class="fav">${esc(ini)}</div><b>${esc(n)}</b><span>${esc(role)}</span></div>`}).join('');
+
+/* ---------- account ---------- */
+function paintAccount(){
+  $('#acct').innerHTML=me
+    ?`<span class="who" title="${esc(me.email)}"><span class="av">${esc((me.name||me.email||'?').trim()[0].toUpperCase())}</span><span><b>${esc(me.name||me.email)}</b><span>${me.founder?'Founder':'Student'}</span></span></span><button class="btn sm ghost" type="button" data-act="out">Log out</button>`
+    :`<button class="btn sm" type="button" data-act="in">Log in</button>`;
+  $('#gate').hidden=!!me;$('#chatbox').hidden=!me;
+  $('#plan-note').innerHTML=me
+    ?`Saved to <b>${esc(me.email)}</b> — open Waqt on any device and your plan is here.`
+    :`<button class="linkbtn" type="button" data-act="in">Log in</button> or sign up to save your plan and open it anywhere.`;
+  $('#fb-who').textContent=me?`Sending as ${me.email}`:'You can send feedback without logging in.';
+  paintChats();loadDesk();
+}
+async function loadAccount(){
+  if(!token()){paintAccount();return}
+  const s=await api('state');
+  if(s.status===403){me=null;paintAccount();$('#gate-msg').textContent=s.body.message||'Waqt is for UTAS accounts.';return}
+  if(!s.ok){paintAccount();return}
+  me=s.body.user;chats=s.body.chats||[];
+  const pl=s.body.plan||{};
+  if(Array.isArray(pl.tasks)&&(pl.tasks.length||!st.tasks.length)){
+    st.tasks=pl.tasks;st.hpd=pl.hpd||st.hpd;st.days=pl.days&&pl.days.length?pl.days:st.days;st.start=pl.start||st.start}
+  cloudReady=true;
+  if(!(pl.tasks&&pl.tasks.length)&&st.tasks.length)cloudSave();
+  render();paintAccount();newChat();
+}
+
+/* ---------- modes ---------- */
+function showMode(m,scroll){
+  for(const id of ['planner','agent'])$('#'+id).hidden=id!==m;
+  document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
+  if(scroll)$('#start').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+  showMode(b.dataset.mode);try{history.replaceState(null,'','#'+b.dataset.mode)}catch(e){}
+  const el=$('#'+b.dataset.mode);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}));
+addEventListener('hashchange',()=>{const hsh=location.hash.slice(1);
+  if(hsh==='agent'||hsh==='planner')showMode(hsh,true)});
+if(location.hash.slice(1)==='agent')showMode('agent');
+
+/* ---------- clock ticks ---------- */
+$('#ticks').innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;
+  return `<line x1="${(200+162*Math.sin(a)).toFixed(1)}" y1="${(200-162*Math.cos(a)).toFixed(1)}" x2="${(200+(i%3?151:142)*Math.sin(a)).toFixed(1)}" y2="${(200-(i%3?151:142)*Math.cos(a)).toFixed(1)}" stroke="#ffffffaa" stroke-width="${i%3?2:4}" stroke-linecap="round"/>`}).join('');
+
+/* ---------- go ---------- */
+if(!st.start)st.start=TODAY;
+render();newChat();paintAccount();loadAccount();
+}
+</script>
 </body>
 </html>

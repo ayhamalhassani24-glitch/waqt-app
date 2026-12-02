@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Log in to Waqt</title>
-<link rel="icon" href="logo.png">
+<link rel="icon" href="logo-small.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -47,7 +47,6 @@ a{color:#0a5cd0}
   <p class="note" id="done" hidden>You're logged in. You can close this window.</p>
   <p class="note"><a href="/">Back to Waqt</a></p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@microsoft/teams-js@2.59.0/dist/umd/MicrosoftTeams.min.js" integrity="sha384-uF/e/QuPrfS8PQH8Tn/GHTrmwnGuEB7wAGqVCVj8Y39Fgwsz86rr5w4sZ1EN1ewZ" crossorigin="anonymous"></script>
 <script>
 (function () {
   var $ = function (s) { return document.getElementById(s); };
@@ -78,12 +77,6 @@ a{color:#0a5cd0}
       var j = await r.json().catch(function () { return {}; });
       if (!r.ok) { $('err').textContent = j.message || 'Something went wrong. Try again.'; $('go').disabled = false; return; }
       localStorage.setItem('waqtSession', j.token);
-      if (next.indexOf('/auth-end.html') === 0) {
-        $('box').hidden = true; $('done').hidden = false;
-        await microsoftTeams.app.initialize();
-        microsoftTeams.authentication.notifySuccess(JSON.stringify({ token: j.token }));
-        return;
-      }
       location.replace(next);
     } catch (e) {
       $('err').textContent = "Couldn't reach Waqt. Check your internet and try again.";
