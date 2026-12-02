@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Signing out of Waqt</title></head>
+<body style="font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;color:#011d61">
+<p>Signing out…</p>
+<script>
+// Removes this browser's Waqt sign-in, then goes back to the home page.
+(function () {
+  try {
+    for (var i = localStorage.length - 1; i >= 0; i--) {
+      var k = localStorage.key(i);
+      if (/msal|login\.windows|login\.microsoftonline|waqtTeamsToken/i.test(k) || /^[0-9a-f-]{36}\./i.test(k)) localStorage.removeItem(k);
+    }
+    sessionStorage.clear();
+  } catch (e) {}
+  var n = new URLSearchParams(location.search).get('post_logout_redirect_uri') || '/';
+  if (n.charAt(0) !== '/' || n.charAt(1) === '/') n = '/';
+  location.replace(n);
+})();
+</script>
+</body>
+</html>
