@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Signing in to Waqt</title></head>
+<body style="font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;color:#011d61">
+<p>Opening Microsoft sign-in…</p>
+<script>
+  // Opened by Microsoft Teams in a pop-up. Sends the student to Microsoft
+  // sign-in, then to auth-end.html, which tells Teams it worked.
+  location.href = '/.auth/login/aad?post_login_redirect_uri=' + encodeURIComponent('/auth-end.html');
+</script>
+</body>
+</html>
