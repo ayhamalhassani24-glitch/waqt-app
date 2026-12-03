@@ -267,6 +267,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @keyframes cur{50%{opacity:0}}
 /* ---------- feedback + founder desk ---------- */
 .fbgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.fbgrid.solo{grid-template-columns:minmax(0,1fr);max-width:640px;margin-inline:auto}
+.fbitem .del{margin-left:8px;border:0;background:transparent;color:#b23a1f;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:2px 6px;border-radius:7px}
+.fbitem .del:hover{background:#ffe9e4}
 .fbitem{padding:13px 15px;border-radius:14px;background:var(--card2);border:1px solid var(--line);margin-bottom:10px}
 .fbitem .top{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--soft);margin-bottom:5px}
 .fbitem .top b{color:var(--ink);font-size:13.5px}
@@ -505,7 +508,7 @@ footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 <section class="band" id="feedback"><div class="wrap">
   <h2>Tell us what you think</h2>
   <p class="lede">Your feedback goes straight to the Waqt team and stays private.</p>
-  <div class="fbgrid">
+  <div class="fbgrid solo">
     <div class="box">
       <h3 style="margin-bottom:13px">Send feedback</h3>
       <div class="field"><label>How is Waqt working for you?</label>
@@ -515,9 +518,9 @@ footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
       <button class="btn wide" type="button" id="fb-send">Send to the Waqt team</button>
       <p class="note" style="margin-top:10px" id="fb-who"></p>
     </div>
-    <div class="box" id="founder-desk">
+    <div class="box" id="founder-desk" hidden>
       <h3 style="margin-bottom:13px">Founder desk</h3>
-      <div id="desk-body"><div class="locked"><span>🔒</span><span>This area is private to the Waqt founder account. Logged in as the founder, you will see every student's feedback here.</span></div></div>
+      <div id="desk-body"></div>
     </div>
   </div>
 </div></section>
@@ -1084,30 +1087,44 @@ $('#fb-send').addEventListener('click',async()=>{
 
 /* ---------- founder desk ---------- */
 async function loadDesk(){
-  const body=$('#desk-body');
-  if(!me||!me.founder){
-    body.innerHTML='<div class="locked"><span>🔒</span><span>This area is private to the Waqt founder account. Logged in as the founder, every student’s feedback appears here.</span></div>';return}
+  const card=$('#founder-desk'),grid=document.querySelector('.fbgrid'),body=$('#desk-body');
+  if(!me||!me.founder){card.hidden=true;grid.classList.add('solo');body.innerHTML='';return}
+  card.hidden=false;grid.classList.remove('solo');
   body.innerHTML='<p class="note">Loading feedback…</p>';
   const r=await api('feedback');
   if(!r.ok){body.innerHTML='<p class="note">Could not load feedback right now.</p>';return}
-  const list=r.body.items||[],s=r.body.stats||{};
+  const list=r.body.items||[],st2=r.body.stats||{};
   body.innerHTML=
-    `<div class="kpi"><div><b>${s.count||0}</b><span>messages</span></div><div><b>${s.avg?s.avg.toFixed(1):'—'}</b><span>average stars</span></div><div><b>${s.students||0}</b><span>students</span></div></div>`+
-    `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn sm ghost" type="button" id="desk-refresh">Refresh</button><button class="btn sm ghost" type="button" id="desk-csv">Download CSV</button></div>`+
-    (list.length?`<div style="max-height:420px;overflow:auto">`+list.map(f=>
-      `<div class="fbitem"><div class="top"><b>${esc(f.name||'Student')}</b><span>${esc(f.email||'')}</span>`+
+    `<div class="kpi"><div><b>${st2.count||0}</b><span>messages</span></div><div><b>${st2.avg?st2.avg.toFixed(1):'—'}</b><span>average stars</span></div><div><b>${st2.students||0}</b><span>students</span></div></div>`+
+    `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn sm ghost" type="button" id="desk-refresh">Refresh</button><button class="btn sm ghost" type="button" id="desk-csv">Download CSV</button>`+
+    (list.length?`<button class="btn sm ghost" type="button" id="desk-clear">Delete all</button>`:'')+`</div>`+
+    (list.length?`<div style="max-height:420px;overflow:auto" id="desk-list">`+list.map(f=>
+      `<div class="fbitem" data-key="${esc(f.key||'')}"><div class="top"><b>${esc(f.name||'Student')}</b><span>${esc(f.email||'')}</span>`+
       `<span class="stars-static">${'★'.repeat(f.rating||0)}${'☆'.repeat(5-(f.rating||0))}</span>`+
-      `<span style="margin-left:auto">${esc(new Date(f.at).toLocaleString('en-GB',{timeZone:'Asia/Muscat'}))}</span></div>`+
+      `<span style="margin-left:auto">${esc(new Date(f.at).toLocaleString('en-GB',{timeZone:'Asia/Muscat'}))}</span>`+
+      `<button type="button" class="del" data-k="${esc(f.key||'')}" aria-label="Delete this feedback">Delete</button></div>`+
       (f.message?`<p>${esc(f.message)}</p>`:'<p class="note">No message — rating only.</p>')+
       (f.question?`<p class="note" style="margin-top:6px">On: “${esc(f.question)}”</p>`:'')+
       `<p class="note" style="margin-top:4px">From: ${esc(f.where||'page')}</p></div>`).join('')+`</div>`
       :'<p class="note">No feedback yet. It will appear here as students send it.</p>');
   const rf=$('#desk-refresh');if(rf)rf.onclick=loadDesk;
+  const cl=$('#desk-clear');
+  if(cl)cl.onclick=async()=>{
+    if(!confirm('Delete every piece of feedback? This cannot be undone.'))return;
+    cl.disabled=true;const d=await api('feedback/all',{method:'DELETE'});
+    if(d.ok){toast('All feedback deleted');loadDesk()}else{cl.disabled=false;toast(d.body.message||'Could not delete.')}};
+  const dlist=$('#desk-list');
+  if(dlist)dlist.addEventListener('click',async e=>{
+    const b=e.target.closest('.del');if(!b)return;
+    const item=b.closest('.fbitem');b.disabled=true;
+    const d=await api('feedback/'+encodeURIComponent(b.dataset.k),{method:'DELETE'});
+    if(d.ok){item.remove();toast('Feedback deleted');if(!dlist.children.length)loadDesk()}
+    else{b.disabled=false;toast(d.body.message||'Could not delete that one.')}});
   const cs=$('#desk-csv');
   if(cs)cs.onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
     const rows=[['When','Name','Email','Rating','Message','From','Question'],
       ...list.map(f=>[new Date(f.at).toISOString(),f.name,f.email,f.rating,f.message,f.where,f.question])];
-    dl(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'waqt-feedback-'+TODAY+'.csv');
+    dl(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'waqt-feedback-'+TODAY+'.csv');
     toast('Feedback exported')};
 }
 
