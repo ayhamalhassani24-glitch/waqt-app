@@ -1,0 +1,38 @@
+# Builds an installable Android APK on GitHub's free Linux runners.
+# No Mac, no Android Studio, no Play account, no money — this is the fastest
+# way to hold WAQT in your hand as a real app.
+#
+# Run it: GitHub > Actions > "Android APK" > Run workflow.
+# Then download "WAQT-debug-apk" from the finished run, copy the .apk to an
+# Android phone, and open it (allow installing from unknown sources once).
+name: Android APK
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ['frontend/**', 'mobile/**']
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Build the web bundle and the Android project
+        working-directory: mobile
+        run: |
+          npm install
+          node scripts/make-assets.mjs
+          npm run www
+          npx cap add android
+          npx cap sync android
+          npx @capacitor/assets generate --android --assetPath assets
+      - name: Assemble the APK
+        working-directory: mobile/android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WAQT-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
