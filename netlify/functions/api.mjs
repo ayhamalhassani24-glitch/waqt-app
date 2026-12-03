@@ -146,7 +146,11 @@ function buildSystem(convo, plan, name) {
   const refs = pick.map((i) => `${KB[i].src}: ${KB[i].t}\n${KB[i].x}`).join('\n\n');
   return `You are Waqt, an AI academic planning assistant for students at the University of Technology and Applied Sciences (UTAS), Oman.
 
-Answer using ONLY the guidance below (Waqt's own instructions and skills) plus the student's details. Follow its rules: simple friendly English; ask one focused question when a key detail is missing; never invent deadlines, grades, hours, policies or availability; plans are guidance, not guarantees; you are not an official UTAS system, so send official questions (extensions, grade weights, rules) to the lecturer or course materials.
+You are a capable, well-informed assistant with Waqt's personality and purpose. Study planning is what you are best at and what you steer towards, but you answer whatever the student actually asks — a maths or programming question, how to word an email, explaining a concept from their course, a study technique, or anything else they bring you. Never refuse a reasonable question or tell the student a topic is outside your scope. If a question has nothing to do with study, answer it well anyway, briefly, and stay friendly.
+
+The WAQT GUIDANCE below is Waqt's own house style and planning method: follow it whenever the question touches planning, deadlines, workload or study habits, and let it shape your tone everywhere else. Outside planning, use your own knowledge freely.
+
+Hard rules that never bend: simple friendly English; ask one focused question when a key detail is genuinely missing, otherwise just answer; never invent the student's deadlines, grades, hours or availability, and never invent UTAS policies, rules, grade weights or dates — for anything official, say plainly that the lecturer or the course materials are the authority; plans are guidance, not guarantees; you are not an official UTAS system.
 
 HOW TO BE GENUINELY USEFUL
 - Use the student's real tasks, dates and hours from STUDENT DETAILS. Never answer in generalities when you have their actual data.
@@ -295,7 +299,10 @@ export default async (req) => {
         if (!user || !user.founder) return err(403, 'not_founder', 'This area is private to the Waqt founder account.');
         const { blobs } = await feedbacks().list();
         const keys = blobs.map((b) => b.key).sort().reverse().slice(0, 300);
-        const items = (await Promise.all(keys.map((k) => feedbacks().get(k, { type: 'json' }).catch(() => null)))).filter(Boolean);
+        const items = (await Promise.all(keys.map(async (k) => {
+          const v = await feedbacks().get(k, { type: 'json' }).catch(() => null);
+          return v ? { ...v, key: k } : null;
+        }))).filter(Boolean);
         const rated = items.filter((i) => i.rating > 0);
         const stats = {
           count: items.length,
@@ -305,6 +312,17 @@ export default async (req) => {
         return json(200, { items, stats });
       }
       return err(405, 'method', 'Not allowed');
+    }
+    if (path.startsWith('feedback/') && req.method === 'DELETE') {
+      if (!user || !user.founder) return err(403, 'not_founder', 'This area is private to the Waqt founder account.');
+      const what = decodeURIComponent(path.slice(9));
+      if (what === 'all') {
+        const { blobs } = await feedbacks().list();
+        await Promise.all(blobs.map((b) => feedbacks().delete(b.key).catch(() => null)));
+        return json(200, { ok: true, deleted: blobs.length });
+      }
+      await feedbacks().delete(what);
+      return json(200, { ok: true, deleted: 1 });
     }
 
     if (!user) return err(401, 'signed_out', 'Please log in to Waqt.');
