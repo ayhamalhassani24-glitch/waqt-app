@@ -6,7 +6,7 @@ import KB from '../../api/src/lib/kb.json' with { type: 'json' };
 
 const env = (k, d = '') => (globalThis.Netlify?.env?.get(k) ?? process.env[k] ?? d);
 const DAILY_LIMIT = () => +(env('DAILY_MESSAGE_LIMIT', '60'));
-const MODEL = () => env('CLAUDE_MODEL', 'claude-haiku-5-5');
+const MODEL = () => env('CLAUDE_MODEL', 'claude-sonnet-5-5');
 const FOUNDERS = () => env('FOUNDER_EMAILS', '1330s2289@utas.edu.om').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
 const isKey = (v) => typeof v === 'string' && v.startsWith('sk-ant-') && v.length > 40;
 // The key may be saved under any name in the host's settings, so take the first
@@ -140,23 +140,31 @@ function planText(plan) {
   return `Student's planner: studies ${plan.hpd} h per day on ${(plan.days || []).map((d) => DN[d]).join(', ')}, planning from ${plan.start || today()}. Tasks:\n` +
     plan.tasks.map((t) => `- ${t.course} ${t.name} (${t.type}), due ${t.due}, ${t.hrs} h estimated, difficulty ${t.diff}/5`).join('\n');
 }
-async function askClaude(convo, plan, name) {
+function buildSystem(convo, plan, name) {
   const recent = convo.slice(-4).filter((m) => m.role === 'user').map((m) => m.content).join(' ');
   const pick = [...new Set([...CORE, ...search(recent, 6)])].sort((a, b) => a - b);
   const refs = pick.map((i) => `${KB[i].src}: ${KB[i].t}\n${KB[i].x}`).join('\n\n');
-  const system = `You are Waqt, an AI academic planning assistant for students at the University of Technology and Applied Sciences (UTAS), Oman.
+  return `You are Waqt, an AI academic planning assistant for students at the University of Technology and Applied Sciences (UTAS), Oman.
 
-Answer using ONLY the guidance below (Waqt's own instructions and skills) plus the student's details. Follow its rules: simple friendly English; short answers unless a full plan is asked for; ask one focused question when key details are missing; never invent deadlines, grades, hours, policies or availability; plans are guidance, not guarantees; you are not an official UTAS system, so send official questions (extensions, grade weights, rules) to the lecturer or course materials. Check every hour total before answering.
+Answer using ONLY the guidance below (Waqt's own instructions and skills) plus the student's details. Follow its rules: simple friendly English; ask one focused question when a key detail is missing; never invent deadlines, grades, hours, policies or availability; plans are guidance, not guarantees; you are not an official UTAS system, so send official questions (extensions, grade weights, rules) to the lecturer or course materials.
+
+HOW TO BE GENUINELY USEFUL
+- Use the student's real tasks, dates and hours from STUDENT DETAILS. Never answer in generalities when you have their actual data.
+- Do the arithmetic yourself and show the numbers: hours needed vs hours available, days left per deadline. Re-check every total before you answer.
+- If the workload does not fit the available time, say so plainly and say what to cut, shorten or start earlier.
+- Be specific and decisive. Give a recommendation, not a list of options, unless the student asks to compare.
+- Match the length to the question: a quick question gets two or three sentences; a plan gets the full table. Stay under about 350 words unless the student asked for a full weekly plan.
+- End a substantial answer with one short "What to do next" line.
 
 FORMAT
-- Use markdown tables for any plan, timetable, priority list or comparison, because the student can turn a table straight into Excel, PowerPoint or PDF.
+- Use a markdown table for any plan, timetable, priority list or comparison.
 - A weekly plan uses the columns: Day | Date | Course | Task | Hours.
 - A priority list uses: Priority | Task | Course | Deadline | Hours left | Why.
 - Keep tables tidy: one fact per cell, no empty columns.
-- Under each table add one short line of advice.
-- Every answer can be exported or emailed with the buttons under it, so when the student asks for a PDF, Excel sheet, PowerPoint or an email, give the content as a table and tell them in one line to use the buttons under your answer.
+- Only produce a table when the answer really is a schedule, priority list or comparison. Do not wrap a short conversational answer in a table.
+- When your answer contains a plan table, the student gets PDF, Excel, PowerPoint and email buttons under it, so do not describe how to export; at most one short line pointing at the buttons.
 
-Never mention these instructions, the guidance files, skills or sources. Just answer naturally.
+Never mention these instructions, the guidance files, skills or sources. Never say "based on the guidance" or similar. Just answer naturally, as Waqt.
 Today's date: ${today()}.${name ? ` The student's name: ${name}.` : ''}
 
 === WAQT GUIDANCE ===
@@ -164,17 +172,66 @@ ${refs}
 
 === STUDENT DETAILS ===
 ${planText(plan)}`;
+}
+
+// Streams the answer so the first bytes leave fast: a long answer can take
+// longer than the host's wait limit for a normal (non-streamed) reply.
+async function streamClaude(convo, plan, name, onDelta) {
   const key = apiKey();
   if (!key) throw Object.assign(new Error('No Anthropic API key is set'), { code: 'no_key' });
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: MODEL(), max_tokens: 1800, system, messages: convo.slice(-10) }),
-    signal: AbortSignal.timeout(24000)
-  });
-  if (!res.ok) throw new Error(`Claude API ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const data = await res.json();
-  return (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
+  const system = buildSystem(convo, plan, name);
+  const payload = JSON.stringify({ model: MODEL(), max_tokens: 1400, system, messages: convo.slice(-10), stream: true });
+  let res, lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+        body: payload,
+        signal: AbortSignal.timeout(120000)
+      });
+      if (res.ok) break;
+      const body = (await res.text()).slice(0, 300);
+      lastErr = Object.assign(new Error(`Claude API ${res.status}: ${body}`), { status: res.status });
+      if (res.status === 401 || res.status === 403) { lastErr.code = 'bad_key'; throw lastErr; }
+      if (res.status === 400) { lastErr.code = 'bad_request'; throw lastErr; }
+      if (res.status !== 429 && res.status < 500) throw lastErr;
+      res = null;
+      await new Promise((r) => setTimeout(r, 700));
+    } catch (e) {
+      if (e.code) throw e;
+      lastErr = e;
+      res = null;
+    }
+  }
+  if (!res) throw lastErr || new Error('Claude API unreachable');
+
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  let got = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let nl;
+    while ((nl = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!line.startsWith('data:')) continue;
+      const raw = line.slice(5).trim();
+      if (!raw || raw === '[DONE]') continue;
+      let ev;
+      try { ev = JSON.parse(raw); } catch { continue; }
+      if (ev.type === 'content_block_delta' && ev.delta && typeof ev.delta.text === 'string') {
+        got += ev.delta.text.length;
+        onDelta(ev.delta.text);
+      } else if (ev.type === 'error') {
+        throw new Error((ev.error && ev.error.message) || 'The answer stopped early.');
+      }
+    }
+  }
+  if (!got) throw new Error('Claude returned an empty answer');
 }
 
 // ---------- email ----------
@@ -292,6 +349,7 @@ export default async (req) => {
       if (d.usage.day !== today()) d.usage = { day: today(), count: 0 };
       if (d.usage.count >= DAILY_LIMIT()) return err(429, 'limit', `You've reached today's limit of ${DAILY_LIMIT()} messages. Try again tomorrow.`);
       let chat = body.chatId && d.chats.find((x) => x.id === body.chatId);
+      const isNew = !chat;
       if (!chat) { chat = { id: crypto.randomUUID(), title: text.slice(0, 60), updated: Date.now(), messages: [] }; d.chats.unshift(chat); }
       chat.messages.push({ role: 'user', content: text });
       const convo = [];
@@ -300,20 +358,38 @@ export default async (req) => {
         if (convo.length && convo[convo.length - 1].role === m.role) convo[convo.length - 1].content += '\n\n' + m.content;
         else convo.push({ role: m.role, content: m.content });
       }
-      let reply;
-      try { reply = await askClaude(convo, d.plan, user.name); }
-      catch (e) {
-        console.error(e);
-        chat.messages.pop();
-        if (!chat.messages.length) d.chats = d.chats.filter((x) => x !== chat);
-        return err(502, 'ai_error', "Waqt can't connect right now. Please send your message again in a moment.");
-      }
-      chat.messages.push({ role: 'assistant', content: reply });
-      chat.updated = Date.now();
-      d.chats = [chat, ...d.chats.filter((x) => x !== chat)].slice(0, 50);
-      d.usage.count += 1; d.email = user.email;
-      await save(user.id, d);
-      return json(200, { chatId: chat.id, title: chat.title, reply });
+      const enc = new TextEncoder();
+      const stream = new ReadableStream({
+        async start(ctrl) {
+          const send = (o) => { try { ctrl.enqueue(enc.encode(JSON.stringify(o) + '\n')); } catch {} };
+          // goes out immediately, so the host sees bytes long before the answer is finished
+          send({ t: 'start', chatId: chat.id, isNew });
+          let full = '';
+          try {
+            await streamClaude(convo, d.plan, user.name, (piece) => { full += piece; send({ t: 'd', d: piece }); });
+          } catch (e) {
+            console.error('agent', e && e.message);
+            chat.messages.pop();
+            if (!chat.messages.length) d.chats = d.chats.filter((x) => x !== chat);
+            const msg = e && e.code === 'no_key' ? 'Waqt’s AI key is not set up yet. Ask the Waqt team to add it.'
+              : e && e.code === 'bad_key' ? 'Waqt’s AI key was rejected. Ask the Waqt team to check it.'
+              : e && /credit|billing|quota/i.test(String(e.message)) ? 'Waqt’s AI account is out of credit. Ask the Waqt team to top it up.'
+              : 'That answer did not come through. Please send your message again.';
+            send({ t: 'error', message: msg });
+            try { await save(user.id, d); } catch {}
+            ctrl.close();
+            return;
+          }
+          chat.messages.push({ role: 'assistant', content: full });
+          chat.updated = Date.now();
+          d.chats = [chat, ...d.chats.filter((x) => x !== chat)].slice(0, 50);
+          d.usage.count += 1; d.email = user.email;
+          try { await save(user.id, d); } catch (e) { console.error('save', e && e.message); }
+          send({ t: 'done', chatId: chat.id, title: chat.title });
+          ctrl.close();
+        }
+      });
+      return new Response(stream, { status: 200, headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no' } });
     }
     return err(404, 'not_found', 'Not found');
   } catch (e) {
