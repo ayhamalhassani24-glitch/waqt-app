@@ -263,6 +263,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fcard b{display:block;font-size:14.5px;font-weight:600;line-height:1.3}
 .fcard span{font-size:12px;color:#a9c4ec}
 
+.msg.bot pre{background:#061231;color:#dce8ff;border:1px solid #1d3a7a;border-radius:12px;padding:12px 14px;overflow:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:10px 0}
+.msg.bot code{font:0.92em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef3ff;color:#0a3a86;border-radius:6px;padding:1px 5px}
+.msg.bot pre code{background:none;color:inherit;padding:0}
 .msg.bot .cur{display:inline-block;width:8px;height:1.05em;vertical-align:-2px;margin-left:2px;background:var(--or);border-radius:2px;animation:cur 1s steps(2) infinite}
 @keyframes cur{50%{opacity:0}}
 /* ---------- feedback + founder desk ---------- */
@@ -857,12 +860,17 @@ $('.exportbar').addEventListener('click',e=>{const b=e.target.closest('[data-ex]
     print:()=>{done();window.print()},
     email:()=>emailPlan().finally(done)})[k]()});
 /* ---------- markdown ---------- */
-const inl=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?]|$)/g,'$1<i>$2</i>');
+const inl=s=>s.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?]|$)/g,'$1<i>$2</i>');
 function parseMD(src){
   const L=esc(src).split('\n');const out=[];let i=0;
   while(i<L.length){
     const l=L[i].trim();
     if(!l){i++;continue}
+    if(l.startsWith('&#96;&#96;&#96;')||l.startsWith('```')){
+      const lang=l.replace(/^(&#96;){3}|^`{3}/,'').trim();i++;
+      const code=[];
+      while(i<L.length&&!(L[i].trim().startsWith('```')||L[i].trim().startsWith('&#96;&#96;&#96;'))){code.push(L[i]);i++}
+      i++;out.push({t:'code',lang,text:code.join('\n')});continue}
     if(l.startsWith('|')){
       const raw=[];while(i<L.length&&L[i].trim().startsWith('|')){raw.push(L[i].trim());i++}
       const cells=r=>r.replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
@@ -881,6 +889,7 @@ function parseMD(src){
 }
 function mdHTML(src){
   return parseMD(src).map(b=>{
+    if(b.t==='code')return `<pre><code>${b.text}</code></pre>`;
     if(b.t==='h')return `<h4>${inl(b.text)}</h4>`;
     if(b.t==='p')return `<p>${inl(b.text)}</p>`;
     if(b.t==='list')return `<${b.ol?'ol':'ul'}>`+b.items.map(x=>`<li>${inl(x)}</li>`).join('')+`</${b.ol?'ol':'ul'}>`;
@@ -938,6 +947,7 @@ async function answerToPDF(text,question){
   const bl=blocksOf(text);const secs=[{h:'Waqt answer',p:question?'Your question: '+question:''}];
   for(const b of bl){
     if(b.t==='table'){const [head,...rows]=b.rows;secs.push({table:[head,...rows]})}
+    else if(b.t==='code')secs.push({p:b.text});
     else if(b.t==='h')secs.push({h:b.text});
     else if(b.t==='list')secs.push({p:b.items.map((x,i)=>(b.ol?(i+1)+'. ':'• ')+x).join('\n')});
     else secs.push({p:b.text})}
@@ -1023,42 +1033,34 @@ async function ask(q){
   addMsg('me',q);
   const bub=addMsg('bot','<span class="typing">Waqt is thinking<i></i><i></i><i></i></span>',true);
   if(cloudReady){clearTimeout(saveT);await api('plan',{method:'PUT',body:JSON.stringify({plan:{hpd:st.hpd,days:st.days,start:st.start,tasks:st.tasks}})})}
-  let acc='',newId=null,title='',failed='',handled=false;
-  const draw=()=>{bub.innerHTML=mdHTML(acc)+'<span class="cur"></span>';$('#msgs').scrollTop=1e9};
-  try{
-    const hd=new Headers({'content-type':'application/json'});
-    const t=token();if(t)hd.set('authorization','Bearer '+t);
-    const res=await fetch('/api/chat',{method:'POST',headers:hd,body:JSON.stringify({chatId,message:q})});
-    if(res.status===401){me=null;try{localStorage.removeItem('waqtSession')}catch(e){}paintAccount();
-      failed='Your login has expired. Please log in again.';handled=true}
-    else if(!res.ok||!res.body){let m='';try{m=(await res.json()).message}catch(e){}
-      failed=m||"Waqt can't connect right now. Please send your message again.";handled=true}
-    else{
-      const rd=res.body.getReader(),dec=new TextDecoder();let buf='',last=0;
-      for(;;){
-        const {value,done}=await rd.read();if(done)break;
-        buf+=dec.decode(value,{stream:true});
-        let i;
-        while((i=buf.indexOf('\n'))>=0){
-          const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line)continue;
-          let ev;try{ev=JSON.parse(line)}catch(e){continue}
-          if(ev.t==='start'){if(ev.chatId)newId=ev.chatId}
-          else if(ev.t==='d'){acc+=ev.d;const n=Date.now();if(n-last>60){last=n;draw()}}
-          else if(ev.t==='done'){newId=ev.chatId||newId;title=ev.title||''}
-          else if(ev.t==='error'){failed=ev.message||'That answer did not come through.';handled=true}
-        }
-      }
+  let acc='',fail='',title='';
+  const r=await api('chat',{method:'POST',body:JSON.stringify({chatId,message:q})});
+  if(!r.ok){
+    bub.innerHTML=mdHTML(r.status===401?'Your login has expired. Please log in again.':(r.body.message||"Waqt can't connect right now. Please send your message again."));
+    sending=false;$('#send').disabled=false;return;
+  }
+  const was=!chatId;chatId=r.body.chatId||chatId;title=r.body.title||'';
+  const jobId=r.body.jobId;const t0=Date.now();let misses=0;
+  for(;;){
+    await new Promise(z=>setTimeout(z,650));
+    const p=await api('job/'+encodeURIComponent(jobId));
+    if(!p.ok){
+      if(++misses>12){fail='That answer did not come through. Please send your message again.';break}
+      continue;
     }
-  }catch(e){console.error(e);if(!handled&&!acc)failed="The connection dropped. Please send your message again."}
+    misses=0;
+    const t=p.body.text||'';
+    if(t.length>acc.length){acc=t;bub.innerHTML=mdHTML(acc)+'<span class="cur"></span>';$('#msgs').scrollTop=1e9}
+    if(p.body.done){acc=t||acc;fail=p.body.error||'';break}
+    if(Date.now()-t0>240000){fail='That is taking longer than expected. Please send your message again.';break}
+  }
   if(acc){
     bub.innerHTML=mdHTML(acc);
     attachTools(bub,acc,q);
-    const was=!chatId;
-    if(newId)chatId=newId;
     if(chatId){chats=[{id:chatId,title:title||q.slice(0,60),updated:Date.now()},...chats.filter(c=>c.id!==chatId)];paintChats()}
     if(was&&chatId)toast('Chat saved to your account');
   }else{
-    bub.innerHTML=mdHTML(failed||"Waqt can't connect right now. Please send your message again.");
+    bub.innerHTML=mdHTML(fail||"Waqt can't connect right now. Please send your message again.");
   }
   sending=false;$('#send').disabled=false;
   bub.scrollIntoView({block:'nearest'});
