@@ -83,6 +83,25 @@ async function authRoute(path, req) {
   const user = await userFrom(req);
   if (path === 'auth/me') return user ? json(200, { user: { id: user.id, email: user.email, name: user.name, founder: user.founder } }) : err(401, 'signed_out', 'Not logged in.');
   if (path === 'auth/logout' && req.method === 'POST') { if (user) await sessions().delete(sha(user.token)); return json(200, { ok: true }); }
+  if (path === 'auth/delete-account' && req.method === 'POST') {
+    if (!user) return err(401, 'signed_out', 'Log in first.');
+    const acc = await accounts().get(sha(user.email), { type: 'json' });
+    if (acc) {
+      const h = await hashPassword(String(body.password || ''), acc.salt);
+      if (h.length !== acc.hash.length || !crypto.timingSafeEqual(Buffer.from(h, 'hex'), Buffer.from(acc.hash, 'hex')))
+        return err(401, 'wrong', 'Wrong password. Enter your current password to delete your account.');
+      await accounts().delete(sha(user.email));
+    }
+    await users().delete(sha(user.id)).catch(() => null);
+    try {
+      const { blobs } = await sessions().list();
+      await Promise.all(blobs.map(async (b) => {
+        const sess = await sessions().get(b.key, { type: 'json' }).catch(() => null);
+        if (sess && (sess.userId === user.id || sess.exp < Date.now())) await sessions().delete(b.key).catch(() => null);
+      }));
+    } catch { await sessions().delete(sha(user.token)).catch(() => null); }
+    return json(200, { ok: true });
+  }
   return err(404, 'not_found', 'Not found');
 }
 
