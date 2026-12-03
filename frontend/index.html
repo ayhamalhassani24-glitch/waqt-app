@@ -591,7 +591,7 @@ const token=()=>{try{return localStorage.getItem('waqtSession')}catch(e){return 
 async function api(path,opts={}){
   const hd=new Headers(opts.headers||{});hd.set('content-type','application/json');
   const t=token();if(t)hd.set('authorization','Bearer '+t);
-  try{const r=await fetch('/api/'+path,{...opts,headers:hd});let b={};try{b=await r.json()}catch(e){}
+  try{const r=await fetch((location.protocol.indexOf('http')===0?'':'https://waqt-utas.netlify.app')+'/api/'+path,{...opts,headers:hd});let b={};try{b=await r.json()}catch(e){}
     if(r.status===401&&me){me=null;try{localStorage.removeItem('waqtSession')}catch(e){};paintAccount()}
     return{ok:r.ok,status:r.status,body:b}}
   catch(e){return{ok:false,status:0,body:{message:"Can't reach Waqt. Check your internet."}}}

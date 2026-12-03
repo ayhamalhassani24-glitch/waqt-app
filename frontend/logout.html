@@ -8,7 +8,7 @@
 (async function () {
   var t = null;
   try { t = localStorage.getItem('waqtSession'); } catch (e) {}
-  if (t) { try { await fetch('/api/auth/logout', { method: 'POST', headers: { authorization: 'Bearer ' + t } }); } catch (e) {} }
+  if (t) { try { await fetch((location.protocol.indexOf('http')===0?'':'https://waqt-utas.netlify.app') + '/api/auth/logout', { method: 'POST', headers: { authorization: 'Bearer ' + t } }); } catch (e) {} }
   try { localStorage.removeItem('waqtSession'); } catch (e) {}
   var n = new URLSearchParams(location.search).get('post_logout_redirect_uri') || '/';
   if (n.charAt(0) !== '/' || n.charAt(1) === '/') n = '/';

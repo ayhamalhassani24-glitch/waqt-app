@@ -84,7 +84,7 @@ a{color:#0a5cd0}
     if (mode === 'up') body.name = $('name').value;
     $('go').disabled = true; $('err').textContent = '';
     try {
-      var r = await fetch('/api/auth/' + (mode === 'in' ? 'login' : 'signup'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      var r = await fetch((location.protocol.indexOf('http')===0?'':'https://waqt-utas.netlify.app') + '/api/auth/' + (mode === 'in' ? 'login' : 'signup'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       var j = await r.json().catch(function () { return {}; });
       if (!r.ok) { $('err').textContent = j.message || 'Something went wrong. Try again.'; $('go').disabled = false; return; }
       localStorage.setItem('waqtSession', j.token);
