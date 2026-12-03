@@ -1,0 +1,28 @@
+{
+  "name": "waqt-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WAQT — iOS and Android app for the Waqt study planner",
+  "scripts": {
+    "www": "node scripts/build-www.mjs",
+    "sync": "npm run www && npx cap sync ios",
+    "icons": "npx @capacitor/assets generate --assetPath assets",
+    "sync:android": "npm run www && npx cap sync android",
+    "init": "npx cap add ios && npm run sync && npm run icons"
+  },
+  "dependencies": {
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/haptics": "^6.0.0",
+    "@capacitor/ios": "^6.1.2",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@capacitor/splash-screen": "^6.0.0",
+    "@capacitor/status-bar": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.1.2",
+    "sharp": "^0.33.5"
+  }
+}

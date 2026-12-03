@@ -1,0 +1,131 @@
+# WAQT — iOS build and App Store upload, run on Codemagic's Mac machines.
+# You need no Mac of your own: Codemagic creates the Xcode project, signs the
+# build with your Apple key and uploads it to App Store Connect.
+#
+# Before the first build, set these in Codemagic:
+#   1. Teams > Integrations > App Store Connect: add your API key, name it "WAQT ASC key".
+#   2. Below, replace APP_STORE_APPLE_ID with the Apple ID number of the app
+#      (App Store Connect > your app > App Information > General Information).
+workflows:
+  ios-appstore:
+    name: WAQT iOS → App Store
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: WAQT ASC key
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.vexaweb.waqt
+      node: 20
+      xcode: latest
+      cocoapods: default
+      vars:
+        APP_STORE_APPLE_ID: 0000000000
+        BUNDLE_ID: com.vexaweb.waqt
+    scripts:
+      - name: Install dependencies
+        script: cd mobile && npm install && node scripts/make-assets.mjs
+      - name: Build the web bundle and create the iOS project
+        script: |
+          cd mobile
+          npm run www
+          npx cap add ios
+          npx cap sync ios
+          npx @capacitor/assets generate --ios --assetPath assets
+      - name: App name, version and build number
+        script: |
+          cd mobile/ios/App/App
+          plutil -replace CFBundleDisplayName -string "WAQT" Info.plist
+          plutil -replace CFBundleShortVersionString -string "1.0.0" Info.plist
+          plutil -replace ITSAppUsesNonExemptEncryption -bool false Info.plist
+          cd ../..
+          agvtool new-version -all $(($(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0) + 1))
+      - name: Install CocoaPods
+        script: cd mobile/ios/App && pod install
+      - name: Set up signing
+        script: |
+          cd mobile/ios/App
+          xcode-project use-profiles
+      - name: Build the archive
+        script: |
+          cd mobile/ios/App
+          xcode-project build-ipa --workspace App.xcworkspace --scheme App
+    artifacts:
+      - mobile/ios/App/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        # flip to true once the listing, screenshots and privacy answers are filled in
+        submit_to_app_store: false
+
+  android-play:
+    name: WAQT Android → Google Play
+    instance_type: linux_x2
+    max_build_duration: 45
+    environment:
+      android_signing:
+        - waqt_upload_keystore   # Codemagic > Code signing identities > Android keystores > Generate
+      node: 20
+      java: 21
+      groups:
+        - google_play            # holds GCLOUD_SERVICE_ACCOUNT_CREDENTIALS, from the Play Console service account
+      vars:
+        PACKAGE_NAME: com.vexaweb.waqt
+    scripts:
+      - name: Install dependencies
+        script: cd mobile && npm install && node scripts/make-assets.mjs
+      - name: Build the web bundle and create the Android project
+        script: |
+          cd mobile
+          npm run www
+          npx cap add android
+          npx cap sync android
+          npx @capacitor/assets generate --android --assetPath assets
+      - name: Version and signing
+        script: |
+          cd mobile/android
+          BUILD=$(( $(google-play get-latest-build-number --package-name "$PACKAGE_NAME" --tracks internal 2>/dev/null || echo 0) + 1 ))
+          sed -i "s/versionCode 1/versionCode $BUILD/" app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "1.0.0"/' app/build.gradle
+          cat > key.properties <<KEYS
+          storeFile=$CM_KEYSTORE_PATH
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          keyPassword=$CM_KEY_PASSWORD
+          KEYS
+          python3 - <<'PATCH'
+          import re
+          p='app/build.gradle'; s=open(p).read()
+          if 'waqtRelease' not in s:
+              s = ("def keyProps = new Properties()\n"
+                   "def keyFile = rootProject.file('key.properties')\n"
+                   "if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }\n\n") + s
+              s = re.sub(r'(buildTypes \{)',
+                  "signingConfigs {\n"
+                  "        waqtRelease {\n"
+                  "            if (keyProps['storeFile']) {\n"
+                  "                storeFile file(keyProps['storeFile'])\n"
+                  "                storePassword keyProps['storePassword']\n"
+                  "                keyAlias keyProps['keyAlias']\n"
+                  "                keyPassword keyProps['keyPassword']\n"
+                  "            }\n"
+                  "        }\n"
+                  "    }\n"
+                  "    \\1", s, count=1)
+              s = re.sub(r'(release \{)', "\\1\n            signingConfig signingConfigs.waqtRelease", s, count=1)
+              open(p,'w').write(s)
+          print('build.gradle patched')
+          PATCH
+      - name: Build the app bundle
+        script: cd mobile/android && ./gradlew bundleRelease --no-daemon
+    artifacts:
+      - mobile/android/app/build/outputs/**/*.aab
+      - mobile/android/app/build/outputs/**/*.apk
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true
