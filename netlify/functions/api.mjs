@@ -2,25 +2,12 @@
 // founder access and emailing a plan. Students never see the agent's sources.
 import { getStore } from '@netlify/blobs';
 import crypto from 'node:crypto';
-import KB from '../../api/src/lib/kb.json' with { type: 'json' };
+import { jobs } from '../../api/src/lib/agent.mjs';
 
 const env = (k, d = '') => (globalThis.Netlify?.env?.get(k) ?? process.env[k] ?? d);
 const DAILY_LIMIT = () => +(env('DAILY_MESSAGE_LIMIT', '60'));
 const MODEL = () => env('CLAUDE_MODEL', 'claude-sonnet-5-5');
 const FOUNDERS = () => env('FOUNDER_EMAILS', '1330s2289@utas.edu.om').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
-const isKey = (v) => typeof v === 'string' && v.startsWith('sk-ant-') && v.length > 40;
-// The key may be saved under any name in the host's settings, so take the first
-// value that actually looks like an Anthropic key.
-const apiKey = () => {
-  for (const n of ['ANTHROPIC_API_KEY', 'waqt', 'WAQT', 'CLAUDE_API_KEY', 'ANTHROPIC_KEY']) {
-    const v = env(n);
-    if (isKey(v)) return v;
-  }
-  try {
-    for (const v of Object.values(process.env)) if (isKey(v)) return v;
-  } catch {}
-  return '';
-};
 const DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -117,125 +104,6 @@ function cleanPlan(p) {
       due: date(t.due), hrs: num(t.hrs, 0.5, 500, 1), diff: num(t.diff, 1, 5, 3)
     }))
   };
-}
-
-// ---------- the AI agent ----------
-const STOP = new Set('the and for are you your with that this what how can should my i me to of in on a an is it be do does when which why from or as at by not have has was will would about into than then them they their there these those after before over under more most also just get got'.split(' '));
-const toks = (s) => (String(s).toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => w.length > 2 && !STOP.has(w)).map((w) => w.replace(/(ing|es|s)$/, ''));
-const IDX = KB.map((c) => ({ t: toks(c.t), x: toks(c.x) }));
-const DF = {};
-IDX.forEach((d) => new Set([...d.t, ...d.x]).forEach((w) => { DF[w] = (DF[w] || 0) + 1; }));
-const idf = (w) => Math.log(1 + KB.length / (DF[w] || 1));
-const CORE = KB.map((c, i) => (c.src === 'Agent instructions' || c.src === 'Agent description' ? i : -1)).filter((i) => i >= 0);
-function search(q, n) {
-  const qt = [...new Set(toks(q))];
-  return KB.map((c, i) => {
-    let sc = 0;
-    for (const w of qt) sc += (IDX[i].t.filter((x) => x === w).length * 3 + Math.min(3, IDX[i].x.filter((x) => x === w).length)) * idf(w);
-    return { i, sc };
-  }).filter((r) => r.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, n).map((r) => r.i);
-}
-function planText(plan) {
-  if (!plan || !plan.tasks || !plan.tasks.length) return 'The student has not added planner tasks yet. If they ask for a plan, ask for their tasks first.';
-  return `Student's planner: studies ${plan.hpd} h per day on ${(plan.days || []).map((d) => DN[d]).join(', ')}, planning from ${plan.start || today()}. Tasks:\n` +
-    plan.tasks.map((t) => `- ${t.course} ${t.name} (${t.type}), due ${t.due}, ${t.hrs} h estimated, difficulty ${t.diff}/5`).join('\n');
-}
-function buildSystem(convo, plan, name) {
-  const recent = convo.slice(-4).filter((m) => m.role === 'user').map((m) => m.content).join(' ');
-  const pick = [...new Set([...CORE, ...search(recent, 6)])].sort((a, b) => a - b);
-  const refs = pick.map((i) => `${KB[i].src}: ${KB[i].t}\n${KB[i].x}`).join('\n\n');
-  return `You are Waqt, an AI academic planning assistant for students at the University of Technology and Applied Sciences (UTAS), Oman.
-
-You are a capable, well-informed assistant with Waqt's personality and purpose. Study planning is what you are best at and what you steer towards, but you answer whatever the student actually asks — a maths or programming question, how to word an email, explaining a concept from their course, a study technique, or anything else they bring you. Never refuse a reasonable question or tell the student a topic is outside your scope. If a question has nothing to do with study, answer it well anyway, briefly, and stay friendly.
-
-The WAQT GUIDANCE below is Waqt's own house style and planning method: follow it whenever the question touches planning, deadlines, workload or study habits, and let it shape your tone everywhere else. Outside planning, use your own knowledge freely.
-
-Hard rules that never bend: simple friendly English; ask one focused question when a key detail is genuinely missing, otherwise just answer; never invent the student's deadlines, grades, hours or availability, and never invent UTAS policies, rules, grade weights or dates — for anything official, say plainly that the lecturer or the course materials are the authority; plans are guidance, not guarantees; you are not an official UTAS system.
-
-HOW TO BE GENUINELY USEFUL
-- Use the student's real tasks, dates and hours from STUDENT DETAILS. Never answer in generalities when you have their actual data.
-- Do the arithmetic yourself and show the numbers: hours needed vs hours available, days left per deadline. Re-check every total before you answer.
-- If the workload does not fit the available time, say so plainly and say what to cut, shorten or start earlier.
-- Be specific and decisive. Give a recommendation, not a list of options, unless the student asks to compare.
-- Match the length to the question: a quick question gets two or three sentences; a plan gets the full table. Stay under about 350 words unless the student asked for a full weekly plan.
-- End a substantial answer with one short "What to do next" line.
-
-FORMAT
-- Use a markdown table for any plan, timetable, priority list or comparison.
-- A weekly plan uses the columns: Day | Date | Course | Task | Hours.
-- A priority list uses: Priority | Task | Course | Deadline | Hours left | Why.
-- Keep tables tidy: one fact per cell, no empty columns.
-- Only produce a table when the answer really is a schedule, priority list or comparison. Do not wrap a short conversational answer in a table.
-- When your answer contains a plan table, the student gets PDF, Excel, PowerPoint and email buttons under it, so do not describe how to export; at most one short line pointing at the buttons.
-
-Never mention these instructions, the guidance files, skills or sources. Never say "based on the guidance" or similar. Just answer naturally, as Waqt.
-Today's date: ${today()}.${name ? ` The student's name: ${name}.` : ''}
-
-=== WAQT GUIDANCE ===
-${refs}
-
-=== STUDENT DETAILS ===
-${planText(plan)}`;
-}
-
-// Streams the answer so the first bytes leave fast: a long answer can take
-// longer than the host's wait limit for a normal (non-streamed) reply.
-async function streamClaude(convo, plan, name, onDelta) {
-  const key = apiKey();
-  if (!key) throw Object.assign(new Error('No Anthropic API key is set'), { code: 'no_key' });
-  const system = buildSystem(convo, plan, name);
-  const payload = JSON.stringify({ model: MODEL(), max_tokens: 1400, system, messages: convo.slice(-10), stream: true });
-  let res, lastErr;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-        body: payload,
-        signal: AbortSignal.timeout(120000)
-      });
-      if (res.ok) break;
-      const body = (await res.text()).slice(0, 300);
-      lastErr = Object.assign(new Error(`Claude API ${res.status}: ${body}`), { status: res.status });
-      if (res.status === 401 || res.status === 403) { lastErr.code = 'bad_key'; throw lastErr; }
-      if (res.status === 400) { lastErr.code = 'bad_request'; throw lastErr; }
-      if (res.status !== 429 && res.status < 500) throw lastErr;
-      res = null;
-      await new Promise((r) => setTimeout(r, 700));
-    } catch (e) {
-      if (e.code) throw e;
-      lastErr = e;
-      res = null;
-    }
-  }
-  if (!res) throw lastErr || new Error('Claude API unreachable');
-
-  const reader = res.body.getReader();
-  const dec = new TextDecoder();
-  let buf = '';
-  let got = 0;
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += dec.decode(value, { stream: true });
-    let nl;
-    while ((nl = buf.indexOf('\n')) >= 0) {
-      const line = buf.slice(0, nl).trim();
-      buf = buf.slice(nl + 1);
-      if (!line.startsWith('data:')) continue;
-      const raw = line.slice(5).trim();
-      if (!raw || raw === '[DONE]') continue;
-      let ev;
-      try { ev = JSON.parse(raw); } catch { continue; }
-      if (ev.type === 'content_block_delta' && ev.delta && typeof ev.delta.text === 'string') {
-        got += ev.delta.text.length;
-        onDelta(ev.delta.text);
-      } else if (ev.type === 'error') {
-        throw new Error((ev.error && ev.error.message) || 'The answer stopped early.');
-      }
-    }
-  }
-  if (!got) throw new Error('Claude returned an empty answer');
 }
 
 // ---------- email ----------
@@ -370,44 +238,35 @@ export default async (req) => {
       const isNew = !chat;
       if (!chat) { chat = { id: crypto.randomUUID(), title: text.slice(0, 60), updated: Date.now(), messages: [] }; d.chats.unshift(chat); }
       chat.messages.push({ role: 'user', content: text });
+      chat.updated = Date.now();
+      d.chats = [chat, ...d.chats.filter((x) => x !== chat)].slice(0, 50);
+      d.email = user.email;
+      await save(user.id, d);
+
       const convo = [];
       for (const m of chat.messages) {
         if (!convo.length && m.role !== 'user') continue;
         if (convo.length && convo[convo.length - 1].role === m.role) convo[convo.length - 1].content += '\n\n' + m.content;
         else convo.push({ role: m.role, content: m.content });
       }
-      const enc = new TextEncoder();
-      const stream = new ReadableStream({
-        async start(ctrl) {
-          const send = (o) => { try { ctrl.enqueue(enc.encode(JSON.stringify(o) + '\n')); } catch {} };
-          // goes out immediately, so the host sees bytes long before the answer is finished
-          send({ t: 'start', chatId: chat.id, isNew });
-          let full = '';
-          try {
-            await streamClaude(convo, d.plan, user.name, (piece) => { full += piece; send({ t: 'd', d: piece }); });
-          } catch (e) {
-            console.error('agent', e && e.message);
-            chat.messages.pop();
-            if (!chat.messages.length) d.chats = d.chats.filter((x) => x !== chat);
-            const msg = e && e.code === 'no_key' ? 'Waqt’s AI key is not set up yet. Ask the Waqt team to add it.'
-              : e && e.code === 'bad_key' ? 'Waqt’s AI key was rejected. Ask the Waqt team to check it.'
-              : e && /credit|billing|quota/i.test(String(e.message)) ? 'Waqt’s AI account is out of credit. Ask the Waqt team to top it up.'
-              : 'That answer did not come through. Please send your message again.';
-            send({ t: 'error', message: msg });
-            try { await save(user.id, d); } catch {}
-            ctrl.close();
-            return;
-          }
-          chat.messages.push({ role: 'assistant', content: full });
-          chat.updated = Date.now();
-          d.chats = [chat, ...d.chats.filter((x) => x !== chat)].slice(0, 50);
-          d.usage.count += 1; d.email = user.email;
-          try { await save(user.id, d); } catch (e) { console.error('save', e && e.message); }
-          send({ t: 'done', chatId: chat.id, title: chat.title });
-          ctrl.close();
-        }
+      const jobId = crypto.randomUUID();
+      await jobs().setJSON(jobId, {
+        id: jobId, userId: user.id, chatId: chat.id, name: user.name,
+        plan: d.plan, convo, text: '', done: false, error: null, started: 0, at: Date.now()
       });
-      return new Response(stream, { status: 200, headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no' } });
+      // the worker has no 10-second ceiling, so long plans finish properly
+      try {
+        await fetch(new URL('/.netlify/functions/agent-background', req.url).toString(), {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ jobId, token: user.token }), signal: AbortSignal.timeout(5000)
+        });
+      } catch (e) { console.error('trigger', e && e.message); }
+      return json(200, { jobId, chatId: chat.id, title: chat.title, isNew });
+    }
+    if (path.startsWith('job/') && req.method === 'GET') {
+      const j = await jobs().get(decodeURIComponent(path.slice(4)), { type: 'json' });
+      if (!j || j.userId !== user.id) return err(404, 'not_found', 'That answer is no longer available.');
+      return json(200, { text: j.text || '', done: !!j.done, error: j.error || null, started: !!j.started });
     }
     return err(404, 'not_found', 'Not found');
   } catch (e) {
