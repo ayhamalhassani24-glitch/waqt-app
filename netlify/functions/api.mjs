@@ -10,7 +10,8 @@ const MODEL = () => env('CLAUDE_MODEL', 'claude-sonnet-5-5');
 const FOUNDERS = () => env('FOUNDER_EMAILS', '1330s2289@utas.edu.om').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
 const DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type,authorization', 'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS', 'access-control-max-age': '86400' };
+const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...CORS } });
 const err = (status, error, message) => json(status, { error, message });
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Muscat' }).format(new Date());
 const isFounder = (email) => FOUNDERS().includes(String(email || '').toLowerCase());
@@ -159,6 +160,7 @@ async function sendEmail({ to, name, subject, html, filename, content }) {
 
 // ---------- routes ----------
 export default async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   const url = new URL(req.url);
   const path = url.pathname.replace(/^\/api\/?/, '');
   try {
