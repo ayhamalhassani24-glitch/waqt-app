@@ -63,6 +63,8 @@ button{cursor:pointer}
 .btn:disabled{opacity:.55;transform:none;box-shadow:none;cursor:default}
 .btn.ghost{background:transparent;color:inherit;border:1.5px solid var(--line);box-shadow:none}
 .btn.ghost:hover{border-color:var(--blue);background:light-dark(#f2f6ff,#132351)}
+.btn.ghost.danger{color:#b3001b;border-color:#f0c2ca}
+.btn.ghost.danger:hover{border-color:#b3001b;background:light-dark(#fff3f4,#3a1016)}
 .btn.blue{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;box-shadow:0 8px 20px #0a5cd044}
 .btn.sm{min-height:38px;padding:0 13px;font-size:14px;border-radius:10px;font-weight:500}
 .btn.wide{width:100%}
@@ -599,8 +601,20 @@ function cloudSave(){if(!me||!cloudReady)return;clearTimeout(saveT);
     if(r.ok)toast('Plan saved to your account')},900)}
 const goLogin=()=>{location.href='/login.html?post_login_redirect_uri='+encodeURIComponent(location.pathname+location.hash)};
 const goLogout=()=>{location.href='/logout.html'};
+async function delAccount(){
+  if(!me)return;
+  if(!confirm('Delete your Waqt account?\n\nThis permanently removes your account, your saved plan and all your chats. It cannot be undone.'))return;
+  const pw=prompt('Enter your password to confirm deleting your account:');
+  if(pw===null)return;
+  if(!pw){toast('Password needed to delete your account');return}
+  const r=await api('auth/delete-account',{method:'POST',body:JSON.stringify({password:pw})});
+  if(!r.ok){toast((r.body&&r.body.message)||'Could not delete your account. Try again.');return}
+  try{localStorage.clear()}catch(e){}
+  alert('Your account and all your data have been deleted.');
+  location.href='/';
+}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
-  if(b.dataset.act==='in')goLogin();if(b.dataset.act==='out')goLogout()});
+  if(b.dataset.act==='in')goLogin();if(b.dataset.act==='out')goLogout();if(b.dataset.act==='del')delAccount()});
 
 /* ---------- planner engine ---------- */
 function plan(){
@@ -1149,7 +1163,7 @@ $('#fgrid').innerHTML=WAQT_FOUNDERS.map(([n,role])=>{
 /* ---------- account ---------- */
 function paintAccount(){
   $('#acct').innerHTML=me
-    ?`<span class="who" title="${esc(me.email)}"><span class="av">${esc((me.name||me.email||'?').trim()[0].toUpperCase())}</span><span><b>${esc(me.name||me.email)}</b><span>${me.founder?'Founder':'Student'}</span></span></span><button class="btn sm ghost" type="button" data-act="out">Log out</button>`
+    ?`<span class="who" title="${esc(me.email)}"><span class="av">${esc((me.name||me.email||'?').trim()[0].toUpperCase())}</span><span><b>${esc(me.name||me.email)}</b><span>${me.founder?'Founder':'Student'}</span></span></span><button class="btn sm ghost" type="button" data-act="out">Log out</button><button class="btn sm ghost danger" type="button" data-act="del">Delete account</button>`
     :`<button class="btn sm" type="button" data-act="in">Log in</button>`;
   $('#gate').hidden=!!me;$('#chatbox').hidden=!me;
   $('#plan-note').innerHTML=me
