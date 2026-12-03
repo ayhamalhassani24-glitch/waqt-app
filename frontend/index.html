@@ -263,6 +263,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fcard b{display:block;font-size:14.5px;font-weight:600;line-height:1.3}
 .fcard span{font-size:12px;color:#a9c4ec}
 
+.msg.bot .cur{display:inline-block;width:8px;height:1.05em;vertical-align:-2px;margin-left:2px;background:var(--or);border-radius:2px;animation:cur 1s steps(2) infinite}
+@keyframes cur{50%{opacity:0}}
 /* ---------- feedback + founder desk ---------- */
 .fbgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px}
 .fbitem{padding:13px 15px;border-radius:14px;background:var(--card2);border:1px solid var(--line);margin-bottom:10px}
@@ -809,6 +811,18 @@ function exportPlanCSV(){
   dl(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),fileName('csv'));
   toast('CSV downloaded');
 }
+function plainOf(md){
+  return blocksOf(md).map(b=>{
+    if(b.t==='table')return b.rows.map(r=>r.join('  |  ')).join('\n');
+    if(b.t==='list')return b.items.map((x,i)=>(b.ol?(i+1)+'. ':'- ')+x).join('\n');
+    return b.text||''}).join('\n\n');
+}
+function openMailApp(subject,bodyText){
+  const to=me?me.email:'';
+  const url='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subject)+
+    '&body='+encodeURIComponent(bodyText.slice(0,1600));
+  const w=window.open(url,'_blank');if(!w)location.href=url;
+}
 async function emailPlan(){
   if(!me){toast('Log in first so Waqt knows where to send it.');goLogin();return}
   const d=planData();if(!d.check.length){toast('Add a task first, then email it.');return}
@@ -823,7 +837,11 @@ async function emailPlan(){
     <p style="margin:16px 0 0;font-size:13px;color:#53648c">The full week-by-week timetable is attached as a PDF.<br>Waqt — built by UTAS students. Plans are guidance, not a guarantee.</p></div>`;
   const r=await api('email',{method:'POST',body:JSON.stringify({subject:'Your Waqt study plan',html,filename:fileName('pdf'),content:b64})});
   if(r.ok){toast('Sent to '+me.email+' — check your inbox')}
-  else if(r.status===501){const doc=await exportPlanPDF(true);doc.save(fileName('pdf'));toast('Email is not switched on yet — your PDF was downloaded instead')}
+  else if(r.status===501){
+    const rows=d.check.map(c=>`- ${c.course} · ${c.task} — due ${fmt(pd(c.due))}, ${h(c.needed)} needed, ${c.status}`).join('\n');
+    openMailApp('My Waqt study plan',`My Waqt study plan\n\n${h(d.meta.hpd)} a day on ${d.meta.studyDays}, from ${fmtLong(pd(d.meta.start))}.\n\n${rows}\n\nMade with Waqt — waqt-utas.netlify.app`);
+    toast('Opened your email app with the plan — just press Send');
+  }
   else toast(r.body.message||'Could not send the email. Try downloading the PDF.');
 }
 $('.exportbar').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(!b)return;
@@ -891,7 +909,7 @@ function addMsg(who,content,isHTML){
   $('#msgs').append(d);$('#msgs').scrollTop=1e9;return d;
 }
 const hello=()=>`Hi${me&&me.name?' '+esc(me.name.split(' ')[0]):''}, I'm **Waqt**, your study-planning assistant.\n\nI can help you decide what to study first, build or fix a weekly plan, get ready for an exam, or recover after a missed session. Every answer can become a PDF, Excel sheet, PowerPoint or an email to you.\n\nWhat would you like to do?`;
-function newChat(){chatId=null;$('#msgs').innerHTML='';addMsg('bot',hello());paintChats()}
+function newChat(){chatId=null;askedRate=false;botTurns=0;$('#msgs').innerHTML='';addMsg('bot',hello());paintChats()}
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 function paintChats(){
   const box=$('#mychats');
@@ -903,7 +921,7 @@ $('#mychats').addEventListener('click',async e=>{
   const o=e.target.closest('.open');
   if(o){const r=await api('chats/'+encodeURIComponent(o.dataset.id));
     if(!r.ok){toast(r.body.message||"Couldn't open that chat.");return}
-    chatId=o.dataset.id;$('#msgs').innerHTML='';addMsg('bot',hello());
+    chatId=o.dataset.id;askedRate=false;botTurns=0;$('#msgs').innerHTML='';addMsg('bot',hello());
     r.body.messages.forEach((m,i)=>{const el=addMsg(m.role==='user'?'me':'bot',m.content);
       if(m.role!=='user')attachTools(el,m.content,r.body.messages[i-1]?r.body.messages[i-1].content:'',true)});
     paintChats();$('#msgs').scrollTop=1e9;return}
@@ -923,11 +941,16 @@ async function answerToPDF(text,question){
   const doc=await buildPDF('Waqt answer',secs);return doc;
 }
 function tablesIn(text){return blocksOf(text).filter(b=>b.t==='table').map(b=>b.rows)}
+/* A plan is an answer with a real table in it. Only those get the file buttons. */
+function isPlan(text){return blocksOf(text).some(b=>b.t==='table'&&b.rows.length>=2&&b.rows[0].length>=2)}
+let askedRate=false,botTurns=0;
 function attachTools(el,text,question,quiet){
+  const plan=isPlan(text);
   const tools=document.createElement('div');tools.className='msgtools';
-  tools.innerHTML=`<button type="button" data-t="copy">📋 Copy</button><button type="button" data-t="pdf">📄 PDF</button>`+
-    `<button type="button" data-t="xlsx">📊 Excel</button><button type="button" data-t="pptx">📽️ PowerPoint</button>`+
-    `<button type="button" data-t="email">✉️ Email it to me</button>`;
+  tools.innerHTML=`<button type="button" data-t="copy">📋 Copy</button>`+
+    (plan?`<button type="button" data-t="pdf">📄 PDF</button>`+
+      `<button type="button" data-t="xlsx">📊 Excel</button><button type="button" data-t="pptx">📽️ PowerPoint</button>`+
+      `<button type="button" data-t="email">✉️ Email it to me</button>`:'');
   tools.addEventListener('click',async e=>{
     const b=e.target.closest('[data-t]');if(!b)return;b.disabled=true;
     try{
@@ -962,13 +985,17 @@ function attachTools(el,text,question,quiet){
             `<div>${mdHTML(text)}</div><p style="font-size:13px;color:#53648c;margin-top:16px">The same answer is attached as a PDF.<br>Waqt — built by UTAS students.</p></div>`,
           filename:'Waqt-plan-'+TODAY+'.pdf',content:doc.output('datauristring').split(',')[1]})});
         if(r.ok)toast('Sent to '+me.email);
-        else if(r.status===501){toast('Email is not switched on yet — downloading instead');doc.save('Waqt-plan-'+TODAY+'.pdf')}
+        else if(r.status===501){
+          openMailApp('My Waqt plan',plainOf(text)+'\n\nMade with Waqt — waqt-utas.netlify.app');
+          toast('Opened your email app with the plan — just press Send');}
         else toast(r.body.message||'Could not send the email.')}
     }catch(err){console.error(err);toast('That did not work. Try another format.')}
     finally{b.disabled=false}
   });
   el.append(tools);
-  if(!quiet)el.append(rateBox(question,text));
+  if(quiet)return;
+  botTurns++;
+  if(!askedRate&&(plan||botTurns>=3)){askedRate=true;el.append(rateBox(question,text))}
 }
 function rateBox(question,answer){
   const box=document.createElement('div');box.className='rate';
@@ -993,15 +1020,43 @@ async function ask(q){
   addMsg('me',q);
   const bub=addMsg('bot','<span class="typing">Waqt is thinking<i></i><i></i><i></i></span>',true);
   if(cloudReady){clearTimeout(saveT);await api('plan',{method:'PUT',body:JSON.stringify({plan:{hpd:st.hpd,days:st.days,start:st.start,tasks:st.tasks}})})}
-  const r=await api('chat',{method:'POST',body:JSON.stringify({chatId,message:q})});
-  if(r.ok){
-    bub.innerHTML=mdHTML(r.body.reply||'');
-    attachTools(bub,r.body.reply||'',q);
-    const isNew=!chatId;chatId=r.body.chatId;
-    chats=[{id:chatId,title:r.body.title,updated:Date.now()},...chats.filter(c=>c.id!==chatId)];paintChats();
-    if(isNew)toast('Chat saved to your account');
-  }else if(r.status===401){bub.innerHTML=mdHTML('Your login has expired. Please log in again.')}
-  else bub.innerHTML=mdHTML(r.body.message||"Waqt can't connect right now. Please send your message again in a moment.");
+  let acc='',newId=null,title='',failed='',handled=false;
+  const draw=()=>{bub.innerHTML=mdHTML(acc)+'<span class="cur"></span>';$('#msgs').scrollTop=1e9};
+  try{
+    const hd=new Headers({'content-type':'application/json'});
+    const t=token();if(t)hd.set('authorization','Bearer '+t);
+    const res=await fetch('/api/chat',{method:'POST',headers:hd,body:JSON.stringify({chatId,message:q})});
+    if(res.status===401){me=null;try{localStorage.removeItem('waqtSession')}catch(e){}paintAccount();
+      failed='Your login has expired. Please log in again.';handled=true}
+    else if(!res.ok||!res.body){let m='';try{m=(await res.json()).message}catch(e){}
+      failed=m||"Waqt can't connect right now. Please send your message again.";handled=true}
+    else{
+      const rd=res.body.getReader(),dec=new TextDecoder();let buf='',last=0;
+      for(;;){
+        const {value,done}=await rd.read();if(done)break;
+        buf+=dec.decode(value,{stream:true});
+        let i;
+        while((i=buf.indexOf('\n'))>=0){
+          const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line)continue;
+          let ev;try{ev=JSON.parse(line)}catch(e){continue}
+          if(ev.t==='start'){if(ev.chatId)newId=ev.chatId}
+          else if(ev.t==='d'){acc+=ev.d;const n=Date.now();if(n-last>60){last=n;draw()}}
+          else if(ev.t==='done'){newId=ev.chatId||newId;title=ev.title||''}
+          else if(ev.t==='error'){failed=ev.message||'That answer did not come through.';handled=true}
+        }
+      }
+    }
+  }catch(e){console.error(e);if(!handled&&!acc)failed="The connection dropped. Please send your message again."}
+  if(acc){
+    bub.innerHTML=mdHTML(acc);
+    attachTools(bub,acc,q);
+    const was=!chatId;
+    if(newId)chatId=newId;
+    if(chatId){chats=[{id:chatId,title:title||q.slice(0,60),updated:Date.now()},...chats.filter(c=>c.id!==chatId)];paintChats()}
+    if(was&&chatId)toast('Chat saved to your account');
+  }else{
+    bub.innerHTML=mdHTML(failed||"Waqt can't connect right now. Please send your message again.");
+  }
   sending=false;$('#send').disabled=false;
   bub.scrollIntoView({block:'nearest'});
 }

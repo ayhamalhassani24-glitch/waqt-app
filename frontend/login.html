@@ -28,6 +28,11 @@ input:focus{outline:3px solid #fd8702;outline-offset:1px;border-color:#fd8702}
 .err{color:#c4321c;font-size:14px;min-height:1.4em;margin:-4px 0 10px}
 .note{font-size:13px;color:#4a5a80;margin-top:14px;text-align:center}
 a{color:#0a5cd0}
+.pw{position:relative}
+.pw input{padding-right:58px}
+.eye{position:absolute;right:5px;top:5px;height:38px;min-width:48px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:#0a5cd0;cursor:pointer}
+.eye:hover{background:#eef3ff}
+.eye:focus-visible{outline:3px solid #fd8702;outline-offset:1px}
 </style>
 </head>
 <body>
@@ -40,7 +45,8 @@ a{color:#0a5cd0}
   <div id="box">
     <div id="name-row" hidden><label for="name">Your name</label><input id="name" autocomplete="name"></div>
     <label for="email">UTAS email</label><input id="email" type="email" autocomplete="email" placeholder="you@utas.edu.om">
-    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <label for="pw">Password</label>
+    <div class="pw"><input id="pw" type="password" autocomplete="current-password"><button type="button" class="eye" id="eye" aria-pressed="false" aria-label="Show password">Show</button></div>
     <p class="err" id="err" role="alert"></p>
     <button class="go" type="button" id="go">Log in</button>
   </div>
@@ -83,6 +89,14 @@ a{color:#0a5cd0}
       $('go').disabled = false;
     }
   }
+  $('eye').onclick = function () {
+    var shown = $('pw').type === 'text';
+    $('pw').type = shown ? 'password' : 'text';
+    $('eye').textContent = shown ? 'Show' : 'Hide';
+    $('eye').setAttribute('aria-pressed', String(!shown));
+    $('eye').setAttribute('aria-label', shown ? 'Show password' : 'Hide password');
+    $('pw').focus();
+  };
   $('go').onclick = submit;
   $('box').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
 })();
