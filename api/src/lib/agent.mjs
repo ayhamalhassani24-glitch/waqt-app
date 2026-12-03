@@ -83,7 +83,7 @@ export async function streamClaude(convo, plan, name, onDelta) {
   const key = apiKey();
   if (!key) throw Object.assign(new Error('No Anthropic API key is set'), { code: 'no_key' });
   const system = buildSystem(convo, plan, name);
-  const payload = JSON.stringify({ model: MODEL(), max_tokens: 2000, system, messages: convo.slice(-10), stream: true });
+  const payload = JSON.stringify({ model: MODEL(), max_tokens: 8000, system, messages: convo.slice(-10), stream: true });
   let res, lastErr;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -110,7 +110,7 @@ export async function streamClaude(convo, plan, name, onDelta) {
 
   const reader = res.body.getReader();
   const dec = new TextDecoder();
-  let buf = '', got = 0;
+  let buf = '', got = 0, thinking = 0, stop = '', kinds = new Set();
   for (;;) {
     const { value, done } = await reader.read();
     if (done) break;
@@ -124,15 +124,22 @@ export async function streamClaude(convo, plan, name, onDelta) {
       if (!raw || raw === '[DONE]') continue;
       let ev;
       try { ev = JSON.parse(raw); } catch { continue; }
-      if (ev.type === 'content_block_delta' && ev.delta && typeof ev.delta.text === 'string') {
-        got += ev.delta.text.length;
-        await onDelta(ev.delta.text);
+      if (ev.type === 'content_block_delta' && ev.delta) {
+        kinds.add(ev.delta.type || 'unknown');
+        if (typeof ev.delta.text === 'string') {
+          got += ev.delta.text.length;
+          await onDelta(ev.delta.text);
+        } else if (typeof ev.delta.thinking === 'string') {
+          thinking += ev.delta.thinking.length;
+        }
+      } else if (ev.type === 'message_delta' && ev.delta && ev.delta.stop_reason) {
+        stop = ev.delta.stop_reason;
       } else if (ev.type === 'error') {
         throw new Error((ev.error && ev.error.message) || 'The answer stopped early.');
       }
     }
   }
-  if (!got) throw new Error('Claude returned an empty answer');
+  if (!got) throw new Error(`Claude returned no text (stop_reason=${stop || 'none'}, thinking_chars=${thinking}, delta_kinds=${[...kinds].join('|') || 'none'})`);
 }
 
 export function friendlyError(e) {
