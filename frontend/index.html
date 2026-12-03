@@ -6,7 +6,14 @@
 <title>Waqt study planner</title>
 <meta name="description" content="Waqt is an AI study planner for UTAS students. Build a weekly plan that respects every deadline, and ask the Waqt agent anything about your studies.">
 <link rel="icon" href="logo-small.png">
-<link rel="apple-touch-icon" href="logo.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#011d61">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WAQT">
+<meta name="application-name" content="WAQT">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
@@ -263,6 +270,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fcard b{display:block;font-size:14.5px;font-weight:600;line-height:1.3}
 .fcard span{font-size:12px;color:#a9c4ec}
 
+.installbtn{position:fixed;right:14px;bottom:14px;z-index:60;display:none;align-items:center;gap:8px;min-height:46px;padding:0 16px;border:0;border-radius:14px;background:var(--or);color:#1d0f00;font:inherit;font-weight:600;font-size:15px;box-shadow:0 10px 26px #00103a55;cursor:pointer}
+.installbtn.on{display:inline-flex}
+.installbtn img{width:22px;height:22px;border-radius:6px}
+@media print{.installbtn{display:none!important}}
 .msg.bot pre{background:#061231;color:#dce8ff;border:1px solid #1d3a7a;border-radius:12px;padding:12px 14px;overflow:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:10px 0}
 .msg.bot code{font:0.92em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef3ff;color:#0a3a86;border-radius:6px;padding:1px 5px}
 .msg.bot pre code{background:none;color:inherit;padding:0}
@@ -1182,6 +1193,31 @@ $('#ticks').innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;
 if(!st.start)st.start=TODAY;
 render();newChat();paintAccount();loadAccount();
 }
+
+/* ---------- install as an app ---------- */
+(function(){
+  if('serviceWorker' in navigator)
+    addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(standalone)return;
+  const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let prompted=null,btn=null;
+  function show(){
+    if(btn)return;
+    btn=document.createElement('button');
+    btn.type='button';btn.className='installbtn on';
+    btn.innerHTML='<img src="/icon-192.png" alt=""><span>Install WAQT</span>';
+    btn.onclick=async()=>{
+      if(prompted){prompted.prompt();const c=await prompted.userChoice.catch(()=>null);prompted=null;btn.remove();btn=null;
+        if(c&&c.outcome==='accepted')toast('WAQT is on your home screen');return}
+      toast('Tap the Share button, then “Add to Home Screen” to install WAQT');
+    };
+    document.body.append(btn);
+  }
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompted=e;show()});
+  addEventListener('appinstalled',()=>{if(btn){btn.remove();btn=null}toast('WAQT is installed')});
+  if(iOS)setTimeout(show,2500);
+})();
 </script>
 </body>
 </html>

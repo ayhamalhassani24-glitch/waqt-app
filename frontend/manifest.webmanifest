@@ -1,0 +1,19 @@
+{
+  "name": "WAQT — Study planner for UTAS students",
+  "short_name": "WAQT",
+  "description": "Plan your study week and ask the Waqt AI agent. Built by UTAS students.",
+  "id": "/",
+  "start_url": "/?mode=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#011d61",
+  "theme_color": "#011d61",
+  "lang": "en",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
