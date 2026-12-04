@@ -110,6 +110,20 @@ nav .wrap{display:flex;align-items:center;gap:14px;padding:9px max(5vw,16px)}
 .orb{position:relative;width:100%;max-width:400px;aspect-ratio:1;justify-self:center}
 .orb svg{position:absolute;inset:0;width:100%;height:100%}
 .orb img{position:absolute;left:50%;top:50%;width:52%;transform:translate(-50%,-34.5%);clip-path:inset(31% 0 0 0);filter:drop-shadow(0 22px 44px #00061e99)}
+#scrollbar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#fd8702,#ffc266);z-index:60;pointer-events:none;border-end-end-radius:3px}
+nav.sticky{box-shadow:0 12px 34px #00061e2e}
+.reveal{opacity:0;transform:translateY(22px)}
+.reveal.in{opacity:1;transform:none}
+.stats b{font-variant-numeric:tabular-nums}
+.orb{will-change:transform}
+@media(prefers-reduced-motion:no-preference){
+  .reveal{transition:opacity .8s cubic-bezier(.22,.75,.25,1),transform .8s cubic-bezier(.22,.75,.25,1)}
+  .js-scroll .spin{animation:none}
+  .opt{transition:transform .22s cubic-bezier(.22,.75,.25,1),border-color .22s,box-shadow .22s}
+  .opt:hover{transform:translateY(-4px)}
+  #orbarc{transition:stroke-dashoffset .12s linear}
+}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){
   .spin{transform-origin:200px 200px;animation:sp 26s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
@@ -380,8 +394,8 @@ footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
         <circle cx="200" cy="200" r="178" fill="#01143f66" stroke="url(#rim)" stroke-width="5"/>
         <circle class="pulse" cx="200" cy="200" r="150" fill="none" stroke="#ffffff30" stroke-width="2" stroke-dasharray="3 13"/>
         <g id="ticks"></g>
-        <path d="M200 22 A178 178 0 0 1 354 110" fill="none" stroke="#fd8702" stroke-width="7" stroke-linecap="round"/>
-        <g class="spin"><line x1="200" y1="200" x2="200" y2="44" stroke="#fd8702" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="44" r="7" fill="#fd8702"/></g>
+        <circle id="orbarc" cx="200" cy="200" r="178" fill="none" stroke="#fd8702" stroke-width="7" stroke-linecap="round" transform="rotate(-90 200 200)" stroke-dasharray="1118.4" stroke-dashoffset="1118.4"/>
+        <g class="spin" id="orbhand" style="transform-origin:200px 200px"><line x1="200" y1="200" x2="200" y2="44" stroke="#fd8702" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="44" r="7" fill="#fd8702"/></g>
       </svg>
       <img src="logo.png" alt="The Waqt mascot">
     </div>
@@ -1202,6 +1216,45 @@ if(location.hash.slice(1)==='agent')showMode('agent');
 /* ---------- clock ticks ---------- */
 $('#ticks').innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;
   return `<line x1="${(200+162*Math.sin(a)).toFixed(1)}" y1="${(200-162*Math.cos(a)).toFixed(1)}" x2="${(200+(i%3?151:142)*Math.sin(a)).toFixed(1)}" y2="${(200-(i%3?151:142)*Math.cos(a)).toFixed(1)}" stroke="#ffffffaa" stroke-width="${i%3?2:4}" stroke-linecap="round"/>`}).join('');
+
+/* ---------- motion ---------- */
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var bar=document.createElement('div');bar.id='scrollbar';document.body.appendChild(bar);
+  var arc=$('#orbarc'),hand=$('#orbhand'),orb=document.querySelector('.orb'),nav=document.querySelector('nav');
+  var C=2*Math.PI*178,ticking=false;
+  document.documentElement.classList.add('js-scroll');
+  function frame(){
+    ticking=false;
+    var max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+    var p=Math.min(1,Math.max(0,scrollY/max));
+    bar.style.width=(p*100).toFixed(2)+'%';
+    if(arc)arc.style.strokeDashoffset=(C*(1-p)).toFixed(1);
+    if(hand)hand.style.transform='rotate('+(p*720).toFixed(1)+'deg)';
+    if(orb&&!reduce)orb.style.transform='translateY('+(Math.min(scrollY,700)*0.11).toFixed(1)+'px)';
+    if(nav)nav.classList.toggle('sticky',scrollY>8);
+  }
+  addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(frame)}},{passive:true});
+  addEventListener('resize',frame,{passive:true});frame();
+  if(!('IntersectionObserver' in window))return;
+  var els=[].slice.call(document.querySelectorAll('#start > .wrap > *, #founders > .wrap > *, #feedback > .wrap > *, .hero .stats'));
+  els.forEach(function(el,i){el.classList.add('reveal');el.style.transitionDelay=(Math.min(i,5)*55)+'ms'});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -7% 0px',threshold:.08});
+  els.forEach(function(el){io.observe(el)});
+  var io2=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(!e.isIntersecting)return;io2.unobserve(e.target);
+    var el=e.target,txt=el.textContent,m=txt.match(/^(\d+)/);
+    if(!m||reduce)return;
+    var target=+m[1],rest=txt.slice(m[1].length),t0=performance.now();
+    requestAnimationFrame(function step(t){
+      var k=Math.min(1,(t-t0)/900);
+      el.textContent=Math.round(target*(1-Math.pow(1-k,3)))+rest;
+      if(k<1)requestAnimationFrame(step);
+    });
+  })},{threshold:.5});
+  document.querySelectorAll('.stats b').forEach(function(el){io2.observe(el)});
+})();
 
 /* ---------- go ---------- */
 if(!st.start)st.start=TODAY;
