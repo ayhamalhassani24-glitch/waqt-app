@@ -228,7 +228,20 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:#43e39b;display:inline-block;margin-right:5px}
 .msgs{flex:1;overflow-y:auto;padding:17px;display:flex;flex-direction:column;gap:13px;scroll-behavior:smooth}
 .msg{max-width:90%;padding:12px 15px;border-radius:17px;font-size:15px;line-height:1.58}
-.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-bottom-right-radius:5px;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;border-bottom-right-radius:5px;white-space:pre-wrap;position:relative}
+.edit-btn{position:absolute;right:calc(100% + 7px);top:7px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;padding:4px 8px;border-radius:9px;cursor:pointer;opacity:0;white-space:nowrap}
+.msg.me:hover .edit-btn,.msg.me:focus-within .edit-btn,.edit-btn:focus-visible{opacity:1}
+.edit-btn:hover{background:var(--card2);color:var(--ink)}
+@media(hover:none){.edit-btn{opacity:.8}}
+@media(max-width:560px){.edit-btn{position:static;display:block;margin:7px 0 0 auto;opacity:1;color:#ffffffcc}.edit-btn:hover{background:#ffffff26;color:#fff}}
+.editbox{display:flex;flex-direction:column;gap:9px}
+.editbox textarea{width:100%;min-height:78px;resize:vertical;border-radius:11px;border:1px solid #ffffff59;background:#ffffff22;color:#fff;font:inherit;font-size:15px;line-height:1.5;padding:9px 11px}
+.editbox textarea:focus{outline:2px solid #ffffffaa;outline-offset:1px}
+.editrow{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.editrow button{border:0;border-radius:9px;padding:7px 13px;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer}
+.editrow .save{background:#fff;color:var(--blue)}
+.editrow .cancel{background:#ffffff26;color:#fff}
+.editrow .hint{margin-right:auto;font-size:11.5px;color:#ffffffb3}
 .msg.bot{align-self:flex-start;background:var(--zone);border-bottom-left-radius:5px;width:100%;max-width:100%}
 .msg.bot p+p,.msg.bot ul,.msg.bot ol,.msg.bot .tw{margin-top:9px}
 .msg.bot ul,.msg.bot ol{padding-left:21px;margin-bottom:0}
@@ -593,7 +606,7 @@ const TODAY=iso(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()
 /* ---------- state ---------- */
 let st={hpd:3,days:[0,1,2,3,6],start:TODAY,tasks:[],week:0};
 try{const s=JSON.parse(localStorage.getItem('waqt')||'null');if(s&&Array.isArray(s.tasks))st={...st,...s,week:0}}catch(e){}
-let me=null,cloudReady=false,saveT=null,chats=[],chatId=null,sending=false,fbRating=0;
+let me=null,cloudReady=false,saveT=null,chats=[],chatId=null,sending=false,fbRating=0,histLen=0;
 const save=()=>{try{localStorage.setItem('waqt',JSON.stringify(st))}catch(e){}cloudSave()};
 
 /* ---------- toast ---------- */
@@ -954,13 +967,51 @@ $('#skills').innerHTML=SKILLS.map(([e,t,q],i)=>`<button type="button" data-s="${
 $('#skills').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   showMode('agent');const q=SKILLS[+b.dataset.s][2];if(!me){goLogin();return}ask(q)});
 
-function addMsg(who,content,isHTML){
+function editBtn(d){
+  const b=document.createElement('button');b.type='button';b.className='edit-btn';
+  b.textContent='Edit';b.title='Edit this message and ask again';
+  b.setAttribute('aria-label','Edit this message and ask again');
+  b.onclick=()=>startEdit(d);return b;
+}
+function startEdit(d){
+  if(sending){toast('Wait for the current answer to finish.');return}
+  const raw=d.dataset.raw||'',idx=d.dataset.idx!=null?+d.dataset.idx:null;
+  if(idx==null){toast("That message can't be edited.");return}
+  const restore=()=>{d.innerHTML='';d.textContent=raw;d.append(editBtn(d))};
+  d.innerHTML='';
+  const box=document.createElement('div');box.className='editbox';
+  const ta=document.createElement('textarea');ta.value=raw;ta.setAttribute('aria-label','Edit your message');
+  const row=document.createElement('div');row.className='editrow';
+  const hint=document.createElement('span');hint.className='hint';hint.textContent='Everything after this is replaced';
+  const cancel=document.createElement('button');cancel.type='button';cancel.className='cancel';cancel.textContent='Cancel';
+  const save=document.createElement('button');save.type='button';save.className='save';save.textContent='Save & ask again';
+  row.append(hint,cancel,save);box.append(ta,row);d.append(box);
+  ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+  ta.style.height='auto';ta.style.height=Math.min(240,ta.scrollHeight+4)+'px';
+  cancel.onclick=restore;
+  const go=()=>{
+    const v=ta.value.trim();
+    if(!v){toast('Write something first.');return}
+    if(v===raw){restore();return}
+    let n=d.nextSibling;while(n){const nx=n.nextSibling;n.remove();n=nx}
+    d.remove();askedRate=false;
+    ask(v,idx);
+  };
+  save.onclick=go;
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();restore()}
+    else if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();go()}
+  });
+}
+function addMsg(who,content,isHTML,idx){
   const d=document.createElement('div');d.className='msg '+who;
-  if(who==='me')d.textContent=content;else d.innerHTML=isHTML?content:mdHTML(content);
+  if(who==='me'){d.textContent=content;d.dataset.raw=content;
+    if(idx!=null){d.dataset.idx=idx;d.append(editBtn(d))}}
+  else d.innerHTML=isHTML?content:mdHTML(content);
   $('#msgs').append(d);$('#msgs').scrollTop=1e9;return d;
 }
 const hello=()=>`Hi${me&&me.name?' '+esc(me.name.split(' ')[0]):''}, I'm **Waqt**, your study-planning assistant.\n\nI can help you decide what to study first, build or fix a weekly plan, get ready for an exam, or recover after a missed session. Every answer can become a PDF, Excel sheet, PowerPoint or an email to you.\n\nWhat would you like to do?`;
-function newChat(){chatId=null;askedRate=false;botTurns=0;$('#msgs').innerHTML='';addMsg('bot',hello());paintChats()}
+function newChat(){chatId=null;askedRate=false;botTurns=0;histLen=0;$('#msgs').innerHTML='';addMsg('bot',hello());paintChats()}
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 function paintChats(){
   const box=$('#mychats');
@@ -973,7 +1024,8 @@ $('#mychats').addEventListener('click',async e=>{
   if(o){const r=await api('chats/'+encodeURIComponent(o.dataset.id));
     if(!r.ok){toast(r.body.message||"Couldn't open that chat.");return}
     chatId=o.dataset.id;askedRate=false;botTurns=0;$('#msgs').innerHTML='';addMsg('bot',hello());
-    r.body.messages.forEach((m,i)=>{const el=addMsg(m.role==='user'?'me':'bot',m.content);
+    histLen=r.body.messages.length;
+    r.body.messages.forEach((m,i)=>{const el=addMsg(m.role==='user'?'me':'bot',m.content,false,m.role==='user'?i:null);
       if(m.role!=='user')attachTools(el,m.content,r.body.messages[i-1]?r.body.messages[i-1].content:'',true)});
     paintChats();$('#msgs').scrollTop=1e9;return}
   const d=e.target.closest('[data-del]');
@@ -1065,15 +1117,16 @@ function rateBox(question,answer){
     stars.append(b)}
   return box;
 }
-async function ask(q){
+async function ask(q,editAt){
   if(!q.trim()||sending)return;
   if(!me){goLogin();return}
+  const myIdx=(typeof editAt==='number')?editAt:histLen;
   sending=true;$('#send').disabled=true;
-  addMsg('me',q);
+  addMsg('me',q,false,myIdx);
   const bub=addMsg('bot','<span class="typing">Waqt is thinking<i></i><i></i><i></i></span>',true);
   if(cloudReady){clearTimeout(saveT);await api('plan',{method:'PUT',body:JSON.stringify({plan:{hpd:st.hpd,days:st.days,start:st.start,tasks:st.tasks}})})}
   let acc='',fail='',title='';
-  const r=await api('chat',{method:'POST',body:JSON.stringify({chatId,message:q})});
+  const r=await api('chat',{method:'POST',body:JSON.stringify(typeof editAt==='number'?{chatId,message:q,truncateAt:editAt}:{chatId,message:q})});
   if(!r.ok){
     bub.innerHTML=mdHTML(r.status===401?'Your login has expired. Please log in again.':(r.body.message||"Waqt can't connect right now. Please send your message again."));
     sending=false;$('#send').disabled=false;return;
@@ -1094,6 +1147,7 @@ async function ask(q){
     if(Date.now()-t0>240000){fail='That is taking longer than expected. Please send your message again.';break}
   }
   if(acc){
+    histLen=myIdx+2;
     bub.innerHTML=mdHTML(acc);
     attachTools(bub,acc,q);
     if(chatId){chats=[{id:chatId,title:title||q.slice(0,60),updated:Date.now()},...chats.filter(c=>c.id!==chatId)];paintChats()}
