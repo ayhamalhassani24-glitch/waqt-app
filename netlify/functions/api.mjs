@@ -258,6 +258,9 @@ export default async (req) => {
       let chat = body.chatId && d.chats.find((x) => x.id === body.chatId);
       const isNew = !chat;
       if (!chat) { chat = { id: crypto.randomUUID(), title: text.slice(0, 60), updated: Date.now(), messages: [] }; d.chats.unshift(chat); }
+      // the student edited an earlier message: drop it and everything that followed
+      const cut = Number(body.truncateAt);
+      if (Number.isInteger(cut) && cut >= 0 && cut < chat.messages.length) chat.messages = chat.messages.slice(0, cut);
       chat.messages.push({ role: 'user', content: text });
       chat.updated = Date.now();
       d.chats = [chat, ...d.chats.filter((x) => x !== chat)].slice(0, 50);
