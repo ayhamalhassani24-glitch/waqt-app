@@ -130,8 +130,37 @@ function cleanPlan(p) {
 async function sendEmail({ to, name, subject, html, filename, content }) {
   const brevo = env('BREVO_API_KEY');
   const resend = env('RESEND_API_KEY');
-  const fromEmail = env('MAIL_FROM', '');
+  const smtpUser = env('SMTP_USER');
+  const smtpPass = env('SMTP_PASS');
+  const fromEmail = env('MAIL_FROM', '') || smtpUser;
   const fromName = env('MAIL_FROM_NAME', 'Waqt');
+  // Outlook (or any other mailbox) over SMTP: the plan arrives from a real inbox
+  if (smtpUser && smtpPass) {
+    const { default: nodemailer } = await import('nodemailer');
+    const host = env('SMTP_HOST', 'smtp-mail.outlook.com');
+    const port = +env('SMTP_PORT', '587');
+    const transport = nodemailer.createTransport({
+      host, port, secure: port === 465,
+      requireTLS: port !== 465,
+      auth: { user: smtpUser, pass: smtpPass },
+      connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 20000
+    });
+    const mail = {
+      from: { name: fromName, address: fromEmail },
+      to: [{ name: name || to, address: to }],
+      subject, html, replyTo: fromEmail
+    };
+    if (content && filename) mail.attachments = [{ filename, content, encoding: 'base64' }];
+    try {
+      await transport.sendMail(mail);
+    } catch (e) {
+      const code = String(e && (e.responseCode || e.code) || '');
+      if (code === '535' || code === '534' || code === 'EAUTH')
+        throw Object.assign(new Error(`SMTP auth refused: ${String(e.message || '').slice(0, 200)}`), { code: 'smtp_auth' });
+      throw new Error(`SMTP ${code}: ${String(e.message || '').slice(0, 200)}`);
+    }
+    return 'smtp';
+  }
   if (brevo) {
     if (!fromEmail) throw Object.assign(new Error('MAIL_FROM is not set'), { code: 'no_from' });
     const body = { sender: { name: fromName, email: fromEmail }, to: [{ email: to, name: name || to }], subject, htmlContent: html };
@@ -229,6 +258,10 @@ export default async (req) => {
       await save(user.id, d);
       return json(200, { ok: true });
     }
+    if (path === 'email' && req.method === 'GET') {
+      const on = !!((env('SMTP_USER') && env('SMTP_PASS')) || env('BREVO_API_KEY') || env('RESEND_API_KEY'));
+      return json(200, { on });
+    }
     if (path === 'email' && req.method === 'POST') {
       const subject = String(body.subject || 'Your Waqt study plan').slice(0, 150);
       const html = String(body.html || '').slice(0, 300000);
@@ -241,6 +274,7 @@ export default async (req) => {
       } catch (e) {
         console.error(e);
         if (e.code === 'not_configured' || e.code === 'no_from') return err(501, 'email_off', 'Email is not switched on for Waqt yet.');
+        if (e.code === 'smtp_auth') return err(502, 'email_auth', 'Waqt\u2019s mailbox refused the sign-in, so the email could not be sent. Download the file instead.');
         return err(502, 'email_failed', 'The email could not be sent. Download the file instead.');
       }
     }
