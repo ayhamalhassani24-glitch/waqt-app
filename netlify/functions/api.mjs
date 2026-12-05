@@ -187,6 +187,86 @@ async function sendEmail({ to, name, subject, html, filename, content }) {
   throw Object.assign(new Error('no email provider'), { code: 'not_configured' });
 }
 
+// ---------- the plan as a Word document ----------
+const CRC = (() => { const t = new Int32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } return t; })();
+const crc32 = (buf) => { let c = -1; for (let i = 0; i < buf.length; i++) c = CRC[(c ^ buf[i]) & 0xFF] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+function zipStore(files) {
+  const locals = [], central = []; let offset = 0;
+  for (const [name, data] of files) {
+    const nb = Buffer.from(name, 'utf8'), crc = crc32(data);
+    const lh = Buffer.alloc(30);
+    lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(0, 6); lh.writeUInt16LE(0, 8);
+    lh.writeUInt32LE(crc, 14); lh.writeUInt32LE(data.length, 18); lh.writeUInt32LE(data.length, 22);
+    lh.writeUInt16LE(nb.length, 26);
+    locals.push(lh, nb, data);
+    const cd = Buffer.alloc(46);
+    cd.writeUInt32LE(0x02014b50, 0); cd.writeUInt16LE(20, 4); cd.writeUInt16LE(20, 6);
+    cd.writeUInt32LE(crc, 16); cd.writeUInt32LE(data.length, 20); cd.writeUInt32LE(data.length, 24);
+    cd.writeUInt16LE(nb.length, 28); cd.writeUInt32LE(offset, 42);
+    central.push(cd, nb);
+    offset += lh.length + nb.length + data.length;
+  }
+  const cdBuf = Buffer.concat(central), end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10);
+  end.writeUInt32LE(cdBuf.length, 12); end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, cdBuf, end]);
+}
+const xesc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const wRun = (text, { b = false, size = 20, color = '0A1636' } = {}) =>
+  `<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/>${b ? '<w:b/>' : ''}<w:color w:val="${color}"/><w:sz w:val="${size}"/></w:rPr><w:t xml:space="preserve">${xesc(text)}</w:t></w:r>`;
+const wPara = (text, o = {}) =>
+  `<w:p><w:pPr><w:spacing w:after="${o.after == null ? 120 : o.after}"/>${o.align ? `<w:jc w:val="${o.align}"/>` : ''}</w:pPr>${text === '' ? '' : wRun(text, o)}</w:p>`;
+function wTable(head, rows, widths) {
+  const borders = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
+    .map((e) => `<w:${e} w:val="single" w:sz="4" w:space="0" w:color="C9D6F5"/>`).join('');
+  const cell = (text, i, { b = false, fill = null } = {}) =>
+    `<w:tc><w:tcPr><w:tcW w:w="${widths[i]}" w:type="dxa"/>${fill ? `<w:shd w:val="clear" w:fill="${fill}"/>` : ''}<w:vAlign w:val="center"/></w:tcPr>` +
+    `<w:p><w:pPr><w:spacing w:before="40" w:after="40"/></w:pPr>${wRun(text, { b, size: 19, color: b ? '08255E' : '0A1636' })}</w:p></w:tc>`;
+  const tr = (cells) => `<w:tr>${cells}</w:tr>`;
+  return `<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblBorders>${borders}</w:tblBorders></w:tblPr>` +
+    `<w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>` +
+    tr(head.map((t, i) => cell(t, i, { b: true, fill: 'EEF3FF' })).join('')) +
+    rows.map((r) => tr(r.map((t, i) => cell(t, i)).join(''))).join('') +
+    `</w:tbl>${wPara('', { after: 160 })}`;
+}
+function planDocx(doc) {
+  const meta = doc.meta || {};
+  const check = Array.isArray(doc.check) ? doc.check.slice(0, 300) : [];
+  const sessions = Array.isArray(doc.sessions) ? doc.sessions.slice(0, 400) : [];
+  const hrs = (v) => `${Math.round((+v || 0) * 10) / 10} h`;
+  let body = '';
+  body += `<w:p><w:pPr><w:spacing w:after="60"/></w:pPr>${wRun('Your Waqt study plan', { b: true, size: 36, color: '0A5CD0' })}</w:p>`;
+  body += wPara(`${hrs(meta.hpd)} a day on ${meta.studyDays || 'your study days'}, from ${meta.start || ''}.`, { color: '53648C', size: 19 });
+  if (meta.owner) body += wPara(`For ${meta.owner} · made ${meta.generated || ''}`, { color: '53648C', size: 18, after: 240 });
+  body += `<w:p><w:pPr><w:spacing w:after="80"/></w:pPr>${wRun('Your tasks', { b: true, size: 26, color: '08255E' })}</w:p>`;
+  body += wTable(['Course and task', 'Deadline', 'Needed', 'Planned', 'Status'],
+    check.map((c) => [`${c.course || ''} · ${c.task || ''}`, c.due || '', hrs(c.needed), hrs(c.planned), c.status || '']),
+    [3800, 1500, 1200, 1200, 1660]);
+  if (sessions.length) {
+    body += `<w:p><w:pPr><w:spacing w:after="80"/></w:pPr>${wRun('Day by day', { b: true, size: 26, color: '08255E' })}</w:p>`;
+    body += wTable(['Date', 'Day', 'Course and task', 'Hours'],
+      sessions.map((s) => [s.date || '', s.day || '', `${s.course || ''} · ${s.task || ''}`, hrs(s.hours)]),
+      [1600, 1200, 4860, 1700]);
+  }
+  body += wPara(`Totals: ${hrs(meta.totalNeeded)} needed, ${hrs(meta.totalPlanned)} planned across ${meta.tasks || check.length} tasks.`, { size: 19, color: '53648C' });
+  body += wPara('Waqt — built by UTAS students. Plans are guidance, not a guarantee.', { size: 18, color: '8795B5' });
+  const document = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>`;
+  const types = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+  const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>`;
+  const B = (s2) => Buffer.from(s2, 'utf8');
+  return zipStore([
+    ['[Content_Types].xml', B(types)],
+    ['_rels/.rels', B(rels)],
+    ['word/_rels/document.xml.rels', B(docRels)],
+    ['word/document.xml', B(document)]
+  ]);
+}
+
 // ---------- routes ----------
 export default async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -265,8 +345,15 @@ export default async (req) => {
     if (path === 'email' && req.method === 'POST') {
       const subject = String(body.subject || 'Your Waqt study plan').slice(0, 150);
       const html = String(body.html || '').slice(0, 300000);
-      const filename = String(body.filename || '').slice(0, 120) || null;
-      const content = typeof body.content === 'string' && body.content.length < 8e6 ? body.content : null;
+      let filename = String(body.filename || '').slice(0, 120) || null;
+      let content = typeof body.content === 'string' && body.content.length < 8e6 ? body.content : null;
+      // the plan travels as a Word document the student can open and edit
+      if (body.doc && typeof body.doc === 'object') {
+        try {
+          content = planDocx(body.doc).toString('base64');
+          filename = `Waqt-study-plan-${today()}.docx`;
+        } catch (e) { console.error('docx', e); }
+      }
       if (!html) return err(400, 'empty', 'Nothing to send.');
       try {
         await sendEmail({ to: user.email, name: user.name, subject, html, filename, content });
