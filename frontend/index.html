@@ -884,23 +884,21 @@ function openMailApp(subject,bodyText){
 async function emailPlan(){
   if(!me){toast('Log in first so Waqt knows where to send it.');goLogin();return}
   const d=planData();if(!d.check.length){toast('Add a task first, then email it.');return}
-  toast('Preparing your plan…');
-  let b64=null;
-  try{const doc=await exportPlanPDF(true);b64=doc.output('datauristring').split(',')[1]}
-  catch(e){console.error(e);toast('Could not build the PDF. Downloading instead.');exportPlanCSV();return}
-  const lines=d.check.map(c=>`<tr><td style="padding:6px 10px;border-bottom:1px solid #e3e9f6">${esc(c.course)} · ${esc(c.task)}</td><td style="padding:6px 10px;border-bottom:1px solid #e3e9f6">${esc(fmt(pd(c.due)))}</td><td style="padding:6px 10px;border-bottom:1px solid #e3e9f6">${esc(h(c.needed))}</td><td style="padding:6px 10px;border-bottom:1px solid #e3e9f6">${esc(c.status)}</td></tr>`).join('');
+  toast('Sending to '+me.email+'\u2026');
+  const lines=d.check.map(c=>`<tr><td style="padding:6px 10px;border-bottom:1px solid #e3e9f6">${esc(c.course)} \u00b7 ${esc(c.task)}</td><td style="padding:6px 10px;border-bottom:1px solid #e3e9f6">${esc(fmt(pd(c.due)))}</td><td style="padding:6px 10px;border-bottom:1px solid #e3e9f6">${esc(h(c.needed))}</td><td style="padding:6px 10px;border-bottom:1px solid #e3e9f6">${esc(c.status)}</td></tr>`).join('');
   const html=`<div style="font-family:Arial,sans-serif;color:#0a1636"><h2 style="color:#0a5cd0;margin:0 0 6px">Your Waqt study plan</h2>
     <p style="margin:0 0 14px;color:#53648c">${esc(h(d.meta.hpd))} a day on ${esc(d.meta.studyDays)}, from ${esc(fmtLong(pd(d.meta.start)))}.</p>
     <table style="border-collapse:collapse;font-size:14px"><tr style="background:#eef3ff"><th align="left" style="padding:6px 10px">Task</th><th align="left" style="padding:6px 10px">Deadline</th><th align="left" style="padding:6px 10px">Needed</th><th align="left" style="padding:6px 10px">Status</th></tr>${lines}</table>
-    <p style="margin:16px 0 0;font-size:13px;color:#53648c">The full week-by-week timetable is attached as a PDF.<br>Waqt — built by UTAS students. Plans are guidance, not a guarantee.</p></div>`;
-  const r=await api('email',{method:'POST',body:JSON.stringify({subject:'Your Waqt study plan',html,filename:fileName('pdf'),content:b64})});
-  if(r.ok){toast('Sent to '+me.email+' — check your inbox')}
-  else if(r.status===501){
-    const rows=d.check.map(c=>`- ${c.course} · ${c.task} — due ${fmt(pd(c.due))}, ${h(c.needed)} needed, ${c.status}`).join('\n');
-    openMailApp('My Waqt study plan',`My Waqt study plan\n\n${h(d.meta.hpd)} a day on ${d.meta.studyDays}, from ${fmtLong(pd(d.meta.start))}.\n\n${rows}\n\nMade with Waqt — waqt-utas.netlify.app`);
-    toast('Opened your email app with the plan — just press Send');
-  }
-  else toast(r.body.message||'Could not send the email. Try downloading the PDF.');
+    <p style="margin:16px 0 0;font-size:13px;color:#53648c">The full plan is attached as a Word document you can open and edit.<br>Waqt \u2014 built by UTAS students. Plans are guidance, not a guarantee.</p></div>`;
+  const doc={
+    meta:{...d.meta,start:fmtLong(pd(d.meta.start))},
+    check:d.check.map(c=>({course:c.course,task:c.task,due:fmt(pd(c.due)),needed:c.needed,planned:c.planned,status:c.status})),
+    sessions:d.sessions.map(s=>({date:fmt(pd(s.date)),day:s.day,course:s.course,task:s.task,hours:s.hours}))};
+  const r=await api('email',{method:'POST',body:JSON.stringify({subject:'Your Waqt study plan',html,doc})});
+  if(r.ok){toast('Sent to '+me.email+' \u2014 check your inbox');return}
+  if(r.status===501){toast('Email is not switched on yet \u2014 downloading your plan instead');exportPlanPDF().catch(()=>exportPlanCSV());return}
+  toast((r.body&&r.body.message)||'Could not send the email. Downloading your plan instead');
+  exportPlanPDF().catch(()=>exportPlanCSV());
 }
 $('.exportbar').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(!b)return;
   const k=b.dataset.ex;b.disabled=true;
