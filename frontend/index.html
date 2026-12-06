@@ -489,6 +489,109 @@ nav.sticky .brand small{opacity:0;max-height:0;overflow:hidden;transition:opacit
 
 /* ---- toast ---- */
 #toast,.toast{backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5)}
+
+/* ========== WAQT 2050 — pass two: the instrument, all the way down ========== */
+
+/* fields: the line charges when you focus it */
+input,select,textarea{background:var(--glass2);border-color:var(--edge);transition:border-color .3s,box-shadow .4s var(--ease),background .3s}
+input:hover,select:hover,textarea:hover{border-color:var(--edge2)}
+input:focus,select:focus,textarea:focus{border-color:var(--blue2);box-shadow:0 0 0 3px #0a5cd026,0 0 22px #2a86f033;background:var(--card)}
+.field{position:relative}
+.field::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:1px;background:linear-gradient(90deg,var(--or),transparent);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease);pointer-events:none;opacity:.8}
+.field:focus-within::after{transform:scaleX(1)}
+
+/* day picker: lit keys */
+.days button{background:var(--glass2);border-color:var(--edge);transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .25s}
+.days button:hover{transform:translateY(-2px);border-color:var(--edge2)}
+.days button[aria-pressed=true]{box-shadow:0 8px 22px #0a5cd04d,0 0 0 1px #8fc4ff52 inset;transform:scale(1.06)}
+
+/* week tabs: a segmented dial */
+.weeks button{background:var(--glass2);border-color:var(--edge);transition:transform .3s var(--ease),box-shadow .3s}
+.weeks button:hover{transform:translateY(-1px)}
+.weeks button[aria-pressed=true]{background:linear-gradient(135deg,var(--navy),#0a3a93);box-shadow:0 8px 20px #0116513d,0 0 0 1px #8fc4ff3d inset}
+
+/* summary tiles */
+.sum div{background:var(--glass);border-color:var(--edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);position:relative;overflow:hidden}
+.sum div::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--blue2),transparent)}
+.sum .warn{box-shadow:0 0 24px #fd870233}
+.sum .warn::after{background:linear-gradient(90deg,var(--or),transparent)}
+.sum .ok::after{background:linear-gradient(90deg,var(--good),transparent)}
+
+/* the week grid reads like an instrument face */
+.day{background:var(--glass2);border-color:var(--edge);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);position:relative;overflow:hidden;
+  transition:transform .4s var(--ease),box-shadow .4s var(--ease),border-color .3s}
+.day::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(to bottom,transparent 0 23px,var(--edge) 23px 24px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 40%,transparent)}
+.day:hover{transform:translateY(-3px);border-color:var(--edge2);box-shadow:0 16px 36px #00061e26}
+.day.today{box-shadow:0 0 0 1px var(--or),0 0 30px #fd870233}
+@media(prefers-reduced-motion:no-preference){
+  .day.today{animation:todayPulse 3.4s ease-in-out infinite}
+  @keyframes todayPulse{50%{box-shadow:0 0 0 1px var(--or),0 0 44px #fd870259}}
+}
+.dh,.ses,.free,.meter{position:relative;z-index:1}
+.meter{background:#8fc4ff1f;box-shadow:inset 0 0 0 1px var(--edge)}
+.meter i{box-shadow:0 0 12px #2a86f0a6;transition:width .7s var(--ease)}
+.ses{box-shadow:0 6px 16px #00061e2e;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.ses:hover{transform:translateX(2px) scale(1.015);box-shadow:0 10px 24px #00061e40}
+
+/* tables: a row lights as you read it */
+.tw,.msg.bot table{border-color:var(--edge)}
+tbody tr,table tr{transition:background .25s}
+table tr:hover td{background:linear-gradient(90deg,#2a86f014,transparent)}
+th{letter-spacing:.04em;text-transform:uppercase;font-size:11.5px}
+.tag{box-shadow:0 0 0 1px #ffffff14 inset}
+.tag.fits{box-shadow:0 0 0 1px #49d79e3d inset,0 0 14px #49d79e26}
+.tag.risk{box-shadow:0 0 0 1px #fd870259 inset,0 0 14px #fd870233}
+.advice{background:linear-gradient(135deg,var(--orsoft),transparent 85%);box-shadow:0 0 30px #fd870226}
+
+/* export row: one instrument strip */
+.exportbar{border-top-color:var(--edge2);gap:7px}
+.exportbar .btn.ghost{background:var(--glass2);border-color:var(--edge);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.exportbar .btn.ghost:hover{border-color:var(--blue2);box-shadow:0 0 18px #2a86f033}
+
+/* the agent: a lit console */
+.chatbox{background:var(--glass);border-color:var(--edge);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 24px 60px #00061e3d}
+.chat-head{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--navy),var(--blue) 70%,#1374ea)}
+.chat-head::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#ffffff26 50%,transparent 60%);background-size:280% 100%}
+@media(prefers-reduced-motion:no-preference){.chat-head::after{animation:sheen 7s var(--ease2) infinite}@keyframes sheen{0%,70%{background-position:140% 0}100%{background-position:-60% 0}}}
+.dot{box-shadow:0 0 10px #43e39b}
+.msgs{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.msg{animation:msgIn .45s var(--ease) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px) scale(.985)}}
+@media(prefers-reduced-motion:reduce){.msg{animation:none}}
+.msg.me{box-shadow:0 10px 26px #0a5cd040,0 0 0 1px #8fc4ff33 inset}
+.msg.bot{background:var(--glass2);box-shadow:0 0 0 1px var(--edge) inset,0 10px 26px #00061e1f;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.typing i{box-shadow:0 0 10px var(--blue)}
+.composer{background:var(--glass2);border-top-color:var(--edge2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.skills button,.ch,.msgtools button{background:var(--glass2);border-color:var(--edge);transition:transform .3s var(--ease),border-color .25s,box-shadow .3s}
+.skills button:hover,.msgtools button:hover{transform:translateX(3px);border-color:var(--blue2);box-shadow:-3px 0 0 0 var(--or),0 8px 20px #00061e1f}
+.ch.on{box-shadow:0 0 0 1px var(--blue2),0 0 18px #2a86f033}
+.rate .stars button{transition:transform .3s var(--ease),color .2s,filter .3s}
+.rate .stars button:hover,.rate .stars button.on{filter:drop-shadow(0 0 8px #fd8702b3);transform:scale(1.2)}
+
+/* the gate: light behind the mascot */
+.gate{background:var(--glass);border-color:var(--edge);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);position:relative;overflow:hidden}
+.gate::before{content:"";position:absolute;width:420px;height:420px;top:-120px;left:50%;translate:-50% 0;border-radius:50%;
+  background:radial-gradient(circle,#2a86f033,transparent 65%);pointer-events:none}
+.gate img{animation:none;filter:drop-shadow(0 12px 32px #0a5cd080)}
+
+/* founders: cards that turn to the light */
+.fcard{background:#ffffff14;border-color:#ffffff26;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transform-style:preserve-3d;transition:transform .4s var(--ease),background .3s,box-shadow .4s var(--ease)}
+.fcard:hover{box-shadow:0 22px 50px #0006,0 0 0 1px #ffffff40}
+.fav{box-shadow:0 0 0 3px #ffffff1f,0 10px 24px #fd870259}
+.founders::after{content:"";position:absolute;width:70vw;height:70vw;right:-26vw;bottom:-44vw;border-radius:50%;
+  background:radial-gradient(circle,#56b3f133,transparent 65%);pointer-events:none}
+
+/* empty state + task rows */
+.empty{border-color:var(--edge2);background:radial-gradient(120% 120% at 50% 0,#2a86f014,transparent 60%)}
+.tasks li{background:var(--glass2);border-color:var(--edge);transition:transform .3s var(--ease),border-color .25s}
+.tasks li:hover{transform:translateX(3px);border-color:var(--edge2)}
+.tasks .bar{box-shadow:0 0 10px currentColor}
+
+/* toast: arrives on a scan line */
+#toast,.toast{border:1px solid var(--edge2);box-shadow:0 18px 44px #00061e59,0 0 0 1px #ffffff0f inset}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1573,6 +1676,23 @@ render();newChat();paintAccount();loadAccount();
       }).observe(p,{attributes:true,attributeFilter:['hidden']});
     });
   }
+  }catch(e){}
+})();
+
+/* founder cards turn toward the pointer */
+(function(){
+  try{
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(!matchMedia('(pointer:fine)').matches)return;
+  var cards=[].slice.call(document.querySelectorAll('.fcard'));
+  cards.forEach(function(c){
+    c.addEventListener('pointermove',function(e){
+      var r=c.getBoundingClientRect();
+      var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      c.style.transform='perspective(620px) rotateX('+(-y*9).toFixed(2)+'deg) rotateY('+(x*11).toFixed(2)+'deg) translateY(-4px)';
+    });
+    c.addEventListener('pointerleave',function(){c.style.transform=''});
+  });
   }catch(e){}
 })();
 </script>
