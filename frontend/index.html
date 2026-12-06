@@ -838,6 +838,42 @@ p,li,td,th,label,.note,small{text-shadow:none}
 .orb::before{animation:turn 44s linear infinite}
 @keyframes turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.orb::before{animation:none}}
+
+/* ========== the university's mark, framed in light ========== */
+.utas{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:24px 0 4px}
+.utas .plate{position:relative;overflow:hidden;padding:16px 26px;border-radius:20px;
+  background:linear-gradient(165deg,#0d1a3b99,#060d1f99);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 0 0 1px #8fc4ff4d,0 0 44px #2a86f033,0 22px 48px #00030a99;
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.utas .plate::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(118deg,transparent 40%,#2a86f026 50%,transparent 60%);background-size:260% 100%}
+.utas .plate:hover{transform:translateY(-3px);box-shadow:0 0 0 1px #8fc4ff99,0 0 56px #2a86f059,0 26px 56px #00030acc}
+.utas img{display:block;height:62px;width:auto;filter:drop-shadow(0 0 16px #2a86f04d)}
+.utas span{font-size:12.5px;line-height:1.5;color:#a9c4ec;max-width:26ch}
+@media(prefers-reduced-motion:no-preference){
+  .utas .plate::after{animation:usheen 9s cubic-bezier(.65,0,.35,1) infinite}
+  @keyframes usheen{0%,72%{background-position:150% 0}100%{background-position:-50% 0}}
+}
+@media(max-width:560px){.utas img{height:52px}.utas .plate{padding:12px 18px}}
+
+/* the university's mark, riding in the rail */
+.umark{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:13px;
+  background:linear-gradient(165deg,#102046b3,#070e1fb3);
+  box-shadow:0 0 0 1px #8fc4ff52,0 0 22px #2a86f040,0 10px 24px #00030a99;
+  position:relative;overflow:hidden;
+  transition:transform .55s var(--ease),box-shadow .55s var(--ease),border-radius .55s var(--ease)}
+.umark img{width:21px;height:auto;display:block;filter:drop-shadow(0 0 10px #2a86f066)}
+.umark::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(118deg,transparent 42%,#2a86f033 50%,transparent 58%);background-size:260% 100%}
+.umark:hover{transform:translateY(-2px) scale(1.06);border-radius:999px;
+  box-shadow:0 0 0 1px #8fc4ffa6,0 0 34px #2a86f08c,0 14px 30px #00030acc}
+@media(prefers-reduced-motion:no-preference){
+  .umark{animation:umfloat 6.5s ease-in-out infinite}
+  .umark::after{animation:usheen 9s cubic-bezier(.65,0,.35,1) infinite}
+  @keyframes umfloat{50%{transform:translateY(-3px)}}
+  .umark:hover{animation-play-state:paused}
+}
+@media(max-width:760px){.umark{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -851,6 +887,7 @@ p,li,td,th,label,.note,small{text-shadow:none}
     <a href="#start">Plan my week</a><a href="#start">AI agent</a><a href="#founders">Our team</a><a href="#feedback">Feedback</a>
   </div>
   <div class="acct" id="acct"></div>
+  <a class="umark" href="#founders" title="University of Technology and Applied Sciences"><img src="utas-mark.webp" alt="University of Technology and Applied Sciences" width="104" height="150" loading="lazy"></a>
 </div></nav>
 
 <header class="hero band" id="top">
@@ -1017,6 +1054,10 @@ p,li,td,th,label,.note,small{text-shadow:none}
 <section class="band founders" id="founders"><div class="wrap">
   <h2>The Waqt team</h2>
   <p class="lede">Waqt was designed and built by five students at the University of Technology and Applied Sciences.</p>
+  <div class="utas">
+    <div class="plate"><img src="utas.webp" alt="University of Technology and Applied Sciences" width="415" height="180" loading="lazy"></div>
+    <span>Where we study. Waqt is a student project and not an official UTAS system.</span>
+  </div>
   <div class="fgrid" id="fgrid"></div>
   <p class="note" style="color:#a9c4ec;margin-top:20px">For support or ideas to make Waqt better, send us feedback below — we read every message.</p>
 </div></section>
