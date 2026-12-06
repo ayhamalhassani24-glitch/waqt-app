@@ -24,7 +24,7 @@
    COLOUR + TYPE: royal blue #0a5cd0, deep navy #011d61, orange #fd8702; Lexend + Tajawal
    LAYOUT: hero band, two self-contained option panels, founders, feedback */
 :root{
-  color-scheme:light dark;
+  color-scheme:dark;
   --bg:light-dark(#f4f7ff,#050e26);
   --card:light-dark(#ffffff,#0c1736);
   --card2:light-dark(#f8faff,#101e45);
@@ -40,8 +40,7 @@
   --shadow:light-dark(0 18px 40px #0a2a6b1a,0 18px 40px #0004);
   --r:18px;
 }
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
@@ -239,7 +238,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .editbox textarea:focus{outline:2px solid #ffffffaa;outline-offset:1px}
 .editrow{display:flex;gap:8px;justify-content:flex-end;align-items:center}
 .editrow button{border:0;border-radius:9px;padding:7px 13px;font:inherit;font-size:13.5px;font-weight:650;cursor:pointer}
-.editrow .save{background:#fff;color:var(--blue)}
+.editrow .save{background:linear-gradient(135deg,#fd8702,#ffb347);color:#231000}
 .editrow .cancel{background:#ffffff26;color:#fff}
 .editrow .hint{margin-right:auto;font-size:11.5px;color:#ffffffb3}
 .msg.bot{align-self:flex-start;background:var(--zone);border-bottom-left-radius:5px;width:100%;max-width:100%}
@@ -397,7 +396,6 @@ html{scroll-behavior:smooth;scroll-padding-top:96px}
    repeating-linear-gradient(to top,#8fc4ff1f 0 1px,transparent 1px 12%);
   transform:perspective(60vh) rotateX(72deg);transform-origin:bottom;
   -webkit-mask-image:linear-gradient(to top,#000,transparent 72%);mask-image:linear-gradient(to top,#000,transparent 72%)}
-@media(prefers-color-scheme:light){#field i{opacity:.22}#field i:nth-child(2){opacity:.14}#field b{opacity:.5}}
 @media(prefers-reduced-motion:no-preference){
   html.js-scroll #field i{animation:drift 26s var(--ease2) infinite alternate}
   html.js-scroll #field i:nth-child(2){animation-duration:34s;animation-delay:-8s}
@@ -592,10 +590,74 @@ th{letter-spacing:.04em;text-transform:uppercase;font-size:11.5px}
 
 /* toast: arrives on a scan line */
 #toast,.toast{border:1px solid var(--edge2);box-shadow:0 18px 44px #00061e59,0 0 0 1px #ffffff0f inset}
+
+/* ========== WAQT 2050 — pass three: depth, particles, instruments ========== */
+
+/* soft machined surfaces in daylight (neumorphic), lit glass at night */
+}
+
+/* particles: dust in the light, nothing more */
+#motes{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55}
+
+/* boot: the instrument wakes before the page does */
+#boot{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:light-dark(#f4f7ff,#050e26);
+  transition:opacity .6s var(--ease),visibility .6s;
+  animation:bootOut .6s var(--ease) 1.5s forwards}
+@keyframes bootOut{to{opacity:0;visibility:hidden;pointer-events:none}}
+#boot.gone{opacity:0;visibility:hidden;pointer-events:none}
+#boot .m{display:grid;place-items:center;gap:18px;text-align:center}
+#boot svg{width:96px;height:96px}
+#boot circle.t{stroke:var(--edge2);fill:none;stroke-width:3}
+#boot circle.p{stroke:var(--or);fill:none;stroke-width:4;stroke-linecap:round;
+  stroke-dasharray:267;stroke-dashoffset:267;transform:rotate(-90deg);transform-origin:50% 50%;
+  animation:bootsweep 1s var(--ease) forwards}
+@keyframes bootsweep{to{stroke-dashoffset:40}}
+#boot b{font-size:13px;font-weight:600;letter-spacing:.42em;text-indent:.42em;color:var(--soft);
+  animation:bootfade .7s var(--ease) both}
+@keyframes bootfade{from{opacity:0;letter-spacing:.9em}}
+@media(prefers-reduced-motion:reduce){#boot{display:none}}
+
+/* the week at a glance: a live bar read-out under the summary */
+.spark{display:flex;align-items:flex-end;gap:3px;height:22px;margin-top:9px}
+.spark i{flex:1;border-radius:2px 2px 1px 1px;min-height:2px;background:linear-gradient(180deg,var(--blue2),var(--blue));
+  box-shadow:0 0 8px #2a86f066;transform-origin:bottom;animation:sparkUp .6s var(--ease) both}
+.spark i.full{background:linear-gradient(180deg,var(--or2),var(--or));box-shadow:0 0 9px #fd870280}
+.spark i.none{background:var(--edge2);box-shadow:none}
+@keyframes sparkUp{from{transform:scaleY(.05);opacity:0}}
+@media(prefers-reduced-motion:reduce){.spark i{animation:none}}
+
+/* export strip: icons, and one lit rail behind them */
+.exportbar .btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.exportbar{position:relative}
+.exportbar::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,var(--or),var(--blue2) 40%,transparent);opacity:.5}
+
+/* step numbers connect into a sequence */
+.num{position:relative;box-shadow:0 6px 16px #0a5cd04d,0 0 0 1px #8fc4ff40 inset}
+.num::after{content:"";position:absolute;top:100%;left:50%;width:1px;height:14px;translate:-50% 0;
+  background:linear-gradient(var(--edge2),transparent)}
+
+/* holographic heading rule */
+h2{position:relative}
+.band h2::after{content:"";display:block;width:54px;height:2px;margin-top:10px;border-radius:2px;
+  background:linear-gradient(90deg,var(--or),var(--blue2));box-shadow:0 0 14px #fd870266}
+.founders h2::after{background:linear-gradient(90deg,var(--or2),#8fc4ff)}
+
+/* leaving the page is a transition, not a blink */
+#veil{position:fixed;inset:0;z-index:998;background:light-dark(#f4f7ff,#050e26);opacity:0;pointer-events:none;
+  transition:opacity .35s var(--ease)}
+#veil.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#veil{display:none}}
+
+/* keep the focus ring premium and obvious */
+:focus-visible{outline:2px solid var(--or);outline-offset:3px;box-shadow:0 0 0 5px #fd870226}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><div class="m">
+<svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="42.5"/><circle class="p" cx="50" cy="50" r="42.5"/></svg>
+<b>WAQT</b></div></div>
 <nav><div class="wrap">
   <a class="brand" href="#top"><img src="logo.svg" alt=""><span>Waqt<small>Study planner · UTAS</small></span></a>
   <div class="navlinks">
@@ -1693,6 +1755,113 @@ render();newChat();paintAccount();loadAccount();
     });
     c.addEventListener('pointerleave',function(){c.style.transform=''});
   });
+  }catch(e){}
+})();
+
+/* ---------- 2050 pass three ---------- */
+(function(){
+  try{
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  /* the boot panel steps aside once the page is ready */
+  var boot=document.getElementById('boot');
+  if(boot){
+    var clear=function(){if(boot&&boot.parentNode){boot.classList.add('gone');setTimeout(function(){boot.remove()},700)}};
+    if(document.readyState==='complete')setTimeout(clear,300);else addEventListener('load',function(){setTimeout(clear,250)});
+    setTimeout(clear,2600);
+  }
+
+  /* leaving for another Waqt page fades rather than blinks */
+  if(!reduce){
+    var veil=document.createElement('div');veil.id='veil';document.body.appendChild(veil);
+    addEventListener('pageshow',function(e){if(e.persisted)veil.classList.remove('on')});
+    document.addEventListener('click',function(e){
+      var a=e.target.closest&&e.target.closest('a[href]');
+      if(!a||e.metaKey||e.ctrlKey||e.shiftKey||a.target==='_blank')return;
+      var u;try{u=new URL(a.href,location.href)}catch(err){return}
+      if(u.origin!==location.origin||u.pathname===location.pathname)return;
+      if(/^(mailto|tel):/.test(a.href))return;
+      e.preventDefault();veil.classList.add('on');
+      setTimeout(function(){location.href=a.href},300);
+    });
+  }
+
+  /* dust in the light */
+  if(!reduce&&!matchMedia('(max-width:700px)').matches){
+    var cv=document.createElement('canvas');cv.id='motes';cv.setAttribute('aria-hidden','true');
+    document.body.prepend(cv);
+    var ctx=cv.getContext('2d'),dots=[],W=0,H=0,raf=0;
+    function size(){
+      var d=Math.min(devicePixelRatio||1,1.5);
+      W=cv.width=innerWidth*d;H=cv.height=innerHeight*d;
+      cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';
+      var n=Math.min(70,Math.round(innerWidth*innerHeight/26000));
+      dots=[];for(var i=0;i<n;i++)dots.push({
+        x:Math.random()*W,y:Math.random()*H,
+        r:(Math.random()*1.6+.5)*d,
+        vx:(Math.random()-.5)*.11*d,vy:(-Math.random()*.16-.04)*d,
+        a:Math.random()*.5+.18,
+        c:Math.random()<.22?'253,135,2':'143,196,255'
+      });
+    }
+    function tick(){
+      ctx.clearRect(0,0,W,H);
+      for(var i=0;i<dots.length;i++){
+        var p=dots[i];p.x+=p.vx;p.y+=p.vy;
+        if(p.y<-10){p.y=H+10;p.x=Math.random()*W}
+        if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);
+        ctx.fillStyle='rgba('+p.c+','+p.a+')';ctx.fill();
+      }
+      raf=requestAnimationFrame(tick);
+    }
+    size();tick();
+    addEventListener('resize',size,{passive:true});
+    document.addEventListener('visibilitychange',function(){
+      if(document.hidden){cancelAnimationFrame(raf);raf=0}
+      else if(!raf)raf=requestAnimationFrame(tick);
+    });
+  }
+
+  /* the week, read back as a bar line under the summary */
+  var ICON={
+    'PDF':'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 17v-4h1.2a1.3 1.3 0 010 2.6H9.5"/>',
+    'Excel':'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12.5l3.5 5M13.5 12.5l-3.5 5"/>',
+    'PowerPoint':'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 18v-5.5h1.6a1.6 1.6 0 010 3.2H10"/>',
+    'CSV':'<path d="M4 7h16M4 12h16M4 17h16M9 7v10M15 7v10"/>',
+    'Print':'<path d="M7 9V4h10v5M7 18H5v-6h14v6h-2M8 14h8v6H8z"/>',
+    'Email':'<path d="M3.5 7.5h17v11h-17zM3.5 8l8.5 6 8.5-6"/>'
+  };
+  function icons(){
+    document.querySelectorAll('.exportbar .btn').forEach(function(b){
+      if(b.querySelector('svg'))return;
+      var k=Object.keys(ICON).filter(function(n){return b.textContent.indexOf(n)>-1})[0];
+      if(!k)return;
+      b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>');
+    });
+  }
+  function spark(){
+    var first=document.querySelector('.sum div');
+    var meters=[].slice.call(document.querySelectorAll('.grid7 .day'));
+    if(!first)return;
+    var s=first.querySelector('.spark');
+    if(!meters.length){if(s)s.remove();return}
+    if(!s){s=document.createElement('div');s.className='spark';s.setAttribute('aria-hidden','true');first.appendChild(s)}
+    var html=meters.map(function(m){
+      var fill=m.querySelector('.meter i');
+      var p=fill?(parseFloat(fill.style.width)||0):0;
+      var cls=p<=0?'none':(p>=95?'full':'');
+      return '<i class="'+cls+'" style="height:'+Math.max(4,Math.round(p*.22))+'px"></i>';
+    }).join('');
+    if(s.innerHTML===html)return;   // never answer our own change
+    s.innerHTML=html;
+  }
+  var t=null;
+  function refresh(){clearTimeout(t);t=setTimeout(function(){icons();spark()},120)}
+  refresh();
+  var host=document.getElementById('planner');
+  if(host&&'MutationObserver' in window)
+    new MutationObserver(refresh).observe(host,{childList:true,subtree:true});
   }catch(e){}
 })();
 </script>

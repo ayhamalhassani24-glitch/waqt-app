@@ -1,9 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Waqt terms of use</title><link rel="icon" href="logo.svg">
-<style>body{margin:0;font:17px/1.6 system-ui,sans-serif;color:#0a1636;background:#f5f8ff}main{max-width:720px;margin:0 auto;padding:40px 20px}h1{font-size:36px;line-height:1.1}h2{font-size:20px;margin-top:28px}a{color:#0a5cd0}</style></head>
-<body><main>
-<p><a href="/">Back to Waqt</a></p>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+  --bg:light-dark(#f4f7ff,#050e26);--ink:light-dark(#0a1636,#e9efff);--soft:light-dark(#53648c,#a7b6dc);
+  --glass:light-dark(#ffffffcc,#0b1838b3);--edge:light-dark(#0a5cd022,#8fc4ff26);--edge2:light-dark(#0a5cd040,#8fc4ff4d);
+  --blue:light-dark(#0a5cd0,#8fc4ff);--or:#fd8702}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:17px/1.65 Lexend,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+#field{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#field i{position:absolute;display:block;border-radius:50%;filter:blur(84px);opacity:.3}
+#field i:nth-child(1){width:60vw;height:60vw;left:-16vw;top:-24vw;background:radial-gradient(circle,#2a86f0 0,transparent 68%)}
+#field i:nth-child(2){width:44vw;height:44vw;right:-12vw;top:10vh;background:radial-gradient(circle,#fd8702 0,transparent 70%);opacity:.16}
+main{max-width:760px;margin:0 auto;padding:40px 20px 72px}
+.sheet{position:relative;border-radius:26px;padding:34px 30px;background:var(--glass);
+  backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);
+  box-shadow:0 26px 60px #00061e1f,0 0 0 1px var(--edge)}
+.sheet::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg,#ffffff5c,transparent 36%,transparent 64%,var(--edge2));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+h1{font-size:clamp(30px,5vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px}
+h1::after{content:"";display:block;width:54px;height:2px;margin-top:12px;border-radius:2px;
+  background:linear-gradient(90deg,var(--or),#2a86f0);box-shadow:0 0 14px #fd870266}
+h2{font-size:19px;margin-top:30px;letter-spacing:-.01em}
+p{color:var(--soft)}
+p strong,li strong{color:var(--ink)}
+a{color:var(--blue);text-underline-offset:3px}
+.back{display:inline-flex;align-items:center;gap:7px;margin-bottom:22px;padding:8px 15px;border-radius:999px;
+  text-decoration:none;font-size:14px;font-weight:600;color:var(--ink);
+  background:var(--glass);box-shadow:0 0 0 1px var(--edge);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .3s}
+.back:hover{transform:translateX(-3px);box-shadow:0 0 0 1px var(--edge2),0 8px 22px #00061e1f}
+:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+</style></head>
+<body>
+<div id="field" aria-hidden="true"><i></i><i></i></div>
+<main><div class="sheet">
+<a class="back" href="/">← Back to Waqt</a>
 <h1>Terms of use</h1>
 <h2>What Waqt is</h2>
 <p>Waqt is a student project that suggests study plans for UTAS students. It is not an official UTAS system.</p>
@@ -13,4 +47,4 @@
 <p>Use Waqt for your own study planning. Follow UTAS academic integrity rules. There is a daily message limit so the service stays available for all students.</p>
 <h2>Changes</h2>
 <p>Waqt may change or stop as the project develops.</p>
-</main></body></html>
+</div></main></body></html>

@@ -14,33 +14,92 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* WAQT 2050 — the door to the instrument */
+:root{
+  --ink:#e9efff; --soft:#a7b6dc; --blue:#0a5cd0; --blue2:#2a86f0; --navy:#011d61;
+  --or:#fd8702; --or2:#ffb347; --edge:#8fc4ff2e; --edge2:#8fc4ff52;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;font:16px/1.5 Lexend,system-ui,sans-serif;color:#0a1636;background:radial-gradient(120% 90% at 80% 0%,#2a86f0 0%,#0a5cd0 40%,#011d61 100%);display:grid;place-items:center;padding:24px 16px}
-.card{width:100%;max-width:420px;background:#fff;border-radius:24px;padding:28px 24px;box-shadow:0 30px 60px #00103a66}
-.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.top img{width:52px;height:52px;border-radius:14px}
-.top b{font-size:24px}
-.top span{display:block;font-size:14px;color:#4a5a80}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:#e9f0ff;border-radius:14px;padding:4px;margin-bottom:18px}
-.tabs button{min-height:44px;border:0;border-radius:11px;background:transparent;font:inherit;font-weight:600;color:#4a5a80;cursor:pointer}
-.tabs button[aria-selected=true]{background:#fff;color:#011d61;box-shadow:0 2px 8px #0a5cd022}
-label{display:block;font-size:14px;color:#4a5a80;margin:0 0 4px}
-input{width:100%;min-height:48px;border:1.5px solid #d9e2f5;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;margin-bottom:14px;color:#0a1636;background:#f5f8ff}
-input:focus{outline:3px solid #fd8702;outline-offset:1px;border-color:#fd8702}
-.go{width:100%;min-height:50px;border:0;border-radius:12px;background:#fd8702;color:#1d0f00;font:inherit;font-weight:600;font-size:17px;cursor:pointer}
-.go:disabled{opacity:.6}
-.err{color:#c4321c;font-size:14px;min-height:1.4em;margin:-4px 0 10px}
-.note{font-size:13px;color:#4a5a80;margin-top:14px;text-align:center}
-a{color:#0a5cd0}
+html,body{height:100%}
+body{margin:0;min-height:100%;font:16px/1.5 Lexend,system-ui,sans-serif;color:var(--ink);
+  background:#050e26;display:grid;place-items:center;padding:24px 16px;overflow:hidden;-webkit-font-smoothing:antialiased}
+
+/* the field */
+#field{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#field i{position:absolute;display:block;border-radius:50%;filter:blur(80px);opacity:.36}
+#field i:nth-child(1){width:62vw;height:62vw;left:-16vw;top:-22vw;background:radial-gradient(circle,#2a86f0 0,transparent 68%)}
+#field i:nth-child(2){width:48vw;height:48vw;right:-14vw;top:4vh;background:radial-gradient(circle,#fd8702 0,transparent 70%);opacity:.22}
+#field i:nth-child(3){width:70vw;height:70vw;left:18vw;bottom:-38vw;background:radial-gradient(circle,#56b3f1 0,transparent 68%);opacity:.3}
+#field b{position:absolute;inset:auto 0 0;height:46vh;background:
+  repeating-linear-gradient(to right,#8fc4ff1f 0 1px,transparent 1px 7.5%),
+  repeating-linear-gradient(to top,#8fc4ff1f 0 1px,transparent 1px 12%);
+  transform:perspective(60vh) rotateX(72deg);transform-origin:bottom;
+  -webkit-mask-image:linear-gradient(to top,#000,transparent 72%);mask-image:linear-gradient(to top,#000,transparent 72%)}
+@media(prefers-reduced-motion:no-preference){
+  #field i{animation:drift 28s cubic-bezier(.65,0,.35,1) infinite alternate}
+  #field i:nth-child(2){animation-duration:36s;animation-delay:-9s}
+  #field i:nth-child(3){animation-duration:44s;animation-delay:-18s}
+  @keyframes drift{to{transform:translate3d(6vw,4vh,0) scale(1.14)}}
+}
+
+/* the card */
+.card{position:relative;z-index:1;width:100%;max-width:430px;border-radius:26px;padding:30px 26px;
+  background:#0b1838b8;backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);
+  box-shadow:0 36px 80px #00061e80,0 0 0 1px var(--edge);
+  animation:cardIn .8s var(--ease) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.985);filter:blur(10px)}}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg,#ffffff5c,transparent 36%,transparent 64%,var(--edge2));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.top{display:flex;align-items:center;gap:13px;margin-bottom:20px;position:relative}
+.top img{width:54px;height:54px;border-radius:16px;filter:drop-shadow(0 8px 22px #0a5cd080)}
+.top b{font-size:25px;letter-spacing:-.01em}
+.top span{display:block;font-size:13.5px;color:var(--soft)}
+
+/* tabs as a sliding segment */
+.tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;background:#8fc4ff14;border-radius:15px;padding:4px;margin-bottom:20px;
+  box-shadow:inset 0 0 0 1px var(--edge)}
+.tabs::before{content:"";position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;
+  background:linear-gradient(135deg,#2a86f0,#0a5cd0);box-shadow:0 8px 20px #0a5cd059;
+  transition:translate .45s var(--ease)}
+.tabs:has(#t-up[aria-selected=true])::before{translate:100% 0}
+.tabs button{position:relative;z-index:1;min-height:44px;border:0;border-radius:12px;background:transparent;font:inherit;font-weight:600;
+  color:var(--soft);cursor:pointer;transition:color .3s}
+.tabs button[aria-selected=true]{color:#fff}
+
+label{display:block;font-size:13.5px;color:var(--soft);margin:0 0 5px}
+input{width:100%;min-height:48px;border:1.5px solid var(--edge);border-radius:13px;padding:0 13px;font:inherit;font-size:16px;
+  margin-bottom:15px;color:var(--ink);background:#0a163399;transition:border-color .3s,box-shadow .4s var(--ease),background .3s}
+input::placeholder{color:#7b8cb8}
+input:hover{border-color:var(--edge2)}
+input:focus{outline:none;border-color:var(--blue2);background:#0c1b40;box-shadow:0 0 0 3px #0a5cd033,0 0 24px #2a86f040}
+
+.go{position:relative;overflow:hidden;width:100%;min-height:52px;border:0;border-radius:14px;
+  background:linear-gradient(135deg,var(--or),var(--or2));color:#231000;font:inherit;font-weight:700;font-size:17px;cursor:pointer;
+  box-shadow:0 12px 30px #fd870259,0 0 0 1px #ffd7a340 inset;transition:transform .4s var(--ease),filter .3s,box-shadow .4s var(--ease)}
+.go:hover{transform:translateY(-2px);filter:saturate(1.1);box-shadow:0 16px 38px #fd870273,0 0 0 1px #ffd7a359 inset}
+.go:active{transform:translateY(0) scale(.99)}
+.go:disabled{opacity:.55;transform:none;box-shadow:none}
+.go .rip{position:absolute;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:#ffffff5c;pointer-events:none;animation:rip .6s var(--ease) forwards}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+
+.err{color:#ff8a72;font-size:14px;min-height:1.4em;margin:-5px 0 11px}
+.note{font-size:13px;color:var(--soft);margin-top:15px;text-align:center}
+a{color:#8fc4ff;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:#fff}
 .pw{position:relative}
-.pw input{padding-right:58px}
-.eye{position:absolute;right:5px;top:5px;height:38px;min-width:48px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:#0a5cd0;cursor:pointer}
-.eye:hover{background:#eef3ff}
-.eye:focus-visible{outline:3px solid #fd8702;outline-offset:1px}
+.pw input{padding-right:62px}
+.eye{position:absolute;right:5px;top:5px;height:38px;min-width:50px;border:0;border-radius:10px;background:#8fc4ff14;
+  font:inherit;font-size:13px;font-weight:600;color:#8fc4ff;cursor:pointer;transition:background .25s,color .25s}
+.eye:hover{background:#8fc4ff26;color:#fff}
+:focus-visible{outline:2px solid var(--or);outline-offset:3px;box-shadow:0 0 0 5px #fd870226}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="field" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
 <main class="card">
   <div class="top"><img src="logo.svg" alt=""><div><b>Waqt</b><span>Study planner for UTAS students</span></div></div>
   <div class="tabs" role="tablist">
@@ -104,6 +163,14 @@ a{color:#0a5cd0}
   };
   $('go').onclick = submit;
   $('box').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('.go');
+    if (!b || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2;
+    var s = document.createElement('span'); s.className = 'rip';
+    s.style.cssText = 'left:' + (e.clientX - r.left) + 'px;top:' + (e.clientY - r.top) + 'px;width:' + d + 'px;height:' + d + 'px';
+    b.appendChild(s); setTimeout(function () { s.remove(); }, 620);
+  }, { passive: true });
 })();
 </script>
 </body>

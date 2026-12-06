@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Signed in to Waqt</title></head>
-<body style="font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;color:#011d61">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Signed in to Waqt</title><style>
+:root{color-scheme:dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;
+  background:light-dark(#f4f7ff,#050e26);color:light-dark(#0a1636,#e9efff);font:16px/1.6 Lexend,system-ui,sans-serif}
+p{max-width:30em;color:light-dark(#53648c,#a7b6dc)}
+</style></head>
+<body>
 <p>You're signed in. You can close this window.</p>
 <script src="https://cdn.jsdelivr.net/npm/@microsoft/teams-js@2.59.0/dist/umd/MicrosoftTeams.min.js" integrity="sha384-uF/e/QuPrfS8PQH8Tn/GHTrmwnGuEB7wAGqVCVj8Y39Fgwsz86rr5w4sZ1EN1ewZ" crossorigin="anonymous"></script>
 <script>
