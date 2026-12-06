@@ -368,6 +368,127 @@ footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
   body{background:#fff}
   .box,.day,.sum div{box-shadow:none;border-color:#ccc}
 }
+
+/* ================= WAQT 2050 — instrument glass =================
+   Same palette, rebuilt as an instrument panel: navy field, luminous
+   blue edges, amber as the only active signal. Motion is one system:
+   light moves, surfaces stay still. */
+:root{
+  --glass:light-dark(#ffffffcc,#0b1838b3);
+  --glass2:light-dark(#ffffff99,#0a16339e);
+  --edge:light-dark(#0a5cd022,#8fc4ff26);
+  --edge2:light-dark(#0a5cd040,#8fc4ff4d);
+  --halo:#2a86f0;
+  --sig:#fd8702;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --ease2:cubic-bezier(.65,0,.35,1);
+}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ---- field: aurora + horizon grid, behind everything ---- */
+#field{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;contain:strict}
+#field i{position:absolute;display:block;border-radius:50%;filter:blur(86px);opacity:.34}
+#field i:nth-child(1){width:58vw;height:58vw;left:-14vw;top:-20vw;background:radial-gradient(circle,#2a86f0 0,transparent 68%)}
+#field i:nth-child(2){width:46vw;height:46vw;right:-12vw;top:8vh;background:radial-gradient(circle,#fd8702 0,transparent 70%);opacity:.26}
+#field i:nth-child(3){width:64vw;height:64vw;left:22vw;bottom:-32vw;background:radial-gradient(circle,#56b3f1 0,transparent 68%);opacity:.3}
+#field b{position:absolute;inset:auto 0 0;height:46vh;background:
+   repeating-linear-gradient(to right,#8fc4ff1f 0 1px,transparent 1px 7.5%),
+   repeating-linear-gradient(to top,#8fc4ff1f 0 1px,transparent 1px 12%);
+  transform:perspective(60vh) rotateX(72deg);transform-origin:bottom;
+  -webkit-mask-image:linear-gradient(to top,#000,transparent 72%);mask-image:linear-gradient(to top,#000,transparent 72%)}
+@media(prefers-color-scheme:light){#field i{opacity:.22}#field i:nth-child(2){opacity:.14}#field b{opacity:.5}}
+@media(prefers-reduced-motion:no-preference){
+  html.js-scroll #field i{animation:drift 26s var(--ease2) infinite alternate}
+  html.js-scroll #field i:nth-child(2){animation-duration:34s;animation-delay:-8s}
+  html.js-scroll #field i:nth-child(3){animation-duration:40s;animation-delay:-16s}
+  html.paused #field i{animation-play-state:paused}
+}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(6vw,4vh,0) scale(1.14)}}
+
+/* ---- glass surfaces ---- */
+.box,.opt,.panel,.card,.fcard{position:relative;isolation:isolate}
+.box,.opt{background:var(--glass);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-color:var(--edge)}
+.box::after,.opt::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg,#ffffff5c,transparent 36%,transparent 64%,var(--edge2));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* pointer halo: light follows the cursor across a surface */
+.box::before,.opt::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s var(--ease);
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),#2a86f024,transparent 62%)}
+.box:hover::before,.opt:hover::before{opacity:1}
+.opt{transition:transform .5s var(--ease),border-color .3s,box-shadow .5s var(--ease)}
+.opt:hover{transform:translateY(-5px) scale(1.012)}
+.opt[aria-pressed=true]{box-shadow:0 22px 60px #0a5cd055,0 0 0 1px #8fc4ff4d inset}
+
+/* ---- the bars: floating command rail ---- */
+nav{top:12px;background:none;border:0;backdrop-filter:none;padding:0 10px;transition:top .5s var(--ease)}
+nav>.wrap{position:relative;border-radius:22px;padding:9px 14px;background:var(--glass);
+  backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  box-shadow:0 10px 36px #00061e26,0 0 0 1px var(--edge);transition:padding .45s var(--ease),border-radius .45s var(--ease),box-shadow .45s var(--ease)}
+nav>.wrap::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(120deg,transparent 42%,#ffffff2e 50%,transparent 58%);background-size:260% 100%;background-position:120% 0;transition:background-position 1.1s var(--ease)}
+nav.sticky>.wrap{padding:6px 12px;border-radius:999px;box-shadow:0 14px 40px #00061e3d,0 0 0 1px var(--edge2)}
+nav.sticky>.wrap::after{background-position:-40% 0}
+.brand img{transition:transform .6s var(--ease),filter .6s var(--ease)}
+.brand:hover img{transform:rotate(-8deg) scale(1.06);filter:drop-shadow(0 0 10px #fd870280)}
+nav.sticky .brand small{opacity:0;max-height:0;overflow:hidden;transition:opacity .3s,max-height .3s}
+.navlinks{position:relative}
+.navlinks a{position:relative;z-index:1;transition:color .3s var(--ease)}
+.navlinks a:hover,.navlinks a.on{background:none;color:var(--ink)}
+#navdot{position:absolute;z-index:0;top:50%;left:0;width:0;height:34px;translate:0 -50%;border-radius:999px;
+  background:linear-gradient(135deg,#fd870233,#2a86f033);box-shadow:0 0 0 1px var(--edge2),0 6px 18px #fd870226;
+  opacity:0;transition:width .5s var(--ease),left .5s var(--ease),opacity .3s}
+#navdot.show{opacity:1}
+
+/* ---- scroll read-out ---- */
+#scrollbar{height:2px;background:linear-gradient(90deg,#2a86f0,#fd8702);box-shadow:0 0 12px #fd8702aa}
+
+/* ---- mobile dock: the rail moves to the thumb ---- */
+#dock{position:fixed;box-sizing:border-box;width:max-content;max-width:calc(100vw - 20px);z-index:50;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));translate:-50% 0;display:none;
+  gap:4px;padding:7px;border-radius:999px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  box-shadow:0 14px 40px #00061e4d,0 0 0 1px var(--edge2)}
+#dock a{display:grid;place-items:center;gap:2px;min-width:62px;padding:7px 4px;border-radius:999px;text-decoration:none;color:var(--soft);font-size:10.5px;font-weight:600;transition:color .3s,background .3s}
+#dock a svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#dock a.on{color:var(--ink);background:linear-gradient(135deg,#fd870226,#2a86f026)}
+@media(max-width:760px){
+  #dock{display:flex}
+  nav .navlinks{display:none}
+  body{padding-bottom:84px}
+}
+
+/* ---- reveal: light arrives before the surface settles ---- */
+@media(prefers-reduced-motion:no-preference){
+  html.js-scroll .reveal{opacity:0;transform:translateY(26px) scale(.985);filter:blur(7px);
+    transition:opacity .75s var(--ease),transform .75s var(--ease),filter .75s var(--ease);transition-delay:var(--d,0ms)}
+  html.js-scroll .reveal.in{opacity:1;transform:none;filter:none}
+  .hero h1 .w{display:inline-block;opacity:0;transform:translateY(.5em) rotateX(40deg);animation:rise .9s var(--ease) forwards;animation-delay:calc(var(--i)*55ms + 120ms)}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .orb svg{animation:breathe 7s ease-in-out infinite}
+  @keyframes breathe{50%{filter:drop-shadow(0 0 26px #2a86f066)}}
+}
+
+/* ---- controls ---- */
+.btn{position:relative;overflow:hidden;transition:transform .45s var(--ease),box-shadow .45s var(--ease),filter .3s;will-change:transform}
+.btn:hover{transform:translateY(-2px) scale(1.02);filter:saturate(1.12)}
+.btn:active{transform:translateY(0) scale(.985)}
+.btn .rip{position:absolute;border-radius:50%;transform:translate(-50%,-50%) scale(0);background:#ffffff5c;pointer-events:none;animation:rip .6s var(--ease) forwards}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.btn.blue{box-shadow:0 8px 24px #0a5cd04d,0 0 0 1px #8fc4ff3d inset}
+.btn:not(.ghost):not(.blue){box-shadow:0 8px 24px #fd87024d,0 0 0 1px #ffd7a33d inset}
+
+/* ---- section edges: a lit rule, not a border ---- */
+.band+.band::before{content:"";position:absolute;inset:0 0 auto;height:1px;
+  background:linear-gradient(90deg,transparent,var(--edge2) 18%,var(--edge2) 82%,transparent)}
+.band{position:relative}
+
+/* ---- panel swap ---- */
+@media(prefers-reduced-motion:no-preference){
+  .mode.swap{animation:swap .55s var(--ease) both}
+  @keyframes swap{from{opacity:0;transform:translateY(20px) scale(.99);filter:blur(8px)}}
+}
+
+/* ---- toast ---- */
+#toast,.toast{backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1344,6 +1465,115 @@ render();newChat();paintAccount();loadAccount();
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompted=e;show()});
   addEventListener('appinstalled',()=>{if(btn){btn.remove();btn=null}toast('WAQT is installed')});
   if(iOS)setTimeout(show,2500);
+})();
+
+/* ---------- 2050 layer: field, rail, dock, light ---------- */
+(function(){
+  try{
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var fine=matchMedia('(pointer:fine)').matches;
+
+  /* the field behind everything */
+  var f=document.createElement('div');f.id='field';f.setAttribute('aria-hidden','true');
+  f.innerHTML='<i></i><i></i><i></i><b></b>';document.body.prepend(f);
+  document.addEventListener('visibilitychange',function(){
+    document.documentElement.classList.toggle('paused',document.hidden)});
+
+  /* the headline arrives word by word */
+  var h1=document.querySelector('.hero h1');
+  if(h1&&!reduce){
+    var i=0;
+    (function walk(node){
+      [].slice.call(node.childNodes).forEach(function(n){
+        if(n.nodeType===3){
+          var frag=document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach(function(t){
+            if(!t.trim()){frag.appendChild(document.createTextNode(t));return}
+            var s=document.createElement('span');s.className='w';s.style.setProperty('--i',i++);s.textContent=t;
+            frag.appendChild(s);
+          });
+          n.replaceWith(frag);
+        } else if(n.nodeType===1){
+          var s=document.createElement('span');s.className='w';s.style.setProperty('--i',i++);
+          n.replaceWith(s);s.appendChild(n);
+        }
+      });
+    })(h1);
+  }
+
+  /* the rail: an indicator that tracks where you are */
+  var nav=document.querySelector('nav'),links=document.querySelector('.navlinks');
+  var dot=null;
+  if(links){
+    dot=document.createElement('span');dot.id='navdot';links.prepend(dot);
+  }
+  var MAP=[
+    {id:'start',  label:'Plan',     icon:'<path d="M4 6h16M4 12h11M4 18h7"/>'},
+    {id:'agent-card',label:'Agent', icon:'<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M9 15c1.5 1 4.5 1 6 0"/>'},
+    {id:'founders',label:'Team',    icon:'<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.9-4.5 5.5-4.5S14 16 14.6 19M16 8.2a3 3 0 010 5.6M18 19c-.3-1.8-1-3-2-3.8"/>'},
+    {id:'feedback',label:'Feedback',icon:'<path d="M20 14.5a2.5 2.5 0 01-2.5 2.5H9l-4 3V6.5A2.5 2.5 0 017.5 4h10A2.5 2.5 0 0120 6.5z"/>'}
+  ];
+  var dock=document.createElement('div');dock.id='dock';dock.setAttribute('role','navigation');dock.setAttribute('aria-label','Sections');
+  dock.innerHTML=MAP.map(function(m){
+    return '<a href="#'+m.id+'" data-s="'+m.id+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+m.icon+'</svg>'+m.label+'</a>';
+  }).join('');
+  document.body.appendChild(dock);
+
+  var navA=[].slice.call(document.querySelectorAll('.navlinks a'));
+  function moveDot(a){
+    if(!dot||!a)return;
+    dot.style.left=a.offsetLeft+'px';dot.style.width=a.offsetWidth+'px';dot.classList.add('show');
+  }
+  var spy=['start','founders','feedback'];
+  function current(){
+    var y=scrollY+innerHeight*0.32,best='start';
+    spy.forEach(function(id){var el=document.getElementById(id);if(el&&el.offsetTop<=y)best=id});
+    if(scrollY<120)best='start';
+    return best;
+  }
+  var last=null;
+  function mark(){
+    var id=current();if(id===last)return;last=id;
+    var idx=id==='start'?0:(id==='founders'?2:3);
+    navA.forEach(function(a,i){a.classList.toggle('on',i===idx)});
+    moveDot(navA[idx]);
+    [].slice.call(dock.children).forEach(function(a,i){a.classList.toggle('on',i===idx)});
+  }
+  addEventListener('scroll',mark,{passive:true});
+  addEventListener('resize',function(){last=null;mark()},{passive:true});
+  setTimeout(mark,60);
+
+  /* light follows the pointer across a surface */
+  if(fine){
+    document.addEventListener('pointermove',function(e){
+      var s=e.target.closest&&e.target.closest('.box,.opt');
+      if(!s)return;
+      var r=s.getBoundingClientRect();
+      s.style.setProperty('--mx',(e.clientX-r.left)+'px');
+      s.style.setProperty('--my',(e.clientY-r.top)+'px');
+    },{passive:true});
+  }
+
+  /* a press leaves a ring */
+  document.addEventListener('pointerdown',function(e){
+    var b=e.target.closest&&e.target.closest('.btn');
+    if(!b||reduce)return;
+    var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2;
+    var s=document.createElement('span');s.className='rip';
+    s.style.cssText='left:'+(e.clientX-r.left)+'px;top:'+(e.clientY-r.top)+'px;width:'+d+'px;height:'+d+'px';
+    b.appendChild(s);setTimeout(function(){s.remove()},620);
+  },{passive:true});
+
+  /* a panel that appears, arrives */
+  if(!reduce&&'MutationObserver' in window){
+    [].slice.call(document.querySelectorAll('.mode')).forEach(function(p){
+      new MutationObserver(function(){
+        if(p.hidden)return;
+        p.classList.remove('swap');void p.offsetWidth;p.classList.add('swap');
+      }).observe(p,{attributes:true,attributeFilter:['hidden']});
+    });
+  }
+  }catch(e){}
 })();
 </script>
 </body>
