@@ -1,0 +1,114 @@
+/* WAQT 3D layer: depth and motion on top of the existing design.
+   Additive only. Nothing here changes behaviour, text or layout flow. */
+
+#bg3d{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
+body.has3d .hero{position:relative;isolation:isolate;overflow:hidden}
+body.has3d .hero>.wrap{position:relative;overflow:hidden}
+body.has3d .hero>.wrap>:not(#bg3d){position:relative;z-index:1}
+body.has3d .hero .ar-mark{z-index:0}
+body.has3d .orb{opacity:0;visibility:hidden}
+
+/* ---------- nav ---------- */
+.brand{transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.brand:hover{transform:translateZ(20px)}
+.brand img{transform:translateZ(14px);transition:transform .6s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 1px 0 #1b2450,0 2px 0 #151d42,0 12px 24px -10px #000c,0 0 28px -8px #4d63ae99}
+.brand:hover img{transform:translateZ(30px) rotateY(22deg) scale(1.05)}
+nav>.wrap{perspective:1000px}
+
+/* ---------- hero ---------- */
+.hero{perspective:1200px;perspective-origin:32% 50%}
+.hero .wrap>div:first-child{transform-style:preserve-3d;
+  transform:rotateY(calc(var(--hx,0)*1deg)) rotateX(calc(var(--hy,0)*-1deg));
+  transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.hero h1{transform-style:preserve-3d;transform:translateZ(44px);
+  text-shadow:0 2px 0 #0b1030,0 4px 0 #080c26,0 6px 0 #060a1e,0 26px 40px #000a}
+.hero h1 .w3{display:inline-block;transform-style:preserve-3d;
+  animation:w3in .95s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.15s + var(--d,0)*65ms)}
+@keyframes w3in{from{opacity:0;transform:translateZ(-240px) translateY(34px) rotateX(-70deg)}}
+.hero h1 .w3:hover{animation:w3pop .6s cubic-bezier(.2,.8,.2,1.3)}
+@keyframes w3pop{50%{transform:translateZ(60px) rotateX(16deg) scale(1.06)}}
+.hero .sub{transform:translateZ(24px);animation:w3lede .9s .55s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes w3lede{from{opacity:0;transform:translateZ(-120px) translateY(22px)}}
+.hero .eyebrow{transform-style:preserve-3d;transition:transform .4s cubic-bezier(.2,.9,.2,1.3),box-shadow .4s;
+  box-shadow:0 2px 0 #0d1333,0 3px 0 #0a0f28,0 12px 20px -10px #000b;
+  animation:w3mark .9s .1s cubic-bezier(.2,.8,.2,1) backwards}
+.hero .eyebrow:hover{transform:translateZ(16px) translateY(-2px)}
+@keyframes w3mark{from{opacity:0;transform:translateZ(-160px) rotateY(-30deg)}}
+.hero .cta{transform-style:preserve-3d;transform:translateZ(16px);
+  animation:w3lede .9s .68s cubic-bezier(.2,.8,.2,1) backwards}
+.hero .stats{transform-style:preserve-3d;transform:translateZ(8px)}
+.hero .stats>div{transform-style:preserve-3d;
+  box-shadow:0 1px 0 #182152,0 2px 0 #141c45,0 3px 0 #101738,0 4px 0 #0d122c,0 5px 0 #0a0e24,0 18px 28px -14px #000d;
+  animation:w3stat .8s cubic-bezier(.2,.8,.2,1.1) backwards;animation-delay:calc(.8s + var(--d,0)*110ms)}
+.hero .stats>div b{transform:translateZ(16px)}
+@keyframes w3stat{from{opacity:0;transform:translateZ(-180px) rotateX(55deg) translateY(26px)}}
+.ar-mark{z-index:0;
+  transform:translate3d(calc(var(--hx,0)*-1.6px),calc(var(--hy,0)*-1.2px),-120px) rotateY(calc(var(--hx,0)*.4deg));
+  transition:transform .6s cubic-bezier(.2,.8,.2,1);
+  text-shadow:3px 3px 0 #4d63ae26,6px 6px 0 #4d63ae1c,9px 9px 0 #4d63ae14,12px 12px 0 #4d63ae0e,15px 15px 0 #4d63ae08,18px 18px 30px #0008;
+  animation:w3ar 1.6s .3s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes w3ar{from{opacity:0;transform:translate3d(60px,30px,-400px) rotateY(30deg)}}
+
+/* ---------- the two mode keys ---------- */
+.chooser{perspective:1100px;perspective-origin:50% 20%}
+.chooser .opt{transform-style:preserve-3d;transform:translateZ(0);
+  transition:transform .35s cubic-bezier(.2,.9,.2,1.3),box-shadow .35s,border-color .3s;
+  box-shadow:0 1px 0 #182152,0 2px 0 #141c45,0 3px 0 #101738,0 4px 0 #0d122c,0 5px 0 #0a0e24,0 18px 28px -16px #000d}
+.chooser .opt:hover{transform:translateZ(26px) translateY(-4px) rotateY(-3deg);
+  box-shadow:0 1px 0 #182152,0 2px 0 #141c45,0 3px 0 #101738,0 4px 0 #0d122c,0 5px 0 #0a0e24,0 30px 40px -18px #000e,0 0 40px -14px #4d63ae}
+.chooser .opt:active{transform:translateZ(4px) translateY(3px);transition-duration:.08s;
+  box-shadow:0 1px 0 #182152,0 2px 0 #141c45,0 10px 18px -12px #000c}
+.chooser .opt[aria-pressed=true]{box-shadow:0 1px 0 #2a3a86,0 2px 0 #223077,0 3px 0 #1b2766,0 4px 0 #151f56,0 5px 0 #101846,0 24px 34px -16px #000e,0 0 40px -14px #fd870288}
+.chooser .opt .ic{transform:translateZ(22px)}
+.chooser .opt .pick{transform:translateZ(28px)}
+
+/* ---------- panes turn like a cube ---------- */
+.mode{transform-style:preserve-3d;backface-visibility:hidden}
+.band.mode{perspective:1600px;perspective-origin:50% 30%;overflow-x:clip}
+.mode.in3d{transform-origin:0 50%;animation:w3cube .8s cubic-bezier(.45,.05,.25,1) backwards}
+@keyframes w3cube{0%{opacity:.2;transform:translateX(100%) rotateY(90deg)}
+  50%{transform:translateX(50%) translateZ(-260px) rotateY(45deg)}100%{opacity:1;transform:none}}
+
+/* ---------- panels and fields ---------- */
+.box{transform-style:preserve-3d;
+  box-shadow:0 1px 0 #1b2450,0 2px 0 #172046,0 3px 0 #131b3c,0 4px 0 #101633,0 5px 0 #0d1229,0 30px 50px -20px #000d,0 0 55px -26px #4d63ae99}
+.mode.in3d .box{animation:w3panel .85s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.1s + var(--d,0)*90ms)}
+@keyframes w3panel{from{opacity:0;transform:translateZ(-240px) rotateY(16deg) rotateX(9deg)}}
+.box-h{transform:translateZ(14px)}
+.num{transform:translateZ(18px)}
+.field input,.field select,.field textarea,input[type=text],input[type=number],input[type=date],select,textarea{
+  box-shadow:inset 0 3px 7px #0007,inset 0 -1px 0 #ffffff10;transition:box-shadow .3s,border-color .3s,transform .3s}
+.field input:focus,.field select:focus,.field textarea:focus,input:focus,select:focus,textarea:focus{
+  transform:translateZ(10px);box-shadow:inset 0 3px 7px #0007,0 0 22px -6px #fd870288}
+
+/* ---------- buttons as raised keys ---------- */
+.btn{transform-style:preserve-3d;
+  box-shadow:0 4px 0 #a85600,0 6px 0 #7d4100,0 14px 26px -10px #000c,0 0 28px -12px #fd8702}
+.btn:hover{transform:translateZ(14px) translateY(-3px);
+  box-shadow:0 4px 0 #a85600,0 6px 0 #7d4100,0 24px 32px -14px #000e,0 0 34px -10px #fd8702}
+.btn:active{transform:translateZ(2px) translateY(3px);transition-duration:.08s;
+  box-shadow:0 2px 0 #a85600,0 8px 14px -8px #000c}
+.btn.ghost{box-shadow:0 3px 0 #0b1030,0 4px 0 #080c26,0 12px 20px -10px #000b}
+.btn.ghost:hover{box-shadow:0 3px 0 #0b1030,0 4px 0 #080c26,0 22px 28px -14px #000d,0 0 28px -10px #4d63ae}
+.btn:disabled{transform:none;box-shadow:0 2px 0 #0b1030}
+
+/* ---------- founders and feedback ---------- */
+.fgrid{perspective:1400px;perspective-origin:50% 30%}
+.fgrid>*{transform-style:preserve-3d;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s;
+  box-shadow:0 1px 0 #223077,0 2px 0 #1b2766,0 3px 0 #151f56,0 4px 0 #101846,0 26px 44px -22px #000e}
+.fgrid>*:hover{transform:translateZ(26px) translateY(-4px);
+  box-shadow:0 1px 0 #223077,0 2px 0 #1b2766,0 3px 0 #151f56,0 4px 0 #101846,0 38px 52px -24px #000,0 0 44px -16px #4d63ae}
+.stars{perspective:800px}
+.stars button{transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.9,.2,1.3),box-shadow .3s;
+  box-shadow:0 3px 0 #0b1030,0 4px 0 #080c26,0 12px 20px -10px #000b}
+.stars button:hover{transform:translateZ(16px) translateY(-3px)}
+
+/* ---------- on a phone ---------- */
+@media(max-width:760px){
+  body.has3d .hero{padding-top:min(58vw,250px)}
+  .hero h1{transform:translateZ(24px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero h1 .w3,.hero .sub,.hero .cta,.hero .eyebrow,.hero .stats>div,.ar-mark,.mode.in3d,.mode.in3d .box{animation:none}
+}
