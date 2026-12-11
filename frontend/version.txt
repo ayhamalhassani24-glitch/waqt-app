@@ -1,1 +1,1 @@
-Waqt version 1.2.1 (3D interface)
+Waqt version 1.2.2 (3D interface)
