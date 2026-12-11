@@ -171,8 +171,8 @@
       const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight;
       R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
       const mob = w < 760, mid = w < 1100;
-      coreX = mob ? 0 : mid ? 4.8 : 6.4; coreY = mob ? 3.2 : .2;
-      core.scale.setScalar(mob ? .5 : mid ? .7 : .86);
+      coreX = mob ? 0 : mid ? 4.8 : 6.4; coreY = mob ? 0 : .2;
+      core.scale.setScalar(mob ? .62 : mid ? .7 : .86);
     };
     new ResizeObserver(() => size()).observe(cv);
     size(); addEventListener('resize', size);
