@@ -4,7 +4,28 @@
   'use strict';
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = s => document.querySelector(s);
-  const start = () => { try { hero(); panes(); scene(); } catch (e) { console.warn('3D layer off:', e); } };
+  const start = () => { try { hero(); panes(); reveal(); scene(); } catch (e) { console.warn('3D layer off:', e); } };
+
+  /* ---------- founders and feedback turn in as they come into view ---------- */
+  function reveal() {
+    const mark = () => {
+      document.querySelectorAll('#fgrid .fcard').forEach((c, i) => c.style.setProperty('--d', i));
+      document.querySelectorAll('#feedback .rate .stars button').forEach((b, i) => b.style.setProperty('--d', i));
+    };
+    mark();
+    // both grids are filled by the app's own script, so pick the children up when they land
+    ['#fgrid', '#feedback .rate .stars'].forEach(sel => {
+      const el = document.querySelector(sel);
+      if (el) new MutationObserver(mark).observe(el, { childList: true });
+    });
+    if (RM) return;
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in3d');
+      io.unobserve(e.target);
+    }), { threshold: .12 });
+    ['#founders', '#feedback'].forEach(sel => { const s = document.querySelector(sel); if (s) io.observe(s); });
+  }
 
   /* ---------- hero: split the headline, parallax the layers ---------- */
   function hero() {
