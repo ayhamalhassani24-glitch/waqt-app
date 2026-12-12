@@ -4,7 +4,34 @@
   'use strict';
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = s => document.querySelector(s);
-  const start = () => { try { hero(); panes(); team(); reveal(); scene(); } catch (e) { console.warn('3D layer off:', e); } };
+  const start = () => { try { hero(); panes(); team(); feedback(); reveal(); scene(); } catch (e) { console.warn('3D layer off:', e); } };
+
+  /* ---------- feedback: the panel tilts, the stars spin as they light ---------- */
+  function feedback() {
+    const box = $('#feedback .box');
+    if (!box) return;
+    box.querySelectorAll('.field').forEach((f, i) => f.style.setProperty('--d', i));
+    const btn = box.querySelector('.btn.wide'); if (btn) btn.style.setProperty('--d', 2);
+    const note = box.querySelector(':scope > .note'); if (note) note.style.setProperty('--d', 3);
+    if (RM) return;
+
+    box.addEventListener('pointermove', e => {
+      const r = box.getBoundingClientRect();
+      box.style.setProperty('--tx', ((e.clientX - r.left) / r.width - .5) * 7);
+      box.style.setProperty('--ty', ((e.clientY - r.top) / r.height - .5) * 5);
+    }, { passive: true });
+    box.addEventListener('pointerleave', () => { box.style.setProperty('--tx', 0); box.style.setProperty('--ty', 0); });
+
+    const stars = box.querySelector('.rate .stars');
+    if (!stars) return;
+    stars.addEventListener('animationend', e => e.target.classList.remove('w3pop'));
+    stars.addEventListener('click', () => setTimeout(() => {
+      [...stars.children].forEach((b, i) => {
+        b.classList.remove('w3pop');
+        if (b.classList.contains('on')) setTimeout(() => b.classList.add('w3pop'), i * 70);
+      });
+    }, 0));
+  }
 
   /* ---------- the team on a turning ring, as on the concept page ---------- */
   function team() {
@@ -92,6 +119,7 @@
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
       e.target.classList.add('in3d');
+      setTimeout(() => e.target.classList.add('w3settled'), 2600);
       io.unobserve(e.target);
     }), { threshold: .12 });
     ['#founders', '#feedback'].forEach(sel => { const s = document.querySelector(sel); if (s) io.observe(s); });

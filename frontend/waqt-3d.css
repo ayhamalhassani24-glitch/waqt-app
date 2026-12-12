@@ -148,7 +148,35 @@ nav>.wrap{perspective:1000px}
 .rate .stars button.on{transform:translateZ(14px) scale(1.14);filter:drop-shadow(0 0 10px #fd8702aa);
   box-shadow:0 2px 0 #5a2f00,0 3px 0 #3d2000,0 10px 18px -8px #000c}
 .rate.done{box-shadow:inset 0 2px 6px #0007,0 0 26px -8px #49d79e66}
+#feedback .box{transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);
+  transform:rotateY(calc(var(--tx,0)*1deg)) rotateX(calc(var(--ty,0)*-1deg))}
+#feedback .box h3{transform:translateZ(26px)}
+#feedback .field{transform-style:preserve-3d}
+#feedback .field>label{display:inline-block;transform:translateZ(16px)}
+#feedback textarea{transition:box-shadow .3s,border-color .3s;
+  box-shadow:inset 0 3px 8px #000a,inset 0 -1px 0 #ffffff10}
+#feedback textarea:focus{border-color:#dd750d99;box-shadow:inset 0 3px 8px #000a,0 0 26px -6px #dd750d88}
+#feedback .btn.wide{transform-style:preserve-3d;transform:translateZ(22px);
+  box-shadow:0 4px 0 #8a4200,0 6px 0 #5e2d00,0 18px 28px -12px #000c;transition:transform .2s,box-shadow .2s}
+#feedback .btn.wide:hover{transform:translateZ(32px) translateY(-2px);
+  box-shadow:0 4px 0 #8a4200,0 6px 0 #5e2d00,0 26px 36px -14px #000d,0 0 34px -10px #dd750d}
+#feedback .btn.wide:active{transform:translateZ(8px) translateY(4px);transition-duration:.08s;
+  box-shadow:0 1px 0 #8a4200,0 2px 0 #5e2d00,0 8px 14px -8px #000c}
 #feedback.in3d .box{animation:w3panel .9s cubic-bezier(.2,.8,.2,1) backwards}
+#feedback.in3d .field,#feedback.in3d .btn.wide,#feedback.in3d .box>.note{
+  animation:w3rise .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.5s + var(--d,0)*90ms)}
+@keyframes w3rise{from{opacity:0;transform:perspective(700px) rotateX(50deg) translateY(18px)}}
+/* once the entry has had its time the animations step aside, so nothing can stay hidden
+   if the browser never ran them (a tab opened in the background, say) */
+#founders.w3settled .fcard,#founders.w3settled .utas,#founders.w3settled .w3ring-wrap,
+#founders.w3settled .w3ring-ctl .btn,#feedback.w3settled .box,#feedback.w3settled .field,
+#feedback.w3settled .btn.wide,#feedback.w3settled .box>.note,
+#feedback.w3settled .rate .stars button:not(.w3pop){animation:none}
+/* a star that has just been chosen spins once; written last so it wins over the entry */
+#feedback .rate .stars button.w3pop,#feedback.in3d .rate .stars button.w3pop{
+  animation:w3pop360 .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes w3pop360{45%{transform:translateZ(46px) rotateY(180deg) scale(1.22)}
+  to{transform:translateZ(14px) rotateY(360deg) scale(1.14)}}
 #feedback.in3d .rate .stars button{animation:w3star .75s cubic-bezier(.2,.8,.2,1.15) backwards;animation-delay:calc(.45s + var(--d,0)*80ms)}
 @keyframes w3star{from{opacity:0;transform:translateZ(-160px) rotateY(-100deg)}}
 
