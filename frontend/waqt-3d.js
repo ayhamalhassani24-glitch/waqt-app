@@ -4,7 +4,77 @@
   'use strict';
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = s => document.querySelector(s);
-  const start = () => { try { hero(); panes(); reveal(); scene(); } catch (e) { console.warn('3D layer off:', e); } };
+  const start = () => { try { hero(); panes(); team(); reveal(); scene(); } catch (e) { console.warn('3D layer off:', e); } };
+
+  /* ---------- the team on a turning ring, as on the concept page ---------- */
+  function team() {
+    const grid = $('#fgrid');
+    if (!grid) return;
+    const COL = ['#dd750d', '#4d63ae', '#2bb3a3', '#7b5cd6', '#e0457b'];
+    let ring, idx = 0, auto = null, step = 72;
+
+    const turn = () => { ring.style.transform = `translateZ(calc(var(--rz) * -1)) rotateY(${-idx * step}deg)`; };
+    const stop = () => { clearInterval(auto); auto = null; };
+    const play = () => { if (RM || auto || !ring) return; auto = setInterval(() => { idx++; turn(); }, 3200); };
+
+    const build = () => {
+      const cards = [...grid.querySelectorAll('.fcard')];
+      if (!cards.length) return false;
+      step = 360 / cards.length;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'w3ring-wrap';
+      ring = document.createElement('div');
+      ring.className = 'w3ring';
+
+      cards.forEach((c, i) => {
+        const card = document.createElement('div');
+        card.className = 'w3card';
+        card.style.setProperty('--c', COL[i % COL.length]);
+        card.style.transform = `rotateY(${i * step}deg) translateZ(var(--rz))`;
+        const av = document.createElement('div');
+        av.className = 'w3av';
+        av.textContent = (c.querySelector('.fav') || {}).textContent || '';
+        const name = document.createElement('b');
+        name.textContent = (c.querySelector('b') || {}).textContent || '';
+        const role = document.createElement('span');
+        role.textContent = (c.querySelector('span') || {}).textContent || '';
+        card.append(av, name, role);
+        ring.append(card);
+      });
+
+      const ctl = document.createElement('div');
+      ctl.className = 'w3ring-ctl';
+      const key = (label, dir) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn ghost';
+        b.textContent = label;
+        b.onclick = () => { idx += dir; turn(); stop(); };
+        return b;
+      };
+      ctl.append(key('Previous', -1), key('Next', 1));
+
+      wrap.append(ring);
+      grid.after(wrap, ctl);
+      grid.hidden = true;            // the flat grid stays in the page for anything without 3D
+      document.body.classList.add('hasring');
+
+      const rz = () => ring.style.setProperty('--rz', (innerWidth < 700 ? 240 : 310) + 'px');
+      rz(); addEventListener('resize', rz); turn();
+      wrap.addEventListener('pointerenter', stop);
+      return true;
+    };
+
+    if (!build()) {
+      // the app fills the grid from its own script, so wait for the cards to land
+      const mo = new MutationObserver(() => { if (build()) { mo.disconnect(); play(); } });
+      mo.observe(grid, { childList: true });
+      return;
+    }
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? play() : stop()), { threshold: .2 });
+    io.observe(grid.parentElement);
+  }
 
   /* ---------- founders and feedback turn in as they come into view ---------- */
   function reveal() {
@@ -87,7 +157,7 @@
     host.prepend(cv);
     document.body.classList.add('has3d');
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-    R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+    R.setPixelRatio(Math.min(devicePixelRatio || 1, 2.5));
     const P = { deep: 0x090d22, navy: 0x1c2458, ice: 0xd0deff, major: 0xafc2ee, minor: 0x4d63ae, orange: 0xdd750d };
     const S = new T.Scene(); S.fog = new T.Fog(0x050816, 16, 46);
     const cam = new T.PerspectiveCamera(42, 1, .1, 120);
@@ -111,10 +181,10 @@
     core.add(new T.Mesh(new T.CircleGeometry(2.46, 128), faceMat));
     const im = new Image();
     im.onload = () => {
-      const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d');
-      x.drawImage(im, 0, 0, 1024, 1024);
+      const c = document.createElement('canvas'); c.width = c.height = 2048; const x = c.getContext('2d');
+      x.drawImage(im, 0, 0, 2048, 2048);
       try {
-        const id = x.getImageData(0, 0, 1024, 1024), px = id.data;
+        const id = x.getImageData(0, 0, 2048, 2048), px = id.data;
         for (let i = 0; i < px.length; i += 4) {
           const l = (px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11) / 255;
           const q = Math.min(Math.max((l - .3) / .4, 0), 1), f = .55 + .55 * q * q * (3 - 2 * q);
@@ -188,15 +258,44 @@
     let shot = SHOTS.top.slice(), tgt = SHOTS.top.slice(), spin = 0, mx = 0, my = 0, coreX = 0, coreY = 0;
     onMode = id => { tgt = SHOTS[id] || SHOTS.top; spin += Math.PI * 1.2; };
     addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+    // the solid outer ring of the clock at scale 1; the faint orbits beyond it may bleed
+    const R0 = 3.7;
     const size = () => {
       const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight;
       R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-      const mob = w < 760, mid = w < 1100;
-      coreX = mob ? 0 : mid ? 4.8 : 6.4; coreY = mob ? 0 : .2;
-      core.scale.setScalar(mob ? .62 : mid ? .7 : .86);
+      const mob = w < 760;
+      const wpp = 2 * 13 * Math.tan(21 * Math.PI / 180) / h;   // world units per pixel at the clock's depth
+      const pad = mob ? 10 : 20;
+
+      // the biggest circle that clears the hero's text and floating tiles
+      let cx = w / 2, cy = h / 2, rPx = Math.min(w, h) / 2 - pad, keepLeft = 0;
+      if (!mob) {
+        const box = cv.getBoundingClientRect(), keep = [];
+        const add = e => {
+          const r = e && e.getBoundingClientRect();
+          if (r && r.width > 1 && r.height > 1) keep.push([r.left - box.left, r.top - box.top, r.right - box.left, r.bottom - box.top]);
+        };
+        add(document.querySelector('.hero .wrap>div'));                  // the column of text
+        document.querySelectorAll('.hero .stats>div').forEach(add);      // the tiles that float free
+        keepLeft = keep.length ? keep[0][2] : w * .5;
+        const away = (x, y, b) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]));
+        rPx = 0;
+        for (let i = 0; i <= 48; i++) for (let j = 0; j <= 30; j++) {
+          const x = keepLeft + (w - keepLeft) * i / 48, y = h * j / 30;
+          let r = Math.min(x - keepLeft, w - x, y, h - y) - pad;
+          for (const b of keep) { if (r <= rPx) break; r = Math.min(r, away(x, y, b) - pad); }
+          if (r > rPx) { rPx = r; cx = x; cy = y; }
+        }
+        rPx = Math.max(60, rPx);
+      }
+      // the camera looks part of the way toward the clock, so aim past where it should land
+      coreX = (cx - w / 2) * wpp / .55;
+      coreY = (h / 2 - cy) * wpp / .5;
+      core.scale.setScalar(Math.max(.45, Math.min(2.4, rPx * wpp / R0)));
     };
     new ResizeObserver(() => size()).observe(cv);
     size(); addEventListener('resize', size);
+    setTimeout(size, 2800);   // the hero tiles land after their entry, so measure the room again
 
     const arcN = arcCore.geometry.index.count, glowN = arcGlow.geometry.index.count;
     const t0 = performance.now(); let last = t0, vis = true, slow = 0;
