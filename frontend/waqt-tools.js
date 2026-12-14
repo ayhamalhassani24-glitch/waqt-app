@@ -50,19 +50,187 @@
   }
   function closeModal() { if (modalBg) modalBg.classList.remove('on'); }
 
-  // ── File reader helper ──
-  function readFile(file) {
-    return new Promise((res, rej) => {
-      if (file.size > 2e6) { rej(new Error('File too large (max 2 MB)')); return; }
-      const reader = new FileReader();
-      reader.onload = () => res(reader.result);
-      reader.onerror = () => rej(new Error('Could not read file'));
-      if (/^(text\/|application\/json|application\/xml)/.test(file.type) || /\.(txt|md|csv|json|xml|py|java|c|cpp|js|html|css)$/i.test(file.name)) {
-        reader.readAsText(file);
-      } else {
-        reader.readAsText(file);
-      }
+  // ── Lazy script loader ──
+  const _loaded = {};
+  function loadScript(url) {
+    if (_loaded[url]) return _loaded[url];
+    _loaded[url] = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = url; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + url));
+      document.head.appendChild(s);
     });
+    return _loaded[url];
+  }
+
+  // ── File reader: extracts text from PDF, DOCX, XLSX, PPTX, and plain text ──
+  async function readFile(file) {
+    if (file.size > 10e6) throw new Error('File too large (max 10 MB)');
+    const name = file.name.toLowerCase();
+    const buf = () => new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result);
+      r.onerror = () => rej(new Error('Could not read file'));
+      r.readAsArrayBuffer(file);
+    });
+
+    // ── PDF: use pdf.js ──
+    if (name.endsWith('.pdf')) {
+      await loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.mjs');
+      if (!window.pdfjsLib && window['pdfjs-dist/build/pdf']) window.pdfjsLib = window['pdfjs-dist/build/pdf'];
+      // fallback: try the UMD build
+      if (!window.pdfjsLib) {
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.js');
+      }
+      const lib = window.pdfjsLib;
+      if (!lib) throw new Error('PDF parser could not load');
+      lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.js';
+      const doc = await lib.getDocument({ data: await buf() }).promise;
+      const pages = [];
+      for (let i = 1; i <= Math.min(doc.numPages, 60); i++) {
+        const page = await doc.getPage(i);
+        const tc = await page.getTextContent();
+        pages.push(tc.items.map(it => it.str).join(' '));
+      }
+      return pages.join('\n\n').slice(0, 24000);
+    }
+
+    // ── XLSX: use SheetJS (already in the app, or load it) ──
+    if (name.endsWith('.xlsx') || name.endsWith('.xls') || name.endsWith('.csv')) {
+      if (!window.XLSX) {
+        await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+      }
+      const wb = window.XLSX.read(await buf(), { type: 'array' });
+      const text = wb.SheetNames.map(sn => {
+        const csv = window.XLSX.utils.sheet_to_csv(wb.Sheets[sn]);
+        return '## ' + sn + '\n' + csv;
+      }).join('\n\n');
+      return text.slice(0, 24000);
+    }
+
+    // ── DOCX: unzip and extract text from document.xml ──
+    if (name.endsWith('.docx')) {
+      const ab = await buf();
+      const text = await extractDocxText(ab);
+      return text.slice(0, 24000);
+    }
+
+    // ── PPTX: unzip and extract text from slide XMLs ──
+    if (name.endsWith('.pptx')) {
+      const ab = await buf();
+      const text = await extractPptxText(ab);
+      return text.slice(0, 24000);
+    }
+
+    // ── DOC/PPT (old binary formats): warn user ──
+    if (name.endsWith('.doc') || name.endsWith('.ppt')) {
+      throw new Error('Old .doc/.ppt format not supported — save as .docx/.pptx and try again');
+    }
+
+    // ── Plain text fallback ──
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result.slice(0, 24000));
+      r.onerror = () => rej(new Error('Could not read file'));
+      r.readAsText(file);
+    });
+  }
+
+  // ── DOCX text extraction using ZIP via DecompressionStream ──
+  async function extractDocxText(ab) {
+    const entries = await unzip(ab);
+    const docXml = entries['word/document.xml'];
+    if (!docXml) throw new Error('Not a valid DOCX file');
+    const xml = new TextDecoder().decode(docXml);
+    // Extract text from <w:t> tags
+    const texts = [];
+    xml.replace(/<w:t[^>]*>([\s\S]*?)<\/w:t>/g, (_, t) => { texts.push(t); });
+    // Add paragraph breaks at </w:p>
+    let result = xml.replace(/<\/w:p>/g, '\n').replace(/<w:t[^>]*>/g, '').replace(/<[^>]+>/g, '');
+    return decodeXmlEntities(result.replace(/\n{3,}/g, '\n\n').trim());
+  }
+
+  // ── PPTX text extraction ──
+  async function extractPptxText(ab) {
+    const entries = await unzip(ab);
+    const slides = Object.keys(entries)
+      .filter(k => /^ppt\/slides\/slide\d+\.xml$/.test(k))
+      .sort((a, b) => {
+        const na = +a.match(/\d+/)[0], nb = +b.match(/\d+/)[0];
+        return na - nb;
+      });
+    const pages = [];
+    for (const key of slides.slice(0, 60)) {
+      const xml = new TextDecoder().decode(entries[key]);
+      const text = xml.replace(/<\/a:p>/g, '\n').replace(/<[^>]+>/g, '').trim();
+      if (text) pages.push(decodeXmlEntities(text));
+    }
+    return pages.join('\n\n---\n\n');
+  }
+
+  function decodeXmlEntities(s) {
+    return s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+  }
+
+  // ── Minimal ZIP reader (no library needed) ──
+  async function unzip(ab) {
+    const dv = new DataView(ab);
+    const entries = {};
+    // Find end of central directory
+    let eocd = -1;
+    for (let i = ab.byteLength - 22; i >= Math.max(0, ab.byteLength - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('Not a valid ZIP file');
+    const cdOffset = dv.getUint32(eocd + 16, true);
+    const cdSize = dv.getUint32(eocd + 12, true);
+    let pos = cdOffset;
+    const end = cdOffset + cdSize;
+    while (pos < end) {
+      if (dv.getUint32(pos, true) !== 0x02014b50) break;
+      const method = dv.getUint16(pos + 10, true);
+      const compSize = dv.getUint32(pos + 20, true);
+      const uncompSize = dv.getUint32(pos + 24, true);
+      const nameLen = dv.getUint16(pos + 28, true);
+      const extraLen = dv.getUint16(pos + 30, true);
+      const commentLen = dv.getUint16(pos + 32, true);
+      const localOffset = dv.getUint32(pos + 42, true);
+      const name = new TextDecoder().decode(new Uint8Array(ab, pos + 46, nameLen));
+      pos += 46 + nameLen + extraLen + commentLen;
+
+      // Read local file header to find data start
+      const lNameLen = dv.getUint16(localOffset + 26, true);
+      const lExtraLen = dv.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+      const raw = new Uint8Array(ab, dataStart, compSize);
+
+      if (method === 0) {
+        entries[name] = raw;
+      } else if (method === 8) {
+        // Deflate: use DecompressionStream
+        try {
+          const ds = new DecompressionStream('deflate-raw');
+          const writer = ds.writable.getWriter();
+          writer.write(raw);
+          writer.close();
+          const reader = ds.readable.getReader();
+          const chunks = [];
+          let total = 0;
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            total += value.length;
+          }
+          const result = new Uint8Array(total);
+          let offset = 0;
+          for (const c of chunks) { result.set(c, offset); offset += c.length; }
+          entries[name] = result;
+        } catch {
+          // skip unreadable entries
+        }
+      }
+    }
+    return entries;
   }
 
   // ── Build tool cards ──
@@ -148,7 +316,7 @@
 
       body.innerHTML = `
         <div class="w3field"><label>Upload your course material</label>
-          <div class="w3drop" id="w3coach-drop"><div class="w3drop-icon">📄</div>Drop a file here or click to browse<input type="file" accept=".txt,.md,.csv,.json,.py,.java,.c,.cpp,.js,.html,.pdf,.doc,.docx" hidden></div>
+          <div class="w3drop" id="w3coach-drop"><div class="w3drop-icon">📄</div>Drop a file here or click to browse<input type="file" accept=".txt,.md,.csv,.json,.py,.java,.c,.cpp,.js,.html,.pdf,.docx,.xlsx,.xls,.pptx" hidden></div>
           <p id="w3coach-fname" style="font-size:13px;color:#dd750d;margin-top:6px"></p></div>
         <div class="w3field"><label>Or paste material directly</label>
           <textarea rows="4" id="w3coach-text" placeholder="Paste your notes, slides text, or chapter content here…"></textarea></div>
@@ -167,7 +335,8 @@
       drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) pickFile(e.dataTransfer.files[0]); };
       inp.onchange = () => { if (inp.files[0]) pickFile(inp.files[0]); };
       async function pickFile(f) {
-        try { material = await readFile(f); file = f; fname.textContent = '✅ ' + f.name; }
+        fname.textContent = '⏳ Reading ' + f.name + '…';
+        try { material = await readFile(f); file = f; fname.textContent = '✅ ' + f.name + ' (' + Math.round(material.length/1000) + 'k chars)'; }
         catch (e) { fname.textContent = '❌ ' + e.message; }
       }
       lvls.forEach(l => l.onclick = () => { level = +l.dataset.l; lvls.forEach(x => x.classList.toggle('on', x === l)); });
@@ -237,7 +406,7 @@
       let material = '';
       body.innerHTML = `
         <div class="w3field"><label>Upload a file to understand</label>
-          <div class="w3drop" id="w3und-drop"><div class="w3drop-icon">📂</div>Drop a file here or click to browse<input type="file" accept=".txt,.md,.csv,.json,.py,.java,.c,.cpp,.js,.html" hidden></div>
+          <div class="w3drop" id="w3und-drop"><div class="w3drop-icon">📂</div>Drop a file here or click to browse<input type="file" accept=".txt,.md,.csv,.json,.py,.java,.c,.cpp,.js,.html,.pdf,.docx,.xlsx,.xls,.pptx" hidden></div>
           <p id="w3und-fname" style="font-size:13px;color:#dd750d;margin-top:6px"></p></div>
         <div class="w3field"><label>Or paste the content</label>
           <textarea rows="5" id="w3und-text" placeholder="Paste lecture notes, code, or any text you want explained…"></textarea></div>
@@ -256,7 +425,8 @@
       drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) pickFile(e.dataTransfer.files[0]); };
       inp.onchange = () => { if (inp.files[0]) pickFile(inp.files[0]); };
       async function pickFile(f) {
-        try { material = await readFile(f); fname.textContent = '✅ ' + f.name; }
+        fname.textContent = '⏳ Reading ' + f.name + '…';
+        try { material = await readFile(f); fname.textContent = '✅ ' + f.name + ' (' + Math.round(material.length/1000) + 'k chars)'; }
         catch (e) { fname.textContent = '❌ ' + e.message; }
       }
 
@@ -292,7 +462,7 @@
     // file attach
     const fileLabel = document.createElement('label');
     fileLabel.className = 'w3file-label';
-    fileLabel.innerHTML = '📎 Attach<input type="file" accept=".txt,.md,.csv,.json,.py,.java,.c,.cpp,.js,.html">';
+    fileLabel.innerHTML = '📎 Attach<input type="file" accept=".txt,.md,.csv,.json,.py,.java,.c,.cpp,.js,.html,.pdf,.docx,.xlsx,.xls,.pptx">';
     const fileInput = fileLabel.querySelector('input');
     const fileStatus = document.createElement('span');
     fileStatus.style.cssText = 'font-size:12px;color:#dd750d';
