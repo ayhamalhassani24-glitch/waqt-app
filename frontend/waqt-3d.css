@@ -131,9 +131,17 @@ nav>.wrap{perspective:1000px}
   box-shadow:0 6px 0 #0006,0 0 30px var(--c)}
 .w3card b{display:block;font-size:19px;line-height:1.25;transform:translateZ(18px)}
 .w3card span{display:block;margin-top:5px;font-size:13px;color:#a9c4ec;transform:translateZ(12px)}
-.w3ring-ctl{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.w3ring-wrap{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.w3ring-wrap.w3grab{cursor:grabbing}
+.w3ring-wrap:focus-visible{outline:2px solid #8fc4ff;outline-offset:3px}
+.w3ring-ctl{display:flex;justify-content:center;gap:9px;margin-top:14px}
+.w3dot{width:9px;height:9px;padding:0;border-radius:50%;border:0;cursor:pointer;
+  background:#8fc4ff40;box-shadow:0 1px 0 #0b1030;transition:transform .3s cubic-bezier(.2,.8,.2,1.4),background .3s,box-shadow .3s}
+.w3dot:hover{background:#8fc4ff80;transform:translateZ(8px) scale(1.2)}
+.w3dot.on{background:var(--or,#dd750d);transform:scale(1.35);box-shadow:0 0 14px -2px #dd750d}
+.w3hint{margin-top:9px;text-align:center;font-size:13px;color:#a9c4ec}
 #founders.in3d .w3ring-wrap{animation:w3ringIn 1.1s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:.15s}
-#founders.in3d .w3ring-ctl .btn{animation:w3key .65s cubic-bezier(.2,.8,.2,1.25) backwards;animation-delay:.75s}
+#founders.in3d .w3ring-ctl .w3dot,#founders.in3d .w3hint{animation:w3key .65s cubic-bezier(.2,.8,.2,1.25) backwards;animation-delay:.75s}
 @keyframes w3ringIn{from{opacity:0;transform:translateZ(-500px) rotateY(-45deg)}}
 @keyframes w3key{from{opacity:0;transform:translateZ(-90px) rotateX(-65deg)}}
 /* ---------- feedback ---------- */
@@ -169,7 +177,7 @@ nav>.wrap{perspective:1000px}
 /* once the entry has had its time the animations step aside, so nothing can stay hidden
    if the browser never ran them (a tab opened in the background, say) */
 #founders.w3settled .fcard,#founders.w3settled .utas,#founders.w3settled .w3ring-wrap,
-#founders.w3settled .w3ring-ctl .btn,#feedback.w3settled .box,#feedback.w3settled .field,
+#founders.w3settled .w3ring-ctl .w3dot,#feedback.w3settled .box,#feedback.w3settled .field,
 #feedback.w3settled .btn.wide,#feedback.w3settled .box>.note,
 #feedback.w3settled .rate .stars button:not(.w3pop){animation:none}
 /* a star that has just been chosen spins once; written last so it wins over the entry */

@@ -877,6 +877,7 @@ p,li,td,th,label,.note,small{text-shadow:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="stylesheet" href="waqt-3d.css">
+<link rel="stylesheet" href="waqt-tools.css">
 </head>
 <body>
 <canvas id="bg3d" aria-hidden="true"></canvas>
@@ -2111,5 +2112,6 @@ render();newChat();paintAccount();loadAccount();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script src="waqt-3d.js"></script>
+<script src="waqt-tools.js"></script>
 </body>
 </html>

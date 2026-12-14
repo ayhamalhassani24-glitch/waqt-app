@@ -80,10 +80,15 @@ ${planText(plan)}`;
 }
 
 export async function streamClaude(convo, plan, name, onDelta) {
+  return streamPrompt(buildSystem(convo, plan, name), convo.slice(-10), onDelta);
+}
+
+// One call to Claude with a system prompt of our own: used by the study tools
+// (understanding a file, the exam coach, recovery) as well as by the chat agent.
+export async function streamPrompt(system, messages, onDelta) {
   const key = apiKey();
   if (!key) throw Object.assign(new Error('No Anthropic API key is set'), { code: 'no_key' });
-  const system = buildSystem(convo, plan, name);
-  const payload = JSON.stringify({ model: MODEL(), max_tokens: 8000, system, messages: convo.slice(-10), stream: true });
+  const payload = JSON.stringify({ model: MODEL(), max_tokens: 8000, system, messages, stream: true });
   let res, lastErr;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {

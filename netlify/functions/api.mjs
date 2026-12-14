@@ -408,6 +408,44 @@ export default async (req) => {
       } catch (e) { console.error('trigger', e && e.message); }
       return json(200, { jobId, chatId: chat.id, title: chat.title, isNew });
     }
+    // one-shot AI tasks: understand, coach, recovery, mark
+    if (path === 'ask' && req.method === 'POST') {
+      const purpose = String(body.purpose || '').slice(0, 20);
+      if (!['understand', 'coach', 'mark', 'recovery'].includes(purpose))
+        return err(400, 'purpose', 'Unknown purpose.');
+      if (d.usage.day !== today()) d.usage = { day: today(), count: 0 };
+      if (d.usage.count >= DAILY_LIMIT()) return err(429, 'limit', `You've reached today's limit of ${DAILY_LIMIT()} messages. Try again tomorrow.`);
+      const material = String(body.material || '').slice(0, 24000);
+      const level = Math.min(3, Math.max(1, Math.round(+body.level || 1)));
+      const question = String(body.question || '').trim().slice(0, 2000);
+      const convo = body.messages && Array.isArray(body.messages)
+        ? body.messages.slice(-10).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content || '').slice(0, 4000) }))
+        : question ? [{ role: 'user', content: question }] : [];
+      if (!convo.length) return err(400, 'empty', 'Send a question or message.');
+
+      const SYSTEMS = {
+        understand: `You are Waqt's study helper. The student uploaded course material and wants to understand it. Explain clearly, use examples, and ask if they want deeper detail on any part.\n\nMATERIAL:\n${material}`,
+        coach: `You are Waqt's AI Exam Coach. The student uploaded their course material. Quiz them at level ${level}/3 (1=basic recall, 2=application, 3=analysis/synthesis). Ask ONE question at a time, wait for their answer, then give feedback and the next question. Be encouraging but accurate. Mark wrong answers clearly.\n\nMATERIAL:\n${material}`,
+        mark: `You are Waqt's answer checker. The student uploaded course material and will paste their answer to a question. Grade it against the material, explain what's right and wrong, and suggest improvements.\n\nMATERIAL:\n${material}`,
+        recovery: `You are Waqt's Smart Recovery advisor. The student's planner and grades suggest they are falling behind. Analyse their situation, identify what to prioritise, and build a realistic catch-up plan. Be honest but supportive.\n\nSTUDENT PLAN:\n${JSON.stringify(d.plan)}`
+      };
+
+      const jobId = crypto.randomUUID();
+      await jobs().setJSON(jobId, {
+        id: jobId, kind: 'task', userId: user.id, purpose,
+        system: SYSTEMS[purpose], convo,
+        text: '', done: false, error: null, started: 0, at: Date.now()
+      });
+      try {
+        await fetch(new URL('/.netlify/functions/agent-background', req.url).toString(), {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ jobId, token: user.token }), signal: AbortSignal.timeout(5000)
+        });
+      } catch (e) { console.error('trigger', e && e.message); }
+      d.usage.count++;
+      await save(user.id, d);
+      return json(200, { jobId });
+    }
     if (path.startsWith('job/') && req.method === 'GET') {
       const j = await jobs().get(decodeURIComponent(path.slice(4)), { type: 'json' });
       if (!j || j.userId !== user.id) return err(404, 'not_found', 'That answer is no longer available.');

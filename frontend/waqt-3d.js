@@ -70,26 +70,71 @@
         ring.append(card);
       });
 
+      // dots show where you are on the ring
       const ctl = document.createElement('div');
       ctl.className = 'w3ring-ctl';
-      const key = (label, dir) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'btn ghost';
-        b.textContent = label;
-        b.onclick = () => { idx += dir; turn(); stop(); };
-        return b;
+      const dots = cards.map((c, i) => {
+        const d = document.createElement('button');
+        d.type = 'button'; d.className = 'w3dot';
+        d.setAttribute('aria-label', 'Show ' + ((c.querySelector('b') || {}).textContent || 'card ' + (i + 1)));
+        d.onclick = () => { idx = i + Math.round((idx - i) / cards.length) * cards.length; turn(); stop(); };
+        ctl.append(d); return d;
+      });
+      const mark = () => {
+        const at = ((idx % cards.length) + cards.length) % cards.length;
+        dots.forEach((d, i) => d.classList.toggle('on', i === at));
+        ring.setAttribute('aria-label', 'Showing ' + ((cards[at].querySelector('b') || {}).textContent || ''));
       };
-      ctl.append(key('Previous', -1), key('Next', 1));
+      const show = () => { turn(); mark(); };
 
       wrap.append(ring);
-      grid.after(wrap, ctl);
+      const hint = document.createElement('p');
+      hint.className = 'w3hint';
+      hint.textContent = 'Swipe to meet the team';
+      grid.after(wrap, ctl, hint);
       grid.hidden = true;            // the flat grid stays in the page for anything without 3D
       document.body.classList.add('hasring');
 
       const rz = () => ring.style.setProperty('--rz', (innerWidth < 700 ? 240 : 310) + 'px');
-      rz(); addEventListener('resize', rz); turn();
-      wrap.addEventListener('pointerenter', stop);
+      rz(); addEventListener('resize', rz); show();
+
+      // swipe with a finger, drag with the mouse, or use the arrow keys
+      const DEG = .32;                        // degrees of turn per pixel dragged
+      let id = null, x0 = 0, dx = 0, moved = false;
+      wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'group');
+      wrap.addEventListener('pointerdown', e => {
+        if (id !== null) return;
+        id = e.pointerId; x0 = e.clientX; dx = 0; moved = false;
+        stop(); wrap.classList.add('w3grab'); ring.style.transition = 'none';
+        wrap.setPointerCapture(id);
+      });
+      wrap.addEventListener('pointermove', e => {
+        if (e.pointerId !== id) return;
+        dx = e.clientX - x0;
+        if (Math.abs(dx) > 4) moved = true;
+        ring.style.transform = `translateZ(calc(var(--rz) * -1)) rotateY(${-idx * step + dx * DEG}deg)`;
+      });
+      const release = e => {
+        if (e.pointerId !== id) return;
+        wrap.releasePointerCapture(id); id = null;
+        wrap.classList.remove('w3grab'); ring.style.transition = '';
+        if (moved) {
+          // a flick of a third of a card is enough to move on
+          const by = dx * DEG / step;
+          idx -= Math.abs(by) > .33 ? (by > 0 ? Math.max(1, Math.round(by)) : Math.min(-1, Math.round(by))) : 0;
+        }
+        show();
+      };
+      wrap.addEventListener('pointerup', release);
+      wrap.addEventListener('pointercancel', release);
+      wrap.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault(); stop(); idx += e.key === 'ArrowRight' ? 1 : -1; show();
+      });
+      wrap.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') stop(); });
+      const ticker = setInterval(() => { if (auto) mark(); }, 400);
+      addEventListener('pagehide', () => { clearInterval(ticker); stop(); });
       return true;
     };
 
@@ -122,7 +167,7 @@
       setTimeout(() => e.target.classList.add('w3settled'), 2600);
       io.unobserve(e.target);
     }), { threshold: .12 });
-    ['#founders', '#feedback'].forEach(sel => { const s = document.querySelector(sel); if (s) io.observe(s); });
+    ['#founders', '#feedback', '#tools'].forEach(sel => { const s = document.querySelector(sel); if (s) io.observe(s); });
   }
 
   /* ---------- hero: split the headline, parallax the layers ---------- */
