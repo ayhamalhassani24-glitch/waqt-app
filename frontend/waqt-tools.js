@@ -69,24 +69,14 @@
   const TOOLS = [
     { id: 'recovery', icon: '⚡', color: '#e04545', title: 'Smart Recovery', desc: 'Falling behind? Get a realistic catch-up plan based on your tasks.', badge: 'AI' },
     { id: 'coach',    icon: '🎯', color: '#4d63ae', title: 'AI Exam Coach', desc: 'Upload your material and get quizzed at 3 difficulty levels.', badge: '3 levels' },
-    { id: 'understand', icon: '📚', color: '#2bb3a3', title: 'Upload & Understand', desc: 'Drop a file and Waqt explains it in plain English.', badge: 'Upload' },
-    { id: 'voice',   icon: '🎙️', color: '#7b5cd6', title: 'Voice + File', desc: 'Talk to the AI agent by voice and attach files.', badge: 'Voice' }
+    { id: 'understand', icon: '📚', color: '#2bb3a3', title: 'Upload & Understand', desc: 'Drop a file and Waqt explains it in plain English.', badge: 'Upload' }
   ];
 
   function init() {
-    const section = document.getElementById('tools');
-    if (section) return;
+    const grid = document.getElementById('w3tools');
+    if (!grid || grid.children.length) return;
 
-    // create the tools section before founders
-    const founders = document.getElementById('founders');
-    if (!founders) return;
-    const sec = document.createElement('section');
-    sec.className = 'band mode';
-    sec.id = 'tools';
-    sec.innerHTML = '<div class="wrap"><div class="panel-head"><span class="pill">Study Tools</span><h2>AI-powered study tools</h2></div><p class="lede">Smart tools that use your course material to help you study, recover and ace your exams.</p><div class="w3tools" id="w3tools"></div></div>';
-    founders.parentElement.insertBefore(sec, founders);
-
-    const grid = sec.querySelector('#w3tools');
+    const sec = grid.closest('section');
     TOOLS.forEach((t, i) => {
       const card = document.createElement('div');
       card.className = 'w3tool';
@@ -120,7 +110,6 @@
       case 'recovery': openRecovery(); break;
       case 'coach':    openCoach(); break;
       case 'understand': openUnderstand(); break;
-      case 'voice':    openVoice(); break;
     }
   }
 
@@ -292,90 +281,96 @@
     });
   }
 
-  // ── 4. Voice + File for agent ──
-  function openVoice() {
-    openModal('🎙️ Voice + File', body => {
-      let fileText = '', recognition = null, recording = false;
+  // ── 4. Voice + File: injected into the agent composer ──
+  function initAgentVoiceFile() {
+    const composer = document.querySelector('#chatbox .composer');
+    if (!composer || composer.querySelector('.w3composer-extra')) return;
 
-      body.innerHTML = `
-        <p style="color:#8faad4;margin-bottom:14px">Speak your question or drop a file, then send it to the Waqt agent.</p>
-        <div class="w3field"><label>Attach a file (optional)</label>
-          <div class="w3drop" id="w3vf-drop"><div class="w3drop-icon">📎</div>Drop a file or click to browse<input type="file" hidden></div>
-          <p id="w3vf-fname" style="font-size:13px;color:#dd750d;margin-top:6px"></p></div>
-        <div class="w3field"><label>Your message</label>
-          <textarea rows="3" id="w3vf-msg" placeholder="Type, or tap the microphone to speak…"></textarea></div>
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
-          <button class="w3voice" id="w3vf-mic" aria-label="Record voice" title="Tap to speak">🎙️</button>
-          <span id="w3vf-status" style="font-size:13px;color:#6880aa">Tap the mic to speak</span>
-        </div>`;
+    const extra = document.createElement('div');
+    extra.className = 'w3composer-extra';
 
-      const drop = body.querySelector('#w3vf-drop');
-      const inp = drop.querySelector('input');
-      const fname = body.querySelector('#w3vf-fname');
-      const msg = body.querySelector('#w3vf-msg');
-      const mic = body.querySelector('#w3vf-mic');
-      const status = body.querySelector('#w3vf-status');
+    // file attach
+    const fileLabel = document.createElement('label');
+    fileLabel.className = 'w3file-label';
+    fileLabel.innerHTML = '📎 Attach<input type="file" accept=".txt,.md,.csv,.json,.py,.java,.c,.cpp,.js,.html">';
+    const fileInput = fileLabel.querySelector('input');
+    const fileStatus = document.createElement('span');
+    fileStatus.style.cssText = 'font-size:12px;color:#dd750d';
 
-      drop.onclick = () => inp.click();
-      drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
-      drop.ondragleave = () => drop.classList.remove('over');
-      drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) pickFile(e.dataTransfer.files[0]); };
-      inp.onchange = () => { if (inp.files[0]) pickFile(inp.files[0]); };
-      async function pickFile(f) {
-        try { fileText = await readFile(f); fname.textContent = '✅ ' + f.name; }
-        catch (e) { fname.textContent = '❌ ' + e.message; }
-      }
+    fileInput.onchange = async () => {
+      const f = fileInput.files[0];
+      if (!f) return;
+      try {
+        window._waqtAttachment = await readFile(f);
+        fileStatus.textContent = '✅ ' + f.name;
+      } catch (e) { fileStatus.textContent = '❌ ' + e.message; window._waqtAttachment = ''; }
+    };
 
-      // speech recognition
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        mic.disabled = true;
-        status.textContent = 'Voice not supported in this browser';
-      } else {
-        mic.onclick = () => {
-          if (recording) { recognition.stop(); return; }
-          recognition = new SR();
-          recognition.lang = 'en-US';
-          recognition.interimResults = true;
-          recognition.continuous = true;
-          let final = msg.value;
-          recognition.onresult = e => {
-            let interim = '';
-            for (let i = e.resultIndex; i < e.results.length; i++) {
-              if (e.results[i].isFinal) final += (final ? ' ' : '') + e.results[i][0].transcript;
-              else interim += e.results[i][0].transcript;
-            }
-            msg.value = final + (interim ? ' ' + interim : '');
-          };
-          recognition.onend = () => { recording = false; mic.classList.remove('recording'); status.textContent = 'Tap the mic to speak'; };
-          recognition.onerror = e => { recording = false; mic.classList.remove('recording'); status.textContent = 'Error: ' + e.error; };
-          recognition.start();
-          recording = true;
-          mic.classList.add('recording');
-          status.textContent = 'Listening… tap again to stop';
+    // voice button
+    const mic = document.createElement('button');
+    mic.className = 'w3voice';
+    mic.type = 'button';
+    mic.setAttribute('aria-label', 'Record voice');
+    mic.title = 'Tap to speak';
+    mic.textContent = '🎙️';
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null, recording = false;
+    const ta = composer.querySelector('textarea');
+
+    if (!SR) {
+      mic.disabled = true;
+      mic.title = 'Voice not supported';
+    } else {
+      mic.onclick = () => {
+        if (recording) { recognition.stop(); return; }
+        recognition = new SR();
+        recognition.lang = 'en-US';
+        recognition.interimResults = true;
+        recognition.continuous = true;
+        let final = ta.value;
+        recognition.onresult = e => {
+          let interim = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            if (e.results[i].isFinal) final += (final ? ' ' : '') + e.results[i][0].transcript;
+            else interim += e.results[i][0].transcript;
+          }
+          ta.value = final + (interim ? ' ' + interim : '');
         };
-      }
-
-      const ans = document.createElement('div');
-      ans.className = 'w3answer';
-      const btn = document.createElement('button');
-      btn.className = 'w3submit';
-      btn.textContent = 'Send to Waqt';
-      btn.onclick = async () => {
-        const question = msg.value.trim();
-        if (!question && !fileText) return;
-        btn.disabled = true;
-        ans.textContent = '';
-        try {
-          const purpose = fileText ? 'understand' : 'recovery';
-          const d = await api('ask', { purpose, material: fileText, question: question || 'Explain this.' });
-          await pollJob(d.jobId, ans);
-        } catch (e) { ans.textContent = e.message; ans.classList.add('error'); }
-        btn.disabled = false;
+        recognition.onend = () => { recording = false; mic.classList.remove('recording'); };
+        recognition.onerror = () => { recording = false; mic.classList.remove('recording'); };
+        recognition.start();
+        recording = true;
+        mic.classList.add('recording');
       };
-      body.appendChild(btn);
-      body.appendChild(ans);
-    });
+    }
+
+    extra.appendChild(mic);
+    extra.appendChild(fileLabel);
+    extra.appendChild(fileStatus);
+    composer.appendChild(extra);
+
+    // intercept the Send button to prepend the file content
+    const sendBtn = document.getElementById('send');
+    if (sendBtn && !sendBtn._w3patched) {
+      sendBtn._w3patched = true;
+      sendBtn.addEventListener('click', () => {
+        if (window._waqtAttachment && ta) {
+          const prefix = '📎 [Attached file content]:\n' + window._waqtAttachment.slice(0, 3500) + '\n\n';
+          ta.value = prefix + ta.value;
+          window._waqtAttachment = '';
+          fileStatus.textContent = '';
+          fileInput.value = '';
+        }
+      }, true);
+    }
+  }
+
+  // observe the chatbox becoming visible to inject voice+file
+  const chatbox = document.getElementById('chatbox');
+  if (chatbox) {
+    new MutationObserver(() => { if (!chatbox.hidden) initAgentVoiceFile(); }).observe(chatbox, { attributes: true, attributeFilter: ['hidden'] });
+    if (!chatbox.hidden) initAgentVoiceFile();
   }
 
   // ── Boot ──

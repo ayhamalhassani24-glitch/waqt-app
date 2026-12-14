@@ -133,7 +133,7 @@ nav.sticky{box-shadow:0 12px 34px #00061e2e}
 }
 
 /* ---------- option chooser ---------- */
-.chooser{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:24px}
+.chooser{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
 .opt{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;text-align:left;padding:22px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--soft);font-size:15px;box-shadow:var(--shadow);transition:transform .18s,border-color .18s}
 .opt:hover{transform:translateY(-3px);border-color:var(--blue2)}
 .opt .ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--zone);color:var(--blue)}
@@ -887,7 +887,7 @@ p,li,td,th,label,.note,small{text-shadow:none}
 <nav><div class="wrap">
   <a class="brand" href="#top"><img src="logo.svg" alt=""><span>Waqt<small>Study planner · UTAS</small></span></a>
   <div class="navlinks">
-    <a href="#start">Plan my week</a><a href="#start">AI agent</a><a href="#founders">Our team</a><a href="#feedback">Feedback</a>
+    <a href="#start">Plan my week</a><a href="#start">AI agent</a><a href="#tools-card">Study tools</a><a href="#founders">Our team</a><a href="#feedback">Feedback</a>
   </div>
   <div class="acct" id="acct"></div>
   <a class="umark" href="#founders" title="University of Technology and Applied Sciences"><img src="utas-mark.webp" alt="University of Technology and Applied Sciences" width="104" height="150" loading="lazy"></a>
@@ -931,7 +931,7 @@ p,li,td,th,label,.note,small{text-shadow:none}
 <main>
 <section class="band" id="start"><div class="wrap">
   <h2>Choose how to use Waqt</h2>
-  <p class="lede" style="margin-top:9px">Two ways to work. Pick one and everything you need opens right below it.</p>
+  <p class="lede" style="margin-top:9px">Three ways to work. Pick one and everything you need opens right below it.</p>
   <div class="chooser" role="group" aria-label="Choose how to use Waqt">
     <button class="opt" type="button" data-mode="planner" aria-pressed="true">
       <span class="pick">Open ✓</span>
@@ -942,8 +942,14 @@ p,li,td,th,label,.note,small{text-shadow:none}
     <button class="opt" type="button" data-mode="agent" id="agent-card" aria-pressed="false">
       <span class="pick">Open ✓</span>
       <span class="ic"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9 10h30a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5H22l-9 7v-7h-4a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="22" r="3" fill="#fd8702"/><circle cx="30" cy="22" r="3" fill="#fd8702"/></svg></span>
-      <span><b>2 · Ask the AI agent</b>Chat about priorities, exam prep, a missed session or a group project. It can turn any answer into a file.
-        <span class="tagrow"><i>Study advice</i><i>Makes tables</i><i>Emails your plan</i></span></span>
+      <span><b>2 · Ask the AI agent</b>Chat about priorities, exam prep, a missed session or a group project. Voice input and file attachments supported.
+        <span class="tagrow"><i>Study advice</i><i>Voice input</i><i>File attach</i><i>Emails your plan</i></span></span>
+    </button>
+    <button class="opt" type="button" data-mode="tools" id="tools-card" aria-pressed="false">
+      <span class="pick">Open ✓</span>
+      <span class="ic"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8" y="6" width="32" height="36" rx="6" stroke="currentColor" stroke-width="3"/><path d="M16 16h16M16 24h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="8" fill="#fd8702" stroke="currentColor" stroke-width="2"/><path d="M30 32l2 2 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span><b>3 · AI study tools</b>Upload your material and use smart tools: recovery plans, exam coaching, and instant explanations.
+        <span class="tagrow"><i>Smart Recovery</i><i>Exam Coach</i><i>Upload &amp; Understand</i></span></span>
     </button>
   </div>
 </div></section>
@@ -1052,6 +1058,13 @@ p,li,td,th,label,.note,small{text-shadow:none}
     </aside>
   </div>
 </div></section>
+
+<!-- ============ OPTION 3 ============ -->
+<section class="band mode" id="tools" hidden style="padding-top:6px"><div class="wrap">
+  <div class="panel-head"><span class="pill">Option 3</span><h2>AI-powered study tools</h2></div>
+  <p class="lede">Smart tools that use your course material to help you study, recover and ace your exams.</p>
+  <div class="w3tools" id="w3tools"></div>
+</div></section>
 </main>
 
 <section class="band founders" id="founders"><div class="wrap">
@@ -1091,7 +1104,7 @@ p,li,td,th,label,.note,small{text-shadow:none}
     <p>An AI study planner built by UTAS students. Waqt is not an official UTAS system, and study plans are guidance rather than a guarantee of results.</p>
   </div>
   <div><h4>Waqt</h4><ul>
-    <li><a href="#start">Plan my week</a></li><li><a href="#agent-card">AI agent</a></li><li><a href="#founders">Our team</a></li><li><a href="#feedback">Feedback</a></li></ul></div>
+    <li><a href="#start">Plan my week</a></li><li><a href="#agent-card">AI agent</a></li><li><a href="#tools-card">Study tools</a></li><li><a href="#founders">Our team</a></li><li><a href="#feedback">Feedback</a></li></ul></div>
   <div><h4>Legal</h4><ul>
     <li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms of use</a></li>
     <li><a href="mailto:waqtapplication@gmail.com">Contact the team</a></li></ul></div>
@@ -1779,7 +1792,7 @@ async function loadAccount(){
 
 /* ---------- modes ---------- */
 function showMode(m,scroll){
-  for(const id of ['planner','agent'])$('#'+id).hidden=id!==m;
+  for(const id of ['planner','agent','tools'])$('#'+id).hidden=id!==m;
   document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
   if(scroll)$('#start').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -1787,8 +1800,10 @@ document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
   showMode(b.dataset.mode);try{history.replaceState(null,'','#'+b.dataset.mode)}catch(e){}
   const el=$('#'+b.dataset.mode);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}));
 addEventListener('hashchange',()=>{const hsh=location.hash.slice(1);
-  if(hsh==='agent'||hsh==='planner')showMode(hsh,true)});
-if(location.hash.slice(1)==='agent')showMode('agent');
+  if(hsh==='agent'||hsh==='agent-card'||hsh==='planner')showMode(hsh==='agent-card'?'agent':hsh,true);
+  if(hsh==='tools'||hsh==='tools-card')showMode('tools',true)});
+if(location.hash.slice(1)==='agent'||location.hash.slice(1)==='agent-card')showMode('agent');
+if(location.hash.slice(1)==='tools'||location.hash.slice(1)==='tools-card')showMode('tools');
 
 /* ---------- clock ticks ---------- */
 $('#ticks').innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;
@@ -1906,6 +1921,7 @@ render();newChat();paintAccount();loadAccount();
   var MAP=[
     {id:'start',  label:'Plan',     icon:'<path d="M4 6h16M4 12h11M4 18h7"/>'},
     {id:'agent-card',label:'Agent', icon:'<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M9 15c1.5 1 4.5 1 6 0"/>'},
+    {id:'tools-card',label:'Tools', icon:'<rect x="5" y="3" width="14" height="18" rx="3" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M9 8h6M9 12h4"/><circle cx="15" cy="16" r="3.5" fill="currentColor"/>'},
     {id:'founders',label:'Team',    icon:'<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.9-4.5 5.5-4.5S14 16 14.6 19M16 8.2a3 3 0 010 5.6M18 19c-.3-1.8-1-3-2-3.8"/>'},
     {id:'feedback',label:'Feedback',icon:'<path d="M20 14.5a2.5 2.5 0 01-2.5 2.5H9l-4 3V6.5A2.5 2.5 0 017.5 4h10A2.5 2.5 0 0120 6.5z"/>'}
   ];
