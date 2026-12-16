@@ -1,0 +1,39 @@
+/* RTL overrides for Arabic */
+[dir="rtl"] {
+  text-align: right;
+}
+[dir="rtl"] .nav { flex-direction: row-reverse; }
+[dir="rtl"] .navlinks { flex-direction: row-reverse; }
+[dir="rtl"] .hero-stats { direction: ltr; }
+[dir="rtl"] .chooser-opts { direction: rtl; }
+[dir="rtl"] .pill { margin-left: auto; margin-right: 0; }
+[dir="rtl"] .panel-head { text-align: right; }
+[dir="rtl"] .field label { text-align: right; }
+[dir="rtl"] .composer { direction: rtl; }
+[dir="rtl"] .composer textarea { text-align: right; }
+[dir="rtl"] .chat-head { flex-direction: row-reverse; }
+[dir="rtl"] .chat-head button { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .msgs .msg { text-align: right; }
+[dir="rtl"] .btn { direction: rtl; }
+[dir="rtl"] .tags { flex-direction: row-reverse; }
+[dir="rtl"] .tag { direction: rtl; }
+[dir="rtl"] .box { text-align: right; }
+[dir="rtl"] .grid .day .dh { flex-direction: row-reverse; }
+[dir="rtl"] .ses { direction: rtl; text-align: right; }
+[dir="rtl"] .sum > div { text-align: right; }
+[dir="rtl"] #tasks li { flex-direction: row-reverse; }
+[dir="rtl"] #tasks li .x { margin-left: 0; margin-right: auto; }
+[dir="rtl"] #tasks li .bar { margin-right: 0; margin-left: 10px; }
+[dir="rtl"] .footer-grid { direction: rtl; }
+[dir="rtl"] .footer-grid ul { text-align: right; }
+[dir="rtl"] .rate { direction: ltr; }
+[dir="rtl"] .stars { direction: ltr; }
+[dir="rtl"] table th, [dir="rtl"] table td { text-align: right; }
+[dir="rtl"] table th.n, [dir="rtl"] table td.n { text-align: left; }
+[dir="rtl"] .w3modal-fs { left: auto; right: 8px; }
+[dir="rtl"] .skill { text-align: right; }
+[dir="rtl"] .chatlist { text-align: right; }
+[dir="rtl"] .week-tabs { direction: rtl; }
+[dir="rtl"] .export-bar { flex-direction: row-reverse; }
+[dir="rtl"] .note { text-align: right; }
+[dir="rtl"] .ring { direction: ltr; }

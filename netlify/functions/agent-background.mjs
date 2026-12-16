@@ -36,7 +36,7 @@ export default async (req) => {
     if (job.kind === 'task') {
       await streamPrompt(job.system, job.convo, onDelta);
     } else {
-      await streamClaude(job.convo, job.plan, job.name, onDelta);
+      await streamClaude(job.convo, job.plan, job.name, onDelta, job.lang);
       // save the answer into the student's chat
       try {
         const d = (await users().get(sha(job.userId), { type: 'json' })) || null;

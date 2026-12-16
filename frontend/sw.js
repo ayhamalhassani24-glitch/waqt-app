@@ -1,6 +1,6 @@
 // Keeps WAQT opening instantly and working offline for the shell.
 // Never caches /api/ and never serves a stale page while online.
-const C = 'waqt-v7';
+const C = 'waqt-v8';
 const SHELL = ['/', '/logo.png', '/logo-small.png', '/icon-192.png', '/apple-touch-icon.png', '/manifest.webmanifest'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL)).catch(() => null));

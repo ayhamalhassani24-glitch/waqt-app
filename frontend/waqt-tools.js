@@ -5,6 +5,9 @@
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const token = () => { try { return localStorage.getItem('waqtSession'); } catch { return null; } };
   const plan = () => { try { return JSON.parse(localStorage.getItem('waqt')); } catch { return null; } };
+  const _t = k => window.WAQT_I18N ? window.WAQT_I18N.t(k) : '';
+  const _l = () => window.WAQT_I18N ? window.WAQT_I18N.getLang() : 'en';
+  const _sl = () => window.WAQT_I18N ? window.WAQT_I18N.speechLang() : 'en-US';
 
   async function api(path, body) {
     const t = token();
@@ -241,9 +244,9 @@
 
   // ── Build tool cards ──
   const TOOLS = [
-    { id: 'recovery', icon: '⚡', color: '#e04545', title: 'Smart Recovery', desc: 'Falling behind? Get a realistic catch-up plan based on your tasks.', badge: 'AI' },
-    { id: 'coach',    icon: '🎯', color: '#4d63ae', title: 'AI Exam Coach', desc: 'Upload your material and get quizzed at 3 difficulty levels.', badge: '3 levels' },
-    { id: 'understand', icon: '📚', color: '#2bb3a3', title: 'Upload & Understand', desc: 'Drop a file and Waqt explains it in plain English.', badge: 'Upload' }
+    { id: 'recovery', icon: '⚡', color: '#e04545', titleKey: 'tool.recovery.title', descKey: 'tool.recovery.desc', badgeKey: 'tool.recovery.badge' },
+    { id: 'coach',    icon: '🎯', color: '#4d63ae', titleKey: 'tool.coach.title', descKey: 'tool.coach.desc', badgeKey: 'tool.coach.badge' },
+    { id: 'understand', icon: '📚', color: '#2bb3a3', titleKey: 'tool.understand.title', descKey: 'tool.understand.desc', badgeKey: 'tool.understand.badge' }
   ];
 
   function init() {
@@ -256,7 +259,7 @@
       card.className = 'w3tool';
       card.style.setProperty('--d', i);
       card.style.setProperty('--tc', t.color);
-      card.innerHTML = `<div class="w3tool-icon">${t.icon}</div><b>${t.title}</b><p>${t.desc}</p><span class="w3badge">${t.badge}</span>`;
+      card.innerHTML = `<div class="w3tool-icon">${t.icon}</div><b>${_t(t.titleKey)}</b><p>${_t(t.descKey)}</p><span class="w3badge">${_t(t.badgeKey)}</span>`;
       card.onclick = () => openTool(t.id);
       grid.appendChild(card);
     });
@@ -289,23 +292,23 @@
 
   // ── 1. Smart Recovery ──
   function openRecovery() {
-    openModal('⚡ Smart Recovery', body => {
+    openModal('⚡ ' + _t('tool.recovery.title'), body => {
       const p = plan();
       if (!p || !p.tasks || !p.tasks.length) {
-        body.innerHTML = '<p style="color:#8faad4">Add tasks to your planner first (Option 1 above), then come back here for a recovery plan.</p>';
+        body.innerHTML = '<p style="color:#8faad4">' + _t('tool.recovery.empty') + '</p>';
         return;
       }
-      body.innerHTML = '<p style="color:#8faad4;margin-bottom:16px">Waqt will analyse your planner and build a catch-up plan based on your deadlines and available hours.</p>';
+      body.innerHTML = '<p style="color:#8faad4;margin-bottom:16px">' + _t('tool.recovery.intro') + '</p>';
       const ans = document.createElement('div');
       ans.className = 'w3answer';
       const btn = document.createElement('button');
       btn.className = 'w3submit';
-      btn.textContent = 'Build my recovery plan';
+      btn.textContent = _t('tool.recovery.btn');
       btn.onclick = async () => {
         btn.disabled = true;
         ans.textContent = '';
         try {
-          const d = await api('ask', { purpose: 'recovery' , question: 'Analyse my planner and build a recovery plan.' });
+          const d = await api('ask', { purpose: 'recovery' , question: 'Analyse my planner and build a recovery plan.', lang: _l() });
           await pollJob(d.jobId, ans);
         } catch (e) { ans.textContent = e.message; ans.classList.add('error'); }
         btn.disabled = false;
@@ -317,17 +320,17 @@
 
   // ── 2. AI Exam Coach ──
   function openCoach() {
-    openModal('🎯 AI Exam Coach', body => {
+    openModal('🎯 ' + _t('tool.coach.title'), body => {
       let level = 1, material = '', file = null, messages = [];
 
       body.innerHTML = `
-        <div class="w3field"><label>Upload your course material</label>
-          <div class="w3drop" id="w3coach-drop"><div class="w3drop-icon">📄</div>Drop a file here or click to browse<input type="file" accept=".txt,.md,.csv,.json,.py,.java,.c,.cpp,.js,.html,.pdf,.docx,.xlsx,.xls,.pptx" hidden></div>
+        <div class="w3field"><label>${_t('tool.coach.uploadLabel')}</label>
+          <div class="w3drop" id="w3coach-drop"><div class="w3drop-icon">📄</div>${_t('tool.dropHint')}<input type="file" accept=".txt,.md,.csv,.json,.py,.java,.c,.cpp,.js,.html,.pdf,.docx,.xlsx,.xls,.pptx" hidden></div>
           <p id="w3coach-fname" style="font-size:13px;color:#dd750d;margin-top:6px"></p></div>
-        <div class="w3field"><label>Or paste material directly</label>
-          <textarea rows="4" id="w3coach-text" placeholder="Paste your notes, slides text, or chapter content here…"></textarea></div>
-        <label style="font-size:13px;color:#8faad4;margin-bottom:6px;display:block">Difficulty level</label>
-        <div class="w3levels"><div class="w3lv on" data-l="1">🟢 Basic</div><div class="w3lv" data-l="2">🟡 Medium</div><div class="w3lv" data-l="3">🔴 Hard</div></div>`;
+        <div class="w3field"><label>${_t('tool.coach.pasteLabel')}</label>
+          <textarea rows="4" id="w3coach-text" placeholder="${_t('tool.coach.pasteHint')}"></textarea></div>
+        <label style="font-size:13px;color:#8faad4;margin-bottom:6px;display:block">${_t('tool.coach.diffLabel')}</label>
+        <div class="w3levels"><div class="w3lv on" data-l="1">🟢 ${_t('tool.coach.basic')}</div><div class="w3lv" data-l="2">🟡 ${_t('tool.coach.medium')}</div><div class="w3lv" data-l="3">🔴 ${_t('tool.coach.hard')}</div></div>`;
 
       const drop = body.querySelector('#w3coach-drop');
       const inp = drop.querySelector('input');
@@ -354,15 +357,15 @@
 
       const btn = document.createElement('button');
       btn.className = 'w3submit';
-      btn.textContent = 'Start coaching';
+      btn.textContent = _t('tool.coach.btn');
       btn.onclick = async () => {
         const mat = material || ta.value.trim();
-        if (!mat) { fname.textContent = '❌ Upload or paste material first'; return; }
+        if (!mat) { fname.textContent = '❌ ' + _t('tool.coach.noMaterial'); return; }
         btn.disabled = true;
         ans.textContent = '';
         messages = [{ role: 'user', content: 'Start quizzing me.' }];
         try {
-          const d = await api('ask', { purpose: 'coach', material: mat, level, messages });
+          const d = await api('ask', { purpose: 'coach', material: mat, level, messages, lang: _l() });
           await pollJob(d.jobId, ans);
           messages.push({ role: 'assistant', content: ans.textContent });
           showFollowUp(mat, chatArea, ans, messages);
@@ -381,7 +384,7 @@
     row.style.cssText = 'display:flex;gap:8px;margin-top:10px;align-items:flex-end';
     const inp = document.createElement('textarea');
     inp.rows = 2;
-    inp.placeholder = 'Your answer…';
+    inp.placeholder = _t('tool.coach.answerHint');
     inp.style.cssText = 'flex:1;background:#0a1230;border:1px solid #1e3060;border-radius:12px;color:#e0e8ff;padding:10px 12px;font:inherit;font-size:14px;resize:none';
 
     // voice answer button
@@ -398,7 +401,7 @@
       mic.onclick = () => {
         if (recording) { recognition.stop(); return; }
         recognition = new SR();
-        recognition.lang = 'en-US';
+        recognition.lang = _sl();
         recognition.interimResults = true;
         recognition.continuous = true;
         let final = inp.value;
@@ -421,7 +424,7 @@
     const send = document.createElement('button');
     send.className = 'w3submit';
     send.style.cssText = 'width:auto;padding:10px 18px';
-    send.textContent = 'Send';
+    send.textContent = _t('agent.send');
     send.onclick = async () => {
       const txt = inp.value.trim();
       if (!txt) return;
@@ -445,16 +448,16 @@
 
   // ── 3. Upload & Understand ──
   function openUnderstand() {
-    openModal('📚 Upload & Understand', body => {
+    openModal('📚 ' + _t('tool.understand.title'), body => {
       let material = '';
       body.innerHTML = `
-        <div class="w3field"><label>Upload a file to understand</label>
-          <div class="w3drop" id="w3und-drop"><div class="w3drop-icon">📂</div>Drop a file here or click to browse<input type="file" accept=".txt,.md,.csv,.json,.py,.java,.c,.cpp,.js,.html,.pdf,.docx,.xlsx,.xls,.pptx" hidden></div>
+        <div class="w3field"><label>${_t('tool.understand.uploadLabel')}</label>
+          <div class="w3drop" id="w3und-drop"><div class="w3drop-icon">📂</div>${_t('tool.dropHint')}<input type="file" accept=".txt,.md,.csv,.json,.py,.java,.c,.cpp,.js,.html,.pdf,.docx,.xlsx,.xls,.pptx" hidden></div>
           <p id="w3und-fname" style="font-size:13px;color:#dd750d;margin-top:6px"></p></div>
-        <div class="w3field"><label>Or paste the content</label>
-          <textarea rows="5" id="w3und-text" placeholder="Paste lecture notes, code, or any text you want explained…"></textarea></div>
-        <div class="w3field"><label>What do you want to know? (optional)</label>
-          <textarea rows="2" id="w3und-q" placeholder="e.g. Explain the main concepts, Summarize this chapter…"></textarea></div>`;
+        <div class="w3field"><label>${_t('tool.understand.pasteLabel')}</label>
+          <textarea rows="5" id="w3und-text" placeholder="${_t('tool.understand.pasteHint')}"></textarea></div>
+        <div class="w3field"><label>${_t('tool.understand.qLabel')}</label>
+          <textarea rows="2" id="w3und-q" placeholder="${_t('tool.understand.qHint')}"></textarea></div>`;
 
       const drop = body.querySelector('#w3und-drop');
       const inp = drop.querySelector('input');
@@ -477,14 +480,14 @@
       ans.className = 'w3answer';
       const btn = document.createElement('button');
       btn.className = 'w3submit';
-      btn.textContent = 'Explain this';
+      btn.textContent = _t('tool.understand.btn');
       btn.onclick = async () => {
         const mat = material || ta.value.trim();
-        if (!mat) { fname.textContent = '❌ Upload or paste something first'; return; }
+        if (!mat) { fname.textContent = '❌ ' + _t('tool.understand.noMaterial'); return; }
         btn.disabled = true;
         ans.textContent = '';
         try {
-          const d = await api('ask', { purpose: 'understand', material: mat, question: q.value.trim() || 'Explain this material clearly.' });
+          const d = await api('ask', { purpose: 'understand', material: mat, question: q.value.trim() || 'Explain this material clearly.', lang: _l() });
           await pollJob(d.jobId, ans);
         } catch (e) { ans.textContent = e.message; ans.classList.add('error'); }
         btn.disabled = false;
@@ -538,7 +541,7 @@
       mic.onclick = () => {
         if (recording) { recognition.stop(); return; }
         recognition = new SR();
-        recognition.lang = 'en-US';
+        recognition.lang = _sl();
         recognition.interimResults = true;
         recognition.continuous = true;
         let final = ta.value;
@@ -585,6 +588,12 @@
     new MutationObserver(() => { if (!chatbox.hidden) initAgentVoiceFile(); }).observe(chatbox, { attributes: true, attributeFilter: ['hidden'] });
     if (!chatbox.hidden) initAgentVoiceFile();
   }
+
+  // re-render cards on language change
+  window.addEventListener('waqt-lang', () => {
+    const grid = document.getElementById('w3tools');
+    if (grid) { grid.innerHTML = ''; init(); }
+  });
 
   // ── Boot ──
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

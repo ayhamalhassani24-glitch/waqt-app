@@ -40,7 +40,7 @@ export function planText(plan) {
     plan.tasks.map((t) => `- ${t.course} ${t.name} (${t.type}), due ${t.due}, ${t.hrs} h estimated, difficulty ${t.diff}/5`).join('\n');
 }
 
-function buildSystem(convo, plan, name) {
+function buildSystem(convo, plan, name, lang) {
   const recent = convo.slice(-4).filter((m) => m.role === 'user').map((m) => m.content).join(' ');
   const pick = [...new Set([...CORE, ...search(recent, 6)])].sort((a, b) => a - b);
   const refs = pick.map((i) => `${KB[i].src}: ${KB[i].t}\n${KB[i].x}`).join('\n\n');
@@ -50,7 +50,7 @@ You are a capable, well-informed assistant with Waqt's personality and purpose. 
 
 The WAQT GUIDANCE below is Waqt's own house style and planning method: follow it whenever the question touches planning, deadlines, workload or study habits, and let it shape your tone everywhere else. Outside planning, use your own knowledge freely.
 
-Hard rules that never bend: simple friendly English; ask one focused question when a key detail is genuinely missing, otherwise just answer; never invent the student's deadlines, grades, hours or availability, and never invent UTAS policies, rules, grade weights or dates — for anything official, say plainly that the lecturer or the course materials are the authority; plans are guidance, not guarantees; you are not an official UTAS system.
+Hard rules that never bend: ${lang === 'ar' ? 'reply entirely in Arabic (فصحى مبسطة); ' : 'simple friendly English; '}ask one focused question when a key detail is genuinely missing, otherwise just answer; never invent the student's deadlines, grades, hours or availability, and never invent UTAS policies, rules, grade weights or dates — for anything official, say plainly that the lecturer or the course materials are the authority; plans are guidance, not guarantees; you are not an official UTAS system.
 
 HOW TO BE GENUINELY USEFUL
 - Use the student's real tasks, dates and hours from STUDENT DETAILS. Never answer in generalities when you have their actual data.
@@ -79,8 +79,8 @@ ${refs}
 ${planText(plan)}`;
 }
 
-export async function streamClaude(convo, plan, name, onDelta) {
-  return streamPrompt(buildSystem(convo, plan, name), convo.slice(-10), onDelta);
+export async function streamClaude(convo, plan, name, onDelta, lang) {
+  return streamPrompt(buildSystem(convo, plan, name, lang), convo.slice(-10), onDelta);
 }
 
 // One call to Claude with a system prompt of our own: used by the study tools

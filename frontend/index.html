@@ -878,6 +878,8 @@ p,li,td,th,label,.note,small{text-shadow:none}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="stylesheet" href="waqt-3d.css">
 <link rel="stylesheet" href="waqt-tools.css">
+<link rel="stylesheet" href="waqt-rtl.css">
+<script src="i18n.js"></script>
 </head>
 <body>
 <canvas id="bg3d" aria-hidden="true"></canvas>
@@ -885,10 +887,11 @@ p,li,td,th,label,.note,small{text-shadow:none}
 <svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="42.5"/><circle class="p" cx="50" cy="50" r="42.5"/></svg>
 <b>WAQT</b></div></div>
 <nav><div class="wrap">
-  <a class="brand" href="#top"><img src="logo.svg" alt=""><span>Waqt<small>Study planner · UTAS</small></span></a>
+  <a class="brand" href="#top"><img src="logo.svg" alt=""><span>Waqt<small data-i18n="brand.sub">Study planner · UTAS</small></span></a>
   <div class="navlinks">
-    <a href="#start">Plan my week</a><a href="#start">AI agent</a><a href="#tools-card">Study tools</a><a href="#founders">Our team</a><a href="#feedback">Feedback</a>
+    <a href="#start" data-i18n="nav.plan">Plan my week</a><a href="#start" data-i18n="nav.agent">AI agent</a><a href="#tools-card" data-i18n="nav.tools">Study tools</a><a href="#founders" data-i18n="nav.team">Our team</a><a href="#feedback" data-i18n="nav.feedback">Feedback</a>
   </div>
+  <button class="btn sm ghost" type="button" id="lang-toggle" style="margin-left:4px;font-weight:600">عربي</button>
   <div class="acct" id="acct"></div>
   <a class="umark" href="#founders" title="University of Technology and Applied Sciences"><img src="utas-mark.webp" alt="University of Technology and Applied Sciences" width="104" height="150" loading="lazy"></a>
 </div></nav>
@@ -897,17 +900,17 @@ p,li,td,th,label,.note,small{text-shadow:none}
   <div class="ar-mark" aria-hidden="true">وقت</div>
   <div class="wrap">
     <div>
-      <span class="eyebrow"><b>NEW</b> Built by UTAS students, for UTAS students</span>
-      <h1>Your week, planned around <em>every deadline</em>.</h1>
-      <p class="sub">Add your assignments, quizzes, projects and exams. Waqt ranks what is urgent, fills your study hours, and checks that every task fits before its due date. Then ask the AI agent anything, and take your plan away as a PDF, Excel sheet or PowerPoint.</p>
+      <span class="eyebrow"><b data-i18n="hero.new">NEW</b> <span data-i18n="hero.eyebrow">Built by UTAS students, for UTAS students</span></span>
+      <h1 data-i18n="hero.h1" data-i18n-html="1">Your week, planned around <em>every deadline</em>.</h1>
+      <p class="sub" data-i18n="hero.sub">Add your assignments, quizzes, projects and exams. Waqt ranks what is urgent, fills your study hours, and checks that every task fits before its due date. Then ask the AI agent anything, and take your plan away as a PDF, Excel sheet or PowerPoint.</p>
       <div class="cta">
-        <a class="btn" href="#start">Start planning free</a>
-        <a class="btn ghost" href="#agent-card">Ask the AI agent</a>
+        <a class="btn" href="#start" data-i18n="hero.cta1">Start planning free</a>
+        <a class="btn ghost" href="#agent-card" data-i18n="hero.cta2">Ask the AI agent</a>
       </div>
       <div class="stats">
-        <div><b>3 steps</b><span>to a full week</span></div>
-        <div><b>4 formats</b><span>PDF · Excel · PPT · email</span></div>
-        <div><b>0</b><span>invented deadlines</span></div>
+        <div><b data-i18n="hero.stat1.b">3 steps</b><span data-i18n="hero.stat1.span">to a full week</span></div>
+        <div><b data-i18n="hero.stat2.b">4 formats</b><span data-i18n="hero.stat2.span">PDF · Excel · PPT · email</span></div>
+        <div><b data-i18n="hero.stat3.b">0</b><span data-i18n="hero.stat3.span">invented deadlines</span></div>
       </div>
     </div>
     <div class="orb" aria-hidden="true">
@@ -930,65 +933,65 @@ p,li,td,th,label,.note,small{text-shadow:none}
 
 <main>
 <section class="band" id="start"><div class="wrap">
-  <h2>Choose how to use Waqt</h2>
-  <p class="lede" style="margin-top:9px">Three ways to work. Pick one and everything you need opens right below it.</p>
+  <h2 data-i18n="chooser.h2">Choose how to use Waqt</h2>
+  <p class="lede" style="margin-top:9px" data-i18n="chooser.lede">Three ways to work. Pick one and everything you need opens right below it.</p>
   <div class="chooser" role="group" aria-label="Choose how to use Waqt">
     <button class="opt" type="button" data-mode="planner" aria-pressed="true">
-      <span class="pick">Open ✓</span>
+      <span class="pick" data-i18n="chooser.open">Open ✓</span>
       <span class="ic"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="9" width="36" height="33" rx="7" stroke="currentColor" stroke-width="3"/><path d="M6 19h36M16 5v8M32 5v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="13" y="25" width="9" height="6" rx="2" fill="#fd8702"/><rect x="26" y="25" width="9" height="6" rx="2" fill="currentColor" opacity=".4"/><rect x="13" y="34" width="13" height="4" rx="2" fill="currentColor" opacity=".4"/></svg></span>
-      <span><b>1 · Plan my week</b>Fill three simple boxes: your study hours, your tasks, and Waqt builds the timetable. Every deadline is checked.
-        <span class="tagrow"><i>Weekly timetable</i><i>Deadline check</i><i>PDF · Excel · PPT</i></span></span>
+      <span><b data-i18n="opt1.title">1 · Plan my week</b><span data-i18n="opt1.desc">Fill three simple boxes: your study hours, your tasks, and Waqt builds the timetable. Every deadline is checked.</span>
+        <span class="tagrow"><i data-i18n="opt1.tag1">Weekly timetable</i><i data-i18n="opt1.tag2">Deadline check</i><i data-i18n="opt1.tag3">PDF · Excel · PPT</i></span></span>
     </button>
     <button class="opt" type="button" data-mode="agent" id="agent-card" aria-pressed="false">
-      <span class="pick">Open ✓</span>
+      <span class="pick" data-i18n="chooser.open">Open ✓</span>
       <span class="ic"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9 10h30a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5H22l-9 7v-7h-4a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="22" r="3" fill="#fd8702"/><circle cx="30" cy="22" r="3" fill="#fd8702"/></svg></span>
-      <span><b>2 · Ask the AI agent</b>Chat about priorities, exam prep, a missed session or a group project. Voice input and file attachments supported.
-        <span class="tagrow"><i>Study advice</i><i>Voice input</i><i>File attach</i><i>Emails your plan</i></span></span>
+      <span><b data-i18n="opt2.title">2 · Ask the AI agent</b><span data-i18n="opt2.desc">Chat about priorities, exam prep, a missed session or a group project. Voice input and file attachments supported.</span>
+        <span class="tagrow"><i data-i18n="opt2.tag1">Study advice</i><i data-i18n="opt2.tag2">Voice input</i><i data-i18n="opt2.tag3">File attach</i><i data-i18n="opt2.tag4">Emails your plan</i></span></span>
     </button>
     <button class="opt" type="button" data-mode="tools" id="tools-card" aria-pressed="false">
-      <span class="pick">Open ✓</span>
+      <span class="pick" data-i18n="chooser.open">Open ✓</span>
       <span class="ic"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8" y="6" width="32" height="36" rx="6" stroke="currentColor" stroke-width="3"/><path d="M16 16h16M16 24h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="8" fill="#fd8702" stroke="currentColor" stroke-width="2"/><path d="M30 32l2 2 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span><b>3 · AI study tools</b>Upload your material and use smart tools: recovery plans, exam coaching, and instant explanations.
-        <span class="tagrow"><i>Smart Recovery</i><i>Exam Coach</i><i>Upload &amp; Understand</i></span></span>
+      <span><b data-i18n="opt3.title">3 · AI study tools</b><span data-i18n="opt3.desc">Upload your material and use smart tools: recovery plans, exam coaching, and instant explanations.</span>
+        <span class="tagrow"><i data-i18n="opt3.tag1">Smart Recovery</i><i data-i18n="opt3.tag2">Exam Coach</i><i data-i18n="opt3.tag3">Upload &amp; Understand</i></span></span>
     </button>
   </div>
 </div></section>
 
 <!-- ============ OPTION 1 ============ -->
 <section class="band mode" id="planner" style="padding-top:6px"><div class="wrap">
-  <div class="panel-head"><span class="pill">Option 1</span><h2>Plan my week</h2></div>
-  <p class="lede">Three boxes, in order. Waqt splits big tasks into sessions of up to 2 hours, never books more than your daily limit, and never schedules study after a deadline.</p>
+  <div class="panel-head"><span class="pill" data-i18n="plan.pill">Option 1</span><h2 data-i18n="plan.h2">Plan my week</h2></div>
+  <p class="lede" data-i18n="plan.lede">Three boxes, in order. Waqt splits big tasks into sessions of up to 2 hours, never books more than your daily limit, and never schedules study after a deadline.</p>
   <div class="steps">
     <div>
       <div class="box">
-        <div class="box-h"><span class="num">1</span><h3>Your study time</h3></div>
+        <div class="box-h"><span class="num">1</span><h3 data-i18n="plan.box1.h">Your study time</h3></div>
         <div class="two">
-          <div class="field"><label for="hpd">Hours per day</label><input id="hpd" type="number" min="0.5" max="14" step="0.5" value="3"></div>
-          <div class="field"><label for="start-date">Start from</label><input id="start-date" type="date"></div>
+          <div class="field"><label for="hpd" data-i18n="plan.hpd">Hours per day</label><input id="hpd" type="number" min="0.5" max="14" step="0.5" value="3"></div>
+          <div class="field"><label for="start-date" data-i18n="plan.startfrom">Start from</label><input id="start-date" type="date"></div>
         </div>
-        <div class="field"><label>Days you can study</label><div class="days" id="days"></div></div>
+        <div class="field"><label data-i18n="plan.daysLabel">Days you can study</label><div class="days" id="days"></div></div>
         <p class="note" id="cap-note"></p>
       </div>
 
       <div class="box">
-        <div class="box-h"><span class="num">2</span><h3>Your tasks</h3><span class="hint" id="task-count"></span></div>
+        <div class="box-h"><span class="num">2</span><h3 data-i18n="plan.box2.h">Your tasks</h3><span class="hint" id="task-count"></span></div>
         <ul class="tasks" id="tasks"></ul>
-        <div class="empty" id="empty"><b>No tasks yet</b>Add your first assignment, quiz, project or exam below.</div>
+        <div class="empty" id="empty"><b data-i18n="plan.noTasks">No tasks yet</b><span data-i18n="plan.noTasksSub">Add your first assignment, quiz, project or exam below.</span></div>
         <div id="form">
           <div class="two">
-            <div class="field"><label for="course">Course code</label><input id="course" placeholder="BSHR3206" autocomplete="off"></div>
-            <div class="field"><label for="type">Type</label><select id="type"><option>Assignment</option><option>Project</option><option>Quiz</option><option>Exam</option><option>Presentation</option><option>Lab report</option></select></div>
+            <div class="field"><label for="course" data-i18n="plan.course">Course code</label><input id="course" placeholder="BSHR3206" autocomplete="off"></div>
+            <div class="field"><label for="type" data-i18n="plan.type">Type</label><select id="type"><option data-i18n="type.Assignment">Assignment</option><option data-i18n="type.Project">Project</option><option data-i18n="type.Quiz">Quiz</option><option data-i18n="type.Exam">Exam</option><option data-i18n="type.Presentation">Presentation</option><option data-i18n="type.Lab report">Lab report</option></select></div>
           </div>
-          <div class="field"><label for="name">Task</label><input id="name" placeholder="Case study report" autocomplete="off"></div>
+          <div class="field"><label for="name" data-i18n="plan.task">Task</label><input id="name" placeholder="Case study report" autocomplete="off"></div>
           <div class="two">
-            <div class="field"><label for="due">Deadline</label><input id="due" type="date"></div>
-            <div class="field"><label for="hrs">Hours needed</label><input id="hrs" type="number" min="0.5" step="0.5" placeholder="6"></div>
+            <div class="field"><label for="due" data-i18n="plan.deadline">Deadline</label><input id="due" type="date"></div>
+            <div class="field"><label for="hrs" data-i18n="plan.hours">Hours needed</label><input id="hrs" type="number" min="0.5" step="0.5" placeholder="6"></div>
           </div>
-          <div class="field"><label for="diff">How hard is it?</label><div class="rangerow"><input id="diff" type="range" min="1" max="5" value="3"><output id="dv">Normal</output></div></div>
+          <div class="field"><label for="diff" data-i18n="plan.diff">How hard is it?</label><div class="rangerow"><input id="diff" type="range" min="1" max="5" value="3"><output id="dv">Normal</output></div></div>
           <p class="err" id="err" role="alert"></p>
           <div class="rowbtns">
-            <button class="btn blue" type="button" id="addtask">Add this task</button>
-            <button class="btn ghost" type="button" id="sample">Try an example week</button>
+            <button class="btn blue" type="button" id="addtask" data-i18n="plan.addTask">Add this task</button>
+            <button class="btn ghost" type="button" id="sample" data-i18n="plan.sample">Try an example week</button>
           </div>
         </div>
         <p class="note" id="plan-note" style="margin-top:12px"></p>
@@ -997,25 +1000,25 @@ p,li,td,th,label,.note,small{text-shadow:none}
 
     <div>
       <div class="box">
-        <div class="box-h"><span class="num">3</span><h3>Your weekly plan</h3><span class="hint">Updates as you type</span></div>
+        <div class="box-h"><span class="num">3</span><h3 data-i18n="plan.box3.h">Your weekly plan</h3><span class="hint" data-i18n="plan.box3.hint">Updates as you type</span></div>
         <div class="sum" id="sum"></div>
         <div class="weeks" id="weeks" role="group" aria-label="Choose a week"></div>
         <div class="grid7" id="grid"></div>
         <div class="advice" id="advice" hidden></div>
         <div class="exportbar">
-          <span class="lbl">Take it with you:</span>
+          <span class="lbl" data-i18n="plan.export">Take it with you:</span>
           <button class="btn sm ghost" type="button" data-ex="pdf">PDF</button>
           <button class="btn sm ghost" type="button" data-ex="xlsx">Excel</button>
           <button class="btn sm ghost" type="button" data-ex="pptx">PowerPoint</button>
           <button class="btn sm ghost" type="button" data-ex="csv">CSV</button>
           <button class="btn sm ghost" type="button" data-ex="print">Print</button>
-          <button class="btn sm" type="button" data-ex="email">Email my plan</button>
+          <button class="btn sm" type="button" data-ex="email" data-i18n="plan.email">Email my plan</button>
         </div>
       </div>
       <div class="box">
-        <h3 style="margin-bottom:12px">Deadline check</h3>
-        <table class="stack" id="vt"><thead><tr><th>Task</th><th>Deadline</th><th class="n">Needed</th><th class="n">Time before deadline</th><th class="n">Planned</th><th class="n">Short by</th><th>Status</th></tr></thead><tbody></tbody></table>
-        <p class="note" style="margin-top:11px">Waqt leaves the deadline day free, because your submission time may be early in the day. A plan is guidance, not a promise: always confirm dates with your lecturer.</p>
+        <h3 style="margin-bottom:12px" data-i18n="plan.deadlineCheck">Deadline check</h3>
+        <table class="stack" id="vt"><thead><tr><th data-i18n="vt.task">Task</th><th data-i18n="vt.deadline">Deadline</th><th class="n" data-i18n="vt.needed">Needed</th><th class="n" data-i18n="vt.timeBefore">Time before deadline</th><th class="n" data-i18n="vt.planned">Planned</th><th class="n" data-i18n="vt.shortBy">Short by</th><th data-i18n="vt.status">Status</th></tr></thead><tbody></tbody></table>
+        <p class="note" style="margin-top:11px" data-i18n="plan.deadlineNote">Waqt leaves the deadline day free, because your submission time may be early in the day. A plan is guidance, not a promise: always confirm dates with your lecturer.</p>
       </div>
     </div>
   </div>
@@ -1023,37 +1026,37 @@ p,li,td,th,label,.note,small{text-shadow:none}
 
 <!-- ============ OPTION 2 ============ -->
 <section class="band mode" id="agent" hidden style="padding-top:6px"><div class="wrap">
-  <div class="panel-head"><span class="pill">Option 2</span><h2>Ask the Waqt AI agent</h2></div>
-  <p class="lede">Waqt knows your plan from Option 1, answers in plain English, and can turn any answer into a PDF, Excel sheet, PowerPoint or an email to you.</p>
+  <div class="panel-head"><span class="pill" data-i18n="agent.pill">Option 2</span><h2 data-i18n="agent.h2">Ask the Waqt AI agent</h2></div>
+  <p class="lede" data-i18n="agent.lede">Waqt knows your plan from Option 1, answers in plain English, and can turn any answer into a PDF, Excel sheet, PowerPoint or an email to you.</p>
   <div class="agentgrid">
     <div>
       <div class="gate" id="gate">
         <img src="logo.svg" alt="">
-        <h3>Log in to chat with Waqt</h3>
-        <p id="gate-msg">Create a free Waqt account with your UTAS email, or log in. Every chat is saved to your account, so you can pick up where you left off on any device.</p>
-        <button class="btn" type="button" id="gate-btn" data-act="in">Log in or sign up</button>
+        <h3 data-i18n="agent.gate.h3">Log in to chat with Waqt</h3>
+        <p id="gate-msg" data-i18n="agent.gate.msg">Create a free Waqt account with your UTAS email, or log in. Every chat is saved to your account, so you can pick up where you left off on any device.</p>
+        <button class="btn" type="button" id="gate-btn" data-act="in" data-i18n="agent.gate.btn">Log in or sign up</button>
       </div>
       <div class="chatbox" id="chatbox" hidden>
-        <div class="chat-head"><img src="logo.svg" alt=""><div><b>Waqt</b><span><i class="dot"></i>Your study-planning assistant</span></div>
-          <button class="btn sm ghost" type="button" id="clear" style="margin-left:auto;color:#fff;border-color:#ffffff55">New chat</button></div>
+        <div class="chat-head"><img src="logo.svg" alt=""><div><b>Waqt</b><span><i class="dot"></i><span data-i18n="agent.chatHead">Your study-planning assistant</span></span></div>
+          <button class="btn sm ghost" type="button" id="clear" style="margin-left:auto;color:#fff;border-color:#ffffff55" data-i18n="agent.newChat">New chat</button></div>
         <div class="msgs" id="msgs" aria-live="polite"></div>
         <div class="composer"><label for="q" class="sr">Your question</label>
-          <textarea id="q" rows="2" placeholder="Ask Waqt… e.g. I have an exam in 3 days, what should I do?"></textarea>
-          <button class="btn" type="button" id="send">Send</button></div>
+          <textarea id="q" rows="2" data-i18n="agent.placeholder" data-i18n-attr="placeholder" placeholder="Ask Waqt… e.g. I have an exam in 3 days, what should I do?"></textarea>
+          <button class="btn" type="button" id="send" data-i18n="agent.send">Send</button></div>
       </div>
     </div>
     <aside class="side">
       <div class="box">
-        <h3 style="margin-bottom:11px">What Waqt can do</h3>
+        <h3 style="margin-bottom:11px" data-i18n="agent.whatCanDo">What Waqt can do</h3>
         <div class="skills" id="skills"></div>
       </div>
       <div class="box">
-        <h3 style="margin-bottom:11px">Your chats</h3>
+        <h3 style="margin-bottom:11px" data-i18n="agent.yourChats">Your chats</h3>
         <div class="chatlist" id="mychats"></div>
       </div>
       <div class="box">
-        <h3 style="margin-bottom:9px">Good to know</h3>
-        <p class="note">Waqt never invents deadlines, grades or hours — it asks you. For official rules, extensions and grade weights, check with your lecturer. Waqt is a student project, not an official UTAS system.</p>
+        <h3 style="margin-bottom:9px" data-i18n="agent.goodToKnow">Good to know</h3>
+        <p class="note" data-i18n="agent.disclaimer">Waqt never invents deadlines, grades or hours — it asks you. For official rules, extensions and grade weights, check with your lecturer. Waqt is a student project, not an official UTAS system.</p>
       </div>
     </aside>
   </div>
@@ -1061,38 +1064,38 @@ p,li,td,th,label,.note,small{text-shadow:none}
 
 <!-- ============ OPTION 3 ============ -->
 <section class="band mode" id="tools" hidden style="padding-top:6px"><div class="wrap">
-  <div class="panel-head"><span class="pill">Option 3</span><h2>AI-powered study tools</h2></div>
-  <p class="lede">Smart tools that use your course material to help you study, recover and ace your exams.</p>
+  <div class="panel-head"><span class="pill" data-i18n="tools.pill">Option 3</span><h2 data-i18n="tools.h2">AI-powered study tools</h2></div>
+  <p class="lede" data-i18n="tools.lede">Smart tools that use your course material to help you study, recover and ace your exams.</p>
   <div class="w3tools" id="w3tools"></div>
 </div></section>
 </main>
 
 <section class="band founders" id="founders"><div class="wrap">
-  <h2>The Waqt team</h2>
-  <p class="lede">Waqt was designed and built by five students at the University of Technology and Applied Sciences.</p>
+  <h2 data-i18n="founders.h2">The Waqt team</h2>
+  <p class="lede" data-i18n="founders.lede">Waqt was designed and built by five students at the University of Technology and Applied Sciences.</p>
   <div class="utas">
     <div class="plate"><img src="utas.webp" alt="University of Technology and Applied Sciences" width="415" height="180" loading="lazy"></div>
-    <span>Where we study. Waqt is a student project and not an official UTAS system.</span>
+    <span data-i18n="founders.utas">Where we study. Waqt is a student project and not an official UTAS system.</span>
   </div>
   <div class="fgrid" id="fgrid"></div>
-  <p class="note" style="color:#a9c4ec;margin-top:20px">For support or ideas to make Waqt better, send us feedback below — we read every message.</p>
+  <p class="note" style="color:#a9c4ec;margin-top:20px" data-i18n="founders.note">For support or ideas to make Waqt better, send us feedback below — we read every message.</p>
 </div></section>
 
 <section class="band" id="feedback"><div class="wrap">
-  <h2>Tell us what you think</h2>
-  <p class="lede">Your feedback goes straight to the Waqt team and stays private.</p>
+  <h2 data-i18n="fb.h2">Tell us what you think</h2>
+  <p class="lede" data-i18n="fb.lede">Your feedback goes straight to the Waqt team and stays private.</p>
   <div class="fbgrid solo">
     <div class="box">
-      <h3 style="margin-bottom:13px">Send feedback</h3>
-      <div class="field"><label>How is Waqt working for you?</label>
-        <div class="rate" style="border-style:solid"><div class="stars" id="fb-stars" role="group" aria-label="Rating out of 5"></div><span id="fb-rate-label">Tap a star</span></div></div>
-      <div class="field"><label for="fb-msg">Your message</label><textarea id="fb-msg" rows="4" placeholder="What worked well? What should we improve?"></textarea></div>
+      <h3 style="margin-bottom:13px" data-i18n="fb.sendH3">Send feedback</h3>
+      <div class="field"><label data-i18n="fb.howWorking">How is Waqt working for you?</label>
+        <div class="rate" style="border-style:solid"><div class="stars" id="fb-stars" role="group" aria-label="Rating out of 5"></div><span id="fb-rate-label" data-i18n="fb.tapStar">Tap a star</span></div></div>
+      <div class="field"><label for="fb-msg" data-i18n="fb.yourMsg">Your message</label><textarea id="fb-msg" rows="4" data-i18n="fb.msgHint" data-i18n-attr="placeholder" placeholder="What worked well? What should we improve?"></textarea></div>
       <p class="err" id="fb-err" role="alert"></p>
-      <button class="btn wide" type="button" id="fb-send">Send to the Waqt team</button>
+      <button class="btn wide" type="button" id="fb-send" data-i18n="fb.sendBtn">Send to the Waqt team</button>
       <p class="note" style="margin-top:10px" id="fb-who"></p>
     </div>
     <div class="box" id="founder-desk" hidden>
-      <h3 style="margin-bottom:13px">Founder desk</h3>
+      <h3 style="margin-bottom:13px" data-i18n="fb.founderDesk">Founder desk</h3>
       <div id="desk-body"></div>
     </div>
   </div>
@@ -1101,13 +1104,13 @@ p,li,td,th,label,.note,small{text-shadow:none}
 <footer class="band"><div class="wrap">
   <div>
     <div class="fbrand"><img src="logo.svg" alt="">Waqt</div>
-    <p>An AI study planner built by UTAS students. Waqt is not an official UTAS system, and study plans are guidance rather than a guarantee of results.</p>
+    <p data-i18n="footer.desc">An AI study planner built by UTAS students. Waqt is not an official UTAS system, and study plans are guidance rather than a guarantee of results.</p>
   </div>
   <div><h4>Waqt</h4><ul>
-    <li><a href="#start">Plan my week</a></li><li><a href="#agent-card">AI agent</a></li><li><a href="#tools-card">Study tools</a></li><li><a href="#founders">Our team</a></li><li><a href="#feedback">Feedback</a></li></ul></div>
-  <div><h4>Legal</h4><ul>
-    <li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms of use</a></li>
-    <li><a href="mailto:waqtapplication@gmail.com">Contact the team</a></li></ul></div>
+    <li><a href="#start" data-i18n="nav.plan">Plan my week</a></li><li><a href="#agent-card" data-i18n="nav.agent">AI agent</a></li><li><a href="#tools-card" data-i18n="nav.tools">Study tools</a></li><li><a href="#founders" data-i18n="nav.team">Our team</a></li><li><a href="#feedback" data-i18n="nav.feedback">Feedback</a></li></ul></div>
+  <div><h4 data-i18n="footer.legal">Legal</h4><ul>
+    <li><a href="privacy.html" data-i18n="footer.privacy">Privacy</a></li><li><a href="terms.html" data-i18n="footer.terms">Terms of use</a></li>
+    <li><a href="mailto:waqtapplication@gmail.com" data-i18n="footer.contact">Contact the team</a></li></ul></div>
 </div></footer>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -1120,16 +1123,25 @@ addEventListener('unhandledrejection',e=>console.error(e.reason));
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-const DIFF=['','Very easy','Easy','Normal','Hard','Very hard'];
+const _t=k=>window.WAQT_I18N?window.WAQT_I18N.t(k):'';
+const _l=()=>window.WAQT_I18N?window.WAQT_I18N.getLang():'en';
+const DN_EN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DN_AR=['إثن','ثلا','أرب','خمي','جمع','سبت','أحد'];
+const DN_SHORT_EN=['Mo','Tu','We','Th','Fr','Sa','Su'];
+const DN_SHORT_AR=['إث','ثل','أر','خم','جم','سب','أح'];
+const DN=()=>_l()==='ar'?DN_AR:DN_EN;
+const DNS=()=>_l()==='ar'?DN_SHORT_AR:DN_SHORT_EN;
+const DIFF_EN=['','Very easy','Easy','Normal','Hard','Very hard'];
+const DIFF_AR=['','سهل جداً','سهل','عادي','صعب','صعب جداً'];
+const DIFF=()=>_l()==='ar'?DIFF_AR:DIFF_EN;
 const COLS=['#0a5cd0','#fd8702','#1f9d76','#7a4cd8','#2a9ae8','#c2410c','#0f8a8a','#3b4fa8'];
 const iso=d=>d.toISOString().slice(0,10);
 const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
 const addD=(d,n)=>new Date(d.getTime()+n*864e5);
 const wd=d=>(d.getUTCDay()+6)%7;
-const fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
-const fmtLong=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-const h=n=>(Math.round(n*10)/10)+' h';
+const fmt=d=>d.toLocaleDateString(_l()==='ar'?'ar-SA':'en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const fmtLong=d=>d.toLocaleDateString(_l()==='ar'?'ar-SA':'en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const h=n=>(Math.round(n*10)/10)+(_l()==='ar'?' س':' h');
 const now=new Date();
 const TODAY=iso(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())));
 
@@ -1142,6 +1154,13 @@ const save=()=>{try{localStorage.setItem('waqt',JSON.stringify(st))}catch(e){}cl
 /* ---------- toast ---------- */
 let toastT=null;
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3200)}
+
+/* ---------- language toggle ---------- */
+document.getElementById('lang-toggle').addEventListener('click',()=>{
+  const next=_l()==='en'?'ar':'en';
+  window.WAQT_I18N.setLang(next);
+});
+window.addEventListener('waqt-lang',()=>{render();$('#dv').textContent=DIFF()[+$('#diff').value]});
 
 /* ---------- api ---------- */
 const token=()=>{try{return localStorage.getItem('waqtSession')}catch(e){return null}};
@@ -1200,36 +1219,37 @@ function weeksOf(days){
 }
 function render(){
   $('#hpd').value=st.hpd;$('#start-date').value=st.start;
-  $('#days').innerHTML=DN.map((n,i)=>`<button type="button" data-i="${i}" aria-pressed="${st.days.includes(i)}" aria-label="${n}">${n.slice(0,2)}</button>`).join('');
+  $('#days').innerHTML=DN().map((n,i)=>`<button type="button" data-i="${i}" aria-pressed="${st.days.includes(i)}" aria-label="${n}">${DNS()[i]}</button>`).join('');
   const weekly=st.days.length*st.hpd;
-  $('#cap-note').textContent=st.days.length?`That is ${h(weekly)} of study a week, across ${st.days.length} day${st.days.length>1?'s':''}.`:'Pick at least one study day.';
-  $('#tasks').innerHTML=st.tasks.map((t,i)=>`<li><span class="bar" style="background:${COLS[i%COLS.length]}"></span><div><b>${esc(t.course)} · ${esc(t.name)}</b><small>${esc(t.type)} · due ${fmt(pd(t.due))} · ${h(+t.hrs)} · ${DIFF[t.diff]||'Normal'}</small></div><button class="x" data-del="${i}" aria-label="Remove ${esc(t.name)}" title="Remove">×</button></li>`).join('');
+  $('#cap-note').textContent=st.days.length?(_l()==='ar'?`هذا ${h(weekly)} من الدراسة في الأسبوع، على ${st.days.length} ${st.days.length>1?'أيام':'يوم'}.`:`That is ${h(weekly)} of study a week, across ${st.days.length} day${st.days.length>1?'s':''}.`):(_l()==='ar'?'اختر يوم دراسة واحد على الأقل.':'Pick at least one study day.');
+  $('#tasks').innerHTML=st.tasks.map((t,i)=>`<li><span class="bar" style="background:${COLS[i%COLS.length]}"></span><div><b>${esc(t.course)} · ${esc(t.name)}</b><small>${esc(t.type)} · due ${fmt(pd(t.due))} · ${h(+t.hrs)} · ${DIFF()[t.diff]||'Normal'}</small></div><button class="x" data-del="${i}" aria-label="Remove ${esc(t.name)}" title="Remove">×</button></li>`).join('');
   $('#empty').hidden=st.tasks.length>0;
-  $('#task-count').textContent=st.tasks.length?`${st.tasks.length} task${st.tasks.length>1?'s':''}`:'';
+  $('#task-count').textContent=st.tasks.length?(_ar?`${st.tasks.length} ${st.tasks.length>1?'مهام':'مهمة'}`:`${st.tasks.length} task${st.tasks.length>1?'s':''}`):'';
   const {days,tasks,hpd}=plan();
   const {mon0,weeks}=weeksOf(days);
   const lastW=Math.max(0,...weeks.map((w,i)=>w&&w.some(d=>d.ses.length)?i:0));
   const shown=Math.max(1,Math.min(lastW+1,weeks.length));
   if(st.week>=shown)st.week=0;
   $('#weeks').innerHTML=Array.from({length:shown},(_,i)=>{const m=addD(mon0,i*7);
-    return `<button type="button" data-w="${i}" aria-pressed="${i===st.week}">Week ${i+1} · ${fmt(m)}</button>`}).join('');
+    return `<button type="button" data-w="${i}" aria-pressed="${i===st.week}">${_ar?'أسبوع':'Week'} ${i+1} · ${fmt(m)}</button>`}).join('');
   const est=tasks.reduce((s,t)=>s+(+t.hrs),0),sch=tasks.reduce((s,t)=>s+t.sched,0),short=Math.round((est-sch)*10)/10;
   const wk=weeks[st.week]||[];const wUsed=wk.reduce((s,d)=>s+d.used,0);
   const wCap=Array.from({length:7},(_,i)=>addD(mon0,st.week*7+i)).filter(d=>d>=days[0].d&&st.days.includes(wd(d))).length*hpd;
+  const _ar=_l()==='ar';
   $('#sum').innerHTML=
-    `<div><b>${h(wUsed)}</b><span>planned this week</span></div>`+
-    `<div><b>${h(Math.max(0,wCap-wUsed))}</b><span>still free of ${h(wCap)}</span></div>`+
-    `<div><b>${h(est)}</b><span>total work added</span></div>`+
-    `<div class="${short>0?'warn':'ok'}"><b>${short>0?h(short):'All fits'}</b><span>${short>0?"won't fit before deadlines":'nothing at risk'}</span></div>`;
+    `<div><b>${h(wUsed)}</b><span>${_ar?'مخطط هذا الأسبوع':'planned this week'}</span></div>`+
+    `<div><b>${h(Math.max(0,wCap-wUsed))}</b><span>${_ar?'متبقي من '+h(wCap):'still free of '+h(wCap)}</span></div>`+
+    `<div><b>${h(est)}</b><span>${_ar?'إجمالي العمل المضاف':'total work added'}</span></div>`+
+    `<div class="${short>0?'warn':'ok'}"><b>${short>0?h(short):(_ar?'الكل يناسب':'All fits')}</b><span>${short>0?(_ar?'لن يتسع قبل المواعيد':"won't fit before deadlines"):(_ar?'لا شيء في خطر':'nothing at risk')}</span></div>`;
   const dueOn=d=>tasks.filter(t=>iso(t.d)===iso(d));
   $('#grid').innerHTML=Array.from({length:7},(_,i)=>{
     const d=addD(mon0,st.week*7+i);const day=days.find(x=>iso(x.d)===iso(d));const before=d<days[0].d;
     const on=!before&&st.days.includes(i);const used=day?day.used:0;
     const ses=day?day.ses.map(s=>`<div class="ses" style="background:${COLS[s.t.ci%COLS.length]}"><b>${h(s.x)}</b>${esc(s.t.course)} · ${esc(s.t.name)}</div>`).join(''):'';
-    const dues=dueOn(d).map(t=>`<div class="ses due"><b>⏰ Due today</b>${esc(t.course)} · ${esc(t.name)}</div>`).join('');
-    return `<div class="day ${on?'':'off'} ${iso(d)===TODAY?'today':''}"><div class="dh"><b>${DN[i]}</b>${fmt(d)}</div>`+
+    const dues=dueOn(d).map(t=>`<div class="ses due"><b>${_ar?'⏰ مطلوب اليوم':'⏰ Due today'}</b>${esc(t.course)} · ${esc(t.name)}</div>`).join('');
+    return `<div class="day ${on?'':'off'} ${iso(d)===TODAY?'today':''}"><div class="dh"><b>${DN()[i]}</b>${fmt(d)}</div>`+
       (on?`<div class="meter"><i style="width:${hpd?Math.min(100,used/hpd*100):0}%"></i></div>`:'')+dues+ses+
-      `<span class="free">${before?'Before your start date':on?(hpd-used>0.05?h(hpd-used)+' free':'Full day'):'Rest day'}</span></div>`}).join('');
+      `<span class="free">${before?(_ar?'قبل تاريخ البدء':'Before your start date'):on?(hpd-used>0.05?h(hpd-used)+(_ar?' متبقي':' free'):(_ar?'يوم كامل':'Full day')):(_ar?'يوم راحة':'Rest day')}</span></div>`}).join('');
   const rows=[...tasks].sort((a,b)=>a.d-b.d||b.diff-a.diff);
   $('#vt tbody').innerHTML=rows.length?rows.map(t=>{const l=Math.max(0,Math.round((+t.hrs-t.sched)*10)/10);
     return `<tr><td><b>${esc(t.course)}</b> ${esc(t.name)}</td><td style="white-space:nowrap">${fmt(t.d)}</td><td class="n">${h(+t.hrs)}</td><td class="n">${h(t.cap)}</td><td class="n">${h(t.sched)}</td><td class="n">${l>0?h(l):'—'}</td><td>${l>0?'<span class="tag risk">At risk</span>':'<span class="tag fits">Fits</span>'}</td></tr>`}).join('')
@@ -1249,7 +1269,7 @@ $('#hpd').addEventListener('input',e=>{const v=+e.target.value;if(v>0&&v<=24){st
 $('#start-date').addEventListener('change',e=>{if(e.target.value){st.start=e.target.value;st.week=0;render()}});
 $('#weeks').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.week=+b.dataset.w;render()}});
 $('#tasks').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){st.tasks.splice(+b.dataset.del,1);render();toast('Task removed')}});
-$('#diff').addEventListener('input',e=>$('#dv').textContent=DIFF[+e.target.value]);
+$('#diff').addEventListener('input',e=>$('#dv').textContent=DIFF()[+e.target.value]);
 function addTask(){
   const t={course:$('#course').value.trim(),name:$('#name').value.trim(),type:$('#type').value,due:$('#due').value,hrs:+$('#hrs').value,diff:+$('#diff').value};
   const miss=[!t.course&&'course code',!t.name&&'task name',!t.due&&'deadline',!(t.hrs>0)&&'hours needed'].filter(Boolean);
@@ -1267,7 +1287,7 @@ $('#sample').addEventListener('click',()=>{const s=pd(st.start),d=n=>iso(addD(s,
     {course:'MKTG2203',name:'Group project slides',type:'Project',due:d(10),hrs:8,diff:3},
     {course:'FINC3302',name:'Midterm exam',type:'Exam',due:d(13),hrs:9,diff:5}];
   st.week=0;render();toast('Example week loaded — change anything you like')});
-$('#dv').textContent=DIFF[3];
+$('#dv').textContent=DIFF()[3];
 /* ---------- export skills ---------- */
 const loaded={};
 function loadLib(key){
@@ -1280,13 +1300,13 @@ function loadLib(key){
 function planData(){
   const {days,tasks,hpd}=plan();const {mon0,weeks}=weeksOf(days);
   const sessions=[];
-  days.forEach(d=>d.ses.forEach(s=>sessions.push({date:iso(d.d),day:DN[wd(d.d)],course:s.t.course,task:s.t.name,type:s.t.type,hours:s.x,due:s.t.due})));
+  days.forEach(d=>d.ses.forEach(s=>sessions.push({date:iso(d.d),day:DN()[wd(d.d)],course:s.t.course,task:s.t.name,type:s.t.type,hours:s.x,due:s.t.due})));
   const check=[...tasks].sort((a,b)=>a.d-b.d).map(t=>({course:t.course,task:t.name,type:t.type,due:t.due,needed:+t.hrs,capacity:t.cap,planned:t.sched,
     short:Math.max(0,Math.round((+t.hrs-t.sched)*10)/10),status:(+t.hrs-t.sched)>0.05?'At risk':'Fits'}));
   const est=tasks.reduce((s,t)=>s+(+t.hrs),0),sch=tasks.reduce((s,t)=>s+t.sched,0);
   return{sessions,check,weeks,mon0,hpd,days,
     meta:{owner:me?me.name||me.email:'Waqt student',generated:new Date().toLocaleString('en-GB',{timeZone:'Asia/Muscat'}),
-      hpd,studyDays:st.days.map(d=>DN[d]).join(', '),start:st.start,totalNeeded:Math.round(est*10)/10,totalPlanned:Math.round(sch*10)/10,
+      hpd,studyDays:st.days.map(d=>DN()[d]).join(', '),start:st.start,totalNeeded:Math.round(est*10)/10,totalPlanned:Math.round(sch*10)/10,
       shortfall:Math.round((est-sch)*10)/10,tasks:tasks.length}};
 }
 function fileName(ext){return 'Waqt-study-plan-'+TODAY+'.'+ext}
@@ -1334,7 +1354,7 @@ async function exportPlanPDF(ret){
   if(!d.sessions.length&&!d.check.length){toast('Add a task first, then export.');return null}
   const weekTables=[];
   d.weeks.forEach((w,i)=>{if(!w||!w.some(x=>x.ses.length))return;
-    const rows=[];w.forEach(day=>day.ses.forEach(s=>rows.push([DN[wd(day.d)]+' '+fmt(day.d),s.t.course,s.t.name,h(s.x)])));
+    const rows=[];w.forEach(day=>day.ses.forEach(s=>rows.push([DN()[wd(day.d)]+' '+fmt(day.d),s.t.course,s.t.name,h(s.x)])));
     const used=w.reduce((s,x)=>s+x.used,0);
     weekTables.push({h:`Week ${i+1} — from ${fmt(addD(d.mon0,i*7))} (${h(used)} planned)`,
       table:[['Day','Course','Task','Hours'],...rows],widths:[120,95,215,61]})});
@@ -1382,7 +1402,7 @@ async function exportPlanPPTX(){
     const sl=p.addSlide({masterName:'WAQT'});
     sl.addText(`Week ${i+1} — from ${fmt(addD(d.mon0,i*7))}`,{x:0.45,y:0.75,w:9,h:0.5,fontSize:24,bold:true,color:'FFFFFF'});
     const rows=[[{text:'Day',options:{bold:true}},{text:'Course',options:{bold:true}},{text:'Task',options:{bold:true}},{text:'Hours',options:{bold:true}}]];
-    w.forEach(day=>day.ses.forEach(x=>rows.push([DN[wd(day.d)]+' '+fmt(day.d),x.t.course,x.t.name,h(x.x)])));
+    w.forEach(day=>day.ses.forEach(x=>rows.push([DN()[wd(day.d)]+' '+fmt(day.d),x.t.course,x.t.name,h(x.x)])));
     sl.addTable(rows,{x:0.45,y:1.4,w:9.1,fontSize:11,color:'EAF1FF',border:{pt:0.5,color:'24407A'},
       fill:{color:'0C1736'},colW:[1.9,1.7,4.1,1.4]})});
   const sl=p.addSlide({masterName:'WAQT'});
@@ -1662,7 +1682,7 @@ async function ask(q,editAt){
   const bub=addMsg('bot','<span class="typing">Waqt is thinking<i></i><i></i><i></i></span>',true);
   if(cloudReady){clearTimeout(saveT);await api('plan',{method:'PUT',body:JSON.stringify({plan:{hpd:st.hpd,days:st.days,start:st.start,tasks:st.tasks}})})}
   let acc='',fail='',title='';
-  const r=await api('chat',{method:'POST',body:JSON.stringify(typeof editAt==='number'?{chatId,message:q,truncateAt:editAt}:{chatId,message:q})});
+  const r=await api('chat',{method:'POST',body:JSON.stringify(typeof editAt==='number'?{chatId,message:q,truncateAt:editAt,lang:_l()}:{chatId,message:q,lang:_l()})});
   if(!r.ok){
     bub.innerHTML=mdHTML(r.status===401?'Your login has expired. Please log in again.':(r.body.message||"Waqt can't connect right now. Please send your message again."));
     sending=false;$('#send').disabled=false;return;

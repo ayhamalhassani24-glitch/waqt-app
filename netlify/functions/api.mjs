@@ -394,10 +394,11 @@ export default async (req) => {
         if (convo.length && convo[convo.length - 1].role === m.role) convo[convo.length - 1].content += '\n\n' + m.content;
         else convo.push({ role: m.role, content: m.content });
       }
+      const chatLang = body.lang === 'ar' ? 'ar' : 'en';
       const jobId = crypto.randomUUID();
       await jobs().setJSON(jobId, {
         id: jobId, userId: user.id, chatId: chat.id, name: user.name,
-        plan: d.plan, convo, text: '', done: false, error: null, started: 0, at: Date.now()
+        plan: d.plan, convo, lang: chatLang, text: '', done: false, error: null, started: 0, at: Date.now()
       });
       // the worker has no 10-second ceiling, so long plans finish properly
       try {
@@ -418,16 +419,18 @@ export default async (req) => {
       const material = String(body.material || '').slice(0, 24000);
       const level = Math.min(3, Math.max(1, Math.round(+body.level || 1)));
       const question = String(body.question || '').trim().slice(0, 2000);
+      const lang = body.lang === 'ar' ? 'ar' : 'en';
+      const langNote = lang === 'ar' ? '\n\nIMPORTANT: Reply entirely in Arabic.' : '';
       const convo = body.messages && Array.isArray(body.messages)
         ? body.messages.slice(-10).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content || '').slice(0, 4000) }))
         : question ? [{ role: 'user', content: question }] : [];
       if (!convo.length) return err(400, 'empty', 'Send a question or message.');
 
       const SYSTEMS = {
-        understand: `You are Waqt's study helper. The student uploaded course material and wants to understand it. Explain clearly, use examples, and ask if they want deeper detail on any part.\n\nMATERIAL:\n${material}`,
-        coach: `You are Waqt's AI Exam Coach. The student uploaded their course material. Quiz them at level ${level}/3 (1=basic recall, 2=application, 3=analysis/synthesis). Ask ONE question at a time, wait for their answer, then give feedback and the next question. Be encouraging but accurate. Mark wrong answers clearly.\n\nMATERIAL:\n${material}`,
-        mark: `You are Waqt's answer checker. The student uploaded course material and will paste their answer to a question. Grade it against the material, explain what's right and wrong, and suggest improvements.\n\nMATERIAL:\n${material}`,
-        recovery: `You are Waqt's Smart Recovery advisor. The student's planner and grades suggest they are falling behind. Analyse their situation, identify what to prioritise, and build a realistic catch-up plan. Be honest but supportive.\n\nSTUDENT PLAN:\n${JSON.stringify(d.plan)}`
+        understand: `You are Waqt's study helper. The student uploaded course material and wants to understand it. Explain clearly, use examples, and ask if they want deeper detail on any part.${langNote}\n\nMATERIAL:\n${material}`,
+        coach: `You are Waqt's AI Exam Coach. The student uploaded their course material. Quiz them at level ${level}/3 (1=basic recall, 2=application, 3=analysis/synthesis). Ask ONE question at a time, wait for their answer, then give feedback and the next question. Be encouraging but accurate. Mark wrong answers clearly.${langNote}\n\nMATERIAL:\n${material}`,
+        mark: `You are Waqt's answer checker. The student uploaded course material and will paste their answer to a question. Grade it against the material, explain what's right and wrong, and suggest improvements.${langNote}\n\nMATERIAL:\n${material}`,
+        recovery: `You are Waqt's Smart Recovery advisor. The student's planner and grades suggest they are falling behind. Analyse their situation, identify what to prioritise, and build a realistic catch-up plan. Be honest but supportive.${langNote}\n\nSTUDENT PLAN:\n${JSON.stringify(d.plan)}`
       };
 
       const jobId = crypto.randomUUID();
