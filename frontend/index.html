@@ -1218,6 +1218,7 @@ function weeksOf(days){
   return{mon0,weeks};
 }
 function render(){
+  const _ar=_l()==='ar';
   $('#hpd').value=st.hpd;$('#start-date').value=st.start;
   $('#days').innerHTML=DN().map((n,i)=>`<button type="button" data-i="${i}" aria-pressed="${st.days.includes(i)}" aria-label="${n}">${DNS()[i]}</button>`).join('');
   const weekly=st.days.length*st.hpd;
@@ -1235,7 +1236,6 @@ function render(){
   const est=tasks.reduce((s,t)=>s+(+t.hrs),0),sch=tasks.reduce((s,t)=>s+t.sched,0),short=Math.round((est-sch)*10)/10;
   const wk=weeks[st.week]||[];const wUsed=wk.reduce((s,d)=>s+d.used,0);
   const wCap=Array.from({length:7},(_,i)=>addD(mon0,st.week*7+i)).filter(d=>d>=days[0].d&&st.days.includes(wd(d))).length*hpd;
-  const _ar=_l()==='ar';
   $('#sum').innerHTML=
     `<div><b>${h(wUsed)}</b><span>${_ar?'مخطط هذا الأسبوع':'planned this week'}</span></div>`+
     `<div><b>${h(Math.max(0,wCap-wUsed))}</b><span>${_ar?'متبقي من '+h(wCap):'still free of '+h(wCap)}</span></div>`+

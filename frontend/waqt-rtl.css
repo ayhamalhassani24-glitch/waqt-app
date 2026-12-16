@@ -37,3 +37,7 @@
 [dir="rtl"] .export-bar { flex-direction: row-reverse; }
 [dir="rtl"] .note { text-align: right; }
 [dir="rtl"] .ring { direction: ltr; }
+[dir="rtl"] .hero { direction: ltr; }
+[dir="rtl"] .hero .wrap { direction: rtl; }
+[dir="rtl"] #bg3d { direction: ltr; }
+[dir="rtl"] .hero-stats { direction: rtl; }
