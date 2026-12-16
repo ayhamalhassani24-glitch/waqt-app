@@ -96,6 +96,20 @@
 .w3file-label:hover{border-color:#dd750d;color:#dd750d}
 .w3file-label input{display:none}
 
+/* fullscreen toggle button */
+.w3modal-fs{width:34px;height:34px;border-radius:10px;border:1px solid #1e3060;background:#0001;
+  color:#8faad4;font-size:17px;cursor:pointer;display:grid;place-items:center;transition:background .2s}
+.w3modal-fs:hover{background:#dd750d33;color:#fff}
+
+/* fullscreen mode */
+.w3modal.fullscreen{width:100vw;max-height:100vh;height:100vh;border-radius:0;
+  transform:none!important}
+.w3modal.fullscreen .w3modal-body{max-height:calc(100vh - 70px);overflow-y:auto}
+.w3modal.fullscreen .w3answer{max-height:60vh}
+
+/* small voice button (coach follow-up) */
+.w3voice.w3voice-sm{width:42px;height:42px;font-size:18px;flex-shrink:0}
+
 @media(max-width:600px){
   .w3tools{grid-template-columns:1fr}
   .w3modal{width:100vw;max-height:100vh;border-radius:18px 18px 0 0}

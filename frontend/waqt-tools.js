@@ -37,11 +37,13 @@
     if (!modalBg) {
       modalBg = document.createElement('div');
       modalBg.className = 'w3modal-bg';
-      modalBg.innerHTML = '<div class="w3modal"><div class="w3modal-head"><h3></h3><button class="w3modal-close" aria-label="Close">×</button></div><div class="w3modal-body"></div></div>';
+      modalBg.innerHTML = '<div class="w3modal"><div class="w3modal-head"><h3></h3><button class="w3modal-fs" aria-label="Full screen" title="Full screen">⛶</button><button class="w3modal-close" aria-label="Close">×</button></div><div class="w3modal-body"></div></div>';
       document.body.appendChild(modalBg);
       modalBg.querySelector('.w3modal-close').onclick = closeModal;
+      modalBg.querySelector('.w3modal-fs').onclick = toggleFullscreen;
       modalBg.addEventListener('click', e => { if (e.target === modalBg) closeModal(); });
     }
+    modalBg.querySelector('.w3modal').classList.remove('fullscreen');
     modalBg.querySelector('h3').textContent = title;
     const body = modalBg.querySelector('.w3modal-body');
     body.innerHTML = '';
@@ -49,6 +51,10 @@
     requestAnimationFrame(() => modalBg.classList.add('on'));
   }
   function closeModal() { if (modalBg) modalBg.classList.remove('on'); }
+  function toggleFullscreen() {
+    if (!modalBg) return;
+    modalBg.querySelector('.w3modal').classList.toggle('fullscreen');
+  }
 
   // ── Lazy script loader ──
   const _loaded = {};
@@ -372,11 +378,46 @@
   function showFollowUp(material, container, ans, messages) {
     container.innerHTML = '';
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;gap:8px;margin-top:10px';
+    row.style.cssText = 'display:flex;gap:8px;margin-top:10px;align-items:flex-end';
     const inp = document.createElement('textarea');
     inp.rows = 2;
     inp.placeholder = 'Your answer…';
     inp.style.cssText = 'flex:1;background:#0a1230;border:1px solid #1e3060;border-radius:12px;color:#e0e8ff;padding:10px 12px;font:inherit;font-size:14px;resize:none';
+
+    // voice answer button
+    const mic = document.createElement('button');
+    mic.className = 'w3voice w3voice-sm';
+    mic.type = 'button';
+    mic.setAttribute('aria-label', 'Voice answer');
+    mic.title = 'Tap to speak your answer';
+    mic.textContent = '🎙️';
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null, recording = false;
+    if (!SR) { mic.disabled = true; mic.title = 'Voice not supported'; }
+    else {
+      mic.onclick = () => {
+        if (recording) { recognition.stop(); return; }
+        recognition = new SR();
+        recognition.lang = 'en-US';
+        recognition.interimResults = true;
+        recognition.continuous = true;
+        let final = inp.value;
+        recognition.onresult = e => {
+          let interim = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            if (e.results[i].isFinal) final += (final ? ' ' : '') + e.results[i][0].transcript;
+            else interim += e.results[i][0].transcript;
+          }
+          inp.value = final + (interim ? ' ' + interim : '');
+        };
+        recognition.onend = () => { recording = false; mic.classList.remove('recording'); };
+        recognition.onerror = () => { recording = false; mic.classList.remove('recording'); };
+        recognition.start();
+        recording = true;
+        mic.classList.add('recording');
+      };
+    }
+
     const send = document.createElement('button');
     send.className = 'w3submit';
     send.style.cssText = 'width:auto;padding:10px 18px';
@@ -384,6 +425,7 @@
     send.onclick = async () => {
       const txt = inp.value.trim();
       if (!txt) return;
+      if (recording) { recognition.stop(); recording = false; }
       send.disabled = true;
       messages.push({ role: 'user', content: txt });
       ans.textContent = '';
@@ -395,6 +437,7 @@
       } catch (e) { ans.textContent = e.message; ans.classList.add('error'); }
       send.disabled = false;
     };
+    row.appendChild(mic);
     row.appendChild(inp);
     row.appendChild(send);
     container.appendChild(row);
