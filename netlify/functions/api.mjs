@@ -323,6 +323,46 @@ export default async (req) => {
       return json(200, { ok: true, deleted: 1 });
     }
 
+    if (path === 'timetable' && req.method === 'POST') {
+      const apiKey = env('ANTHROPIC_API_KEY');
+      if (!apiKey) return err(500, 'no_key', 'AI key missing');
+      const TT_PROMPT = `You are a timetable parser. Extract university class information from the provided content.
+Return ONLY a JSON array of classes. Each class object must have:
+- "course": course code (e.g. "BSHR3206")
+- "day": day name in English lowercase (e.g. "sunday", "monday")
+- "from": start time in 24h format "HH:MM" (e.g. "08:00")
+- "to": end time in 24h format "HH:MM" (e.g. "09:50")
+- "room": room/location if found, otherwise empty string
+If you cannot find any class information, return an empty array [].
+Return ONLY the JSON array, no explanation.`;
+      const content = [];
+      if (body.image) {
+        content.push({ type: 'image', source: { type: 'base64', media_type: body.mediaType || 'image/png', data: body.image } });
+        content.push({ type: 'text', text: 'Extract all class/lecture information from this timetable image.' });
+      } else if (body.text) {
+        content.push({ type: 'text', text: 'Extract all class/lecture information from this text:\n\n' + String(body.text).slice(0, 8000) });
+      } else {
+        return err(400, 'empty', 'No content provided.');
+      }
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({ model: MODEL(), max_tokens: 1500, system: TT_PROMPT, messages: [{ role: 'user', content }] }),
+        signal: AbortSignal.timeout(30000)
+      });
+      if (!r.ok) {
+        const errBody = await r.text().catch(() => '');
+        console.error('Timetable AI error', r.status, errBody);
+        return err(502, 'ai_error', 'Could not process the timetable right now.');
+      }
+      const data = await r.json();
+      const raw = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+      try {
+        const match = raw.match(/\[[\s\S]*\]/);
+        return json(200, { classes: match ? JSON.parse(match[0]) : [] });
+      } catch { return json(200, { classes: [] }); }
+    }
+
     if (!user) return err(401, 'signed_out', 'Please log in to Waqt.');
     if (!allowed(user)) return err(403, 'not_utas', 'Waqt is for UTAS accounts.');
     const d = await load(user.id);
@@ -453,45 +493,6 @@ export default async (req) => {
       const j = await jobs().get(decodeURIComponent(path.slice(4)), { type: 'json' });
       if (!j || j.userId !== user.id) return err(404, 'not_found', 'That answer is no longer available.');
       return json(200, { text: j.text || '', done: !!j.done, error: j.error || null, started: !!j.started });
-    }
-    if (path === 'timetable' && req.method === 'POST') {
-      const apiKey = env('ANTHROPIC_API_KEY');
-      if (!apiKey) return err(500, 'no_key', 'AI key missing');
-      const TT_PROMPT = `You are a timetable parser. Extract university class information from the provided content.
-Return ONLY a JSON array of classes. Each class object must have:
-- "course": course code (e.g. "BSHR3206")
-- "day": day name in English lowercase (e.g. "sunday", "monday")
-- "from": start time in 24h format "HH:MM" (e.g. "08:00")
-- "to": end time in 24h format "HH:MM" (e.g. "09:50")
-- "room": room/location if found, otherwise empty string
-If you cannot find any class information, return an empty array [].
-Return ONLY the JSON array, no explanation.`;
-      const content = [];
-      if (body.image) {
-        content.push({ type: 'image', source: { type: 'base64', media_type: body.mediaType || 'image/png', data: body.image } });
-        content.push({ type: 'text', text: 'Extract all class/lecture information from this timetable image.' });
-      } else if (body.text) {
-        content.push({ type: 'text', text: 'Extract all class/lecture information from this text:\n\n' + String(body.text).slice(0, 8000) });
-      } else {
-        return err(400, 'empty', 'No content provided.');
-      }
-      const r = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model: MODEL(), max_tokens: 1500, system: TT_PROMPT, messages: [{ role: 'user', content }] }),
-        signal: AbortSignal.timeout(30000)
-      });
-      if (!r.ok) {
-        const errBody = await r.text().catch(() => '');
-        console.error('Timetable AI error', r.status, errBody);
-        return err(502, 'ai_error', 'Could not process the timetable right now.');
-      }
-      const data = await r.json();
-      const raw = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
-      try {
-        const match = raw.match(/\[[\s\S]*\]/);
-        return json(200, { classes: match ? JSON.parse(match[0]) : [] });
-      } catch { return json(200, { classes: [] }); }
     }
     return err(404, 'not_found', 'Not found');
   } catch (e) {
