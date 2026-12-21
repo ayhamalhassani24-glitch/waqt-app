@@ -1350,6 +1350,20 @@ function ttDetectMsg(n,added){
 }
 $('#tt-list').addEventListener('click',e=>{const b=e.target.closest('[data-ttdel]');if(b){st.classes.splice(+b.dataset.ttdel,1);renderTT();render();toast(_t('tt.removed'))}});
 
+function resizeImg(file,maxW=1200){
+  return new Promise((ok,no)=>{
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.width,h=img.height;
+      if(w>maxW){h=Math.round(h*maxW/w);w=maxW}
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      ok(c.toDataURL('image/jpeg',0.7).split(',')[1]);
+    };
+    img.onerror=()=>no(new Error('Could not load image'));
+    img.src=URL.createObjectURL(file);
+  });
+}
 $('#tt-file').addEventListener('change',async e=>{
   const file=e.target.files[0];if(!file)return;
   const fname=$('#tt-fname'),scanning=$('#tt-scanning'),res=$('#tt-result');
@@ -1358,9 +1372,9 @@ $('#tt-file').addEventListener('change',async e=>{
     const isImage=/^image\//i.test(file.type);
     let classes=[];
     if(isImage){
-      const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>no(new Error('Read failed'));r.readAsDataURL(file)});
-      const resp=await fetch('/api/timetable',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:b64,mediaType:file.type})});
-      if(!resp.ok)throw new Error('Server error');
+      const b64=await resizeImg(file);
+      const resp=await fetch('/api/timetable',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:b64,mediaType:'image/jpeg'})});
+      if(!resp.ok){const e=await resp.json().catch(()=>({}));throw new Error(e.message||'Server error')}
       const data=await resp.json();
       classes=(data.classes||[]).map(c=>{
         const DAY_MAP={sunday:6,monday:0,tuesday:1,wednesday:2,thursday:3,friday:4,saturday:5};

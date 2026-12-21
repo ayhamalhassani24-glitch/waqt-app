@@ -481,7 +481,11 @@ Return ONLY the JSON array, no explanation.`;
         body: JSON.stringify({ model: MODEL(), max_tokens: 1500, system: TT_PROMPT, messages: [{ role: 'user', content }] }),
         signal: AbortSignal.timeout(30000)
       });
-      if (!r.ok) return err(502, 'ai_error', 'Could not process the timetable right now.');
+      if (!r.ok) {
+        const errBody = await r.text().catch(() => '');
+        console.error('Timetable AI error', r.status, errBody);
+        return err(502, 'ai_error', 'Could not process the timetable right now.');
+      }
       const data = await r.json();
       const raw = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
       try {
