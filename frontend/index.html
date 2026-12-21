@@ -987,7 +987,8 @@ p,li,td,th,label,.note,small{text-shadow:none}
         <div class="box-h"><span class="num" style="background:linear-gradient(135deg,var(--or),var(--or2));color:#231000">⚡</span><h3 data-i18n="tt.h">Import your class timetable</h3><span class="hint" id="tt-count"></span></div>
         <p class="note" style="margin-bottom:12px" data-i18n="tt.lede">Upload a screenshot or document of your timetable. Waqt will never schedule study during a class.</p>
         <div class="tt-file-zone">
-          <label id="tt-upload-label" data-i18n="tt.upload">📷 Upload screenshot or file<input type="file" id="tt-file" accept="image/*,.pdf,.docx,.xlsx,.pptx,.csv,.txt"></label>
+          <label for="tt-file" id="tt-upload-label" data-i18n="tt.upload">📷 Upload screenshot or file</label>
+          <input type="file" id="tt-file" accept="image/*,.pdf,.docx,.xlsx,.pptx,.csv,.txt" style="display:none">
           <span class="tt-fname" id="tt-fname"></span>
           <span class="tt-scanning" id="tt-scanning" hidden data-i18n="tt.scanning">Scanning...</span>
         </div>
