@@ -4,7 +4,7 @@
     {
       "name": "waqt",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8790", "-d", "frontend"],
+      "runtimeArgs": ["-m", "http.server", "8790", "-d", "C:\\Users\\acer\\Downloads\\waqt-app\\frontend"],
       "port": 8790
     }
   ]

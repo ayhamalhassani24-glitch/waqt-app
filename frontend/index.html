@@ -182,6 +182,22 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;bo
 .empty{padding:22px 16px;border:1.6px dashed var(--line);border-radius:14px;color:var(--soft);font-size:14px;text-align:center;margin-bottom:12px}
 .empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:3px}
 .rowbtns{display:flex;gap:9px;flex-wrap:wrap}
+
+/* ---------- timetable import ---------- */
+.tt-classes{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;max-height:260px;overflow:auto}
+.tt-classes li{display:grid;grid-template-columns:5px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.tt-classes .bar{width:5px;height:100%;min-height:32px;border-radius:3px;background:var(--or)}
+.tt-classes b{font-size:14px;font-weight:600}
+.tt-classes small{display:block;color:var(--soft);font-size:12px;margin-top:1px}
+.tt-classes .x{width:32px;height:32px;border-radius:8px;border:0;background:transparent;color:var(--soft);font-size:18px;line-height:1}
+.tt-classes .x:hover{background:var(--zone);color:var(--bad)}
+.tt-empty{padding:18px 14px;border:1.6px dashed var(--line);border-radius:13px;color:var(--soft);font-size:13.5px;text-align:center;margin-bottom:10px}
+.tt-empty b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:3px}
+.ses.cls{background:linear-gradient(135deg,var(--or),var(--or2))!important;color:#231000}
+.ses.cls b{font-size:12px;font-weight:700}
+.tt-or{display:flex;align-items:center;gap:12px;margin:14px 0;color:var(--soft);font-size:13px}
+.tt-or::before,.tt-or::after{content:'';flex:1;height:1px;background:var(--line)}
+.tt-parsed{font-size:13px;color:var(--good);font-weight:500;margin-top:8px}
 .rowbtns .btn{flex:1 1 auto}
 
 /* ---------- plan output ---------- */
@@ -963,6 +979,28 @@ p,li,td,th,label,.note,small{text-shadow:none}
   <p class="lede" data-i18n="plan.lede">Three boxes, in order. Waqt splits big tasks into sessions of up to 2 hours, never books more than your daily limit, and never schedules study after a deadline.</p>
   <div class="steps">
     <div>
+      <div class="box" id="tt-box">
+        <div class="box-h"><span class="num" style="background:linear-gradient(135deg,var(--or),var(--or2));color:#231000">⚡</span><h3>Import your class timetable</h3><span class="hint" id="tt-count"></span></div>
+        <p class="note" style="margin-bottom:12px">Paste your timetable from the UTAS portal, or add classes manually. Waqt will never schedule study during a class.</p>
+        <div class="field"><label for="tt-paste">Paste timetable text</label><textarea id="tt-paste" rows="3" placeholder="Sunday 8:00-9:50 BSHR3206 Room 101&#10;Monday 10:00-11:50 ACCT2101 Room 203&#10;Tuesday 14:00-15:50 MKTG2203 Lab 3"></textarea></div>
+        <button class="btn sm blue" type="button" id="tt-parse">Detect classes</button>
+        <p class="tt-parsed" id="tt-result" hidden></p>
+        <div class="tt-or">or add manually</div>
+        <div class="two">
+          <div class="field"><label for="tt-course">Course code</label><input id="tt-course" placeholder="BSHR3206" autocomplete="off"></div>
+          <div class="field"><label for="tt-day">Day</label><select id="tt-day"><option value="6">Sunday</option><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option></select></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="tt-from">From</label><input id="tt-from" type="time" value="08:00"></div>
+          <div class="field"><label for="tt-to">To</label><input id="tt-to" type="time" value="09:50"></div>
+        </div>
+        <div class="field"><label for="tt-room">Room (optional)</label><input id="tt-room" placeholder="Room 101" autocomplete="off"></div>
+        <p class="err" id="tt-err" role="alert"></p>
+        <button class="btn sm ghost" type="button" id="tt-add">Add class</button>
+        <ul class="tt-classes" id="tt-list"></ul>
+        <div class="tt-empty" id="tt-empty"><b>No classes yet</b><span>Your timetable is clear — all study hours are available.</span></div>
+      </div>
+
       <div class="box">
         <div class="box-h"><span class="num">1</span><h3 data-i18n="plan.box1.h">Your study time</h3></div>
         <div class="two">
@@ -1146,8 +1184,8 @@ const now=new Date();
 const TODAY=iso(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())));
 
 /* ---------- state ---------- */
-let st={hpd:3,days:[0,1,2,3,6],start:TODAY,tasks:[],week:0};
-try{const s=JSON.parse(localStorage.getItem('waqt')||'null');if(s&&Array.isArray(s.tasks))st={...st,...s,week:0}}catch(e){}
+let st={hpd:3,days:[0,1,2,3,6],start:TODAY,tasks:[],classes:[],week:0};
+try{const s=JSON.parse(localStorage.getItem('waqt')||'null');if(s&&Array.isArray(s.tasks)){if(!Array.isArray(s.classes))s.classes=[];st={...st,...s,week:0}}}catch(e){}
 let me=null,cloudReady=false,saveT=null,chats=[],chatId=null,sending=false,fbRating=0,histLen=0;
 const save=()=>{try{localStorage.setItem('waqt',JSON.stringify(st))}catch(e){}cloudSave()};
 
@@ -1199,17 +1237,22 @@ function plan(){
   const last=tasks.reduce((m,t)=>t.d>m?t.d:m,start);
   const days=[];
   for(let d=start;d<=last||days.length<7;d=addD(d,1)){
-    const on=st.days.includes(wd(d));const day={d,on,used:0,ses:[]};
-    if(on&&hpd>0){
+    const on=st.days.includes(wd(d));
+    const dayOfWeek=(d.getUTCDay()+6)%7;
+    const clsHrs=classHours(dayOfWeek);
+    const avail=Math.max(0,hpd-clsHrs);
+    const dayCls=st.classes.filter(c=>c.day===dayOfWeek);
+    const day={d,on,used:0,ses:[],classes:dayCls,avail};
+    if(on&&avail>0){
       const open=tasks.filter(t=>t.left>0&&t.d>d).sort((a,b)=>a.d-b.d||b.diff-a.diff||b.left-a.left);
-      for(const t of open){const cap=hpd-day.used;if(cap<=0.01)break;
+      for(const t of open){const cap=avail-day.used;if(cap<=0.01)break;
         const x=Math.min(2,t.left,cap);if(x<=0)continue;
         t.left=Math.round((t.left-x)*100)/100;t.sched=Math.round((t.sched+x)*100)/100;day.used=Math.round((day.used+x)*100)/100;day.ses.push({t,x})}
     }
     days.push(day);
     if(days.length>400)break;
   }
-  for(const t of tasks){t.cap=days.filter(x=>x.on&&x.d<t.d).length*hpd;if(t.d<=start)t.cap=0}
+  for(const t of tasks){t.cap=days.filter(x=>{const ch=classHours((x.d.getUTCDay()+6)%7);return x.on&&x.d<t.d}).length*hpd-days.filter(x=>x.on&&x.d<t.d).reduce((s,x)=>s+classHours((x.d.getUTCDay()+6)%7),0);if(t.d<=start)t.cap=0}
   return{days,tasks,hpd,start};
 }
 function weeksOf(days){
@@ -1219,6 +1262,7 @@ function weeksOf(days){
 }
 function render(){
   const _ar=_l()==='ar';
+  renderTT();
   $('#hpd').value=st.hpd;$('#start-date').value=st.start;
   $('#days').innerHTML=DN().map((n,i)=>`<button type="button" data-i="${i}" aria-pressed="${st.days.includes(i)}" aria-label="${n}">${DNS()[i]}</button>`).join('');
   const weekly=st.days.length*st.hpd;
@@ -1247,9 +1291,11 @@ function render(){
     const on=!before&&st.days.includes(i);const used=day?day.used:0;
     const ses=day?day.ses.map(s=>`<div class="ses" style="background:${COLS[s.t.ci%COLS.length]}"><b>${h(s.x)}</b>${esc(s.t.course)} · ${esc(s.t.name)}</div>`).join(''):'';
     const dues=dueOn(d).map(t=>`<div class="ses due"><b>${_ar?'⏰ مطلوب اليوم':'⏰ Due today'}</b>${esc(t.course)} · ${esc(t.name)}</div>`).join('');
+    const clsBlocks=(day&&day.classes||st.classes.filter(c=>c.day===i)).map(c=>`<div class="ses cls"><b>📚 ${esc(c.course)}</b>${c.from}–${c.to}${c.room?' · '+esc(c.room):''}</div>`).join('');
+    const avail=day?day.avail:Math.max(0,hpd-classHours(i));
     return `<div class="day ${on?'':'off'} ${iso(d)===TODAY?'today':''}"><div class="dh"><b>${DN()[i]}</b>${fmt(d)}</div>`+
-      (on?`<div class="meter"><i style="width:${hpd?Math.min(100,used/hpd*100):0}%"></i></div>`:'')+dues+ses+
-      `<span class="free">${before?(_ar?'قبل تاريخ البدء':'Before your start date'):on?(hpd-used>0.05?h(hpd-used)+(_ar?' متبقي':' free'):(_ar?'يوم كامل':'Full day')):(_ar?'يوم راحة':'Rest day')}</span></div>`}).join('');
+      (on?`<div class="meter"><i style="width:${avail>0?Math.min(100,used/avail*100):0}%"></i></div>`:'')+clsBlocks+dues+ses+
+      `<span class="free">${before?(_ar?'قبل تاريخ البدء':'Before your start date'):on?(avail-used>0.05?h(avail-used)+(_ar?' متبقي':' free'):(avail<=0?(_ar?'حصص فقط':'Classes only'):(_ar?'يوم كامل':'Full day'))):(_ar?'يوم راحة':'Rest day')}</span></div>`}).join('');
   const rows=[...tasks].sort((a,b)=>a.d-b.d||b.diff-a.diff);
   $('#vt tbody').innerHTML=rows.length?rows.map(t=>{const l=Math.max(0,Math.round((+t.hrs-t.sched)*10)/10);
     return `<tr><td><b>${esc(t.course)}</b> ${esc(t.name)}</td><td style="white-space:nowrap">${fmt(t.d)}</td><td class="n">${h(+t.hrs)}</td><td class="n">${h(t.cap)}</td><td class="n">${h(t.sched)}</td><td class="n">${l>0?h(l):'—'}</td><td>${l>0?'<span class="tag risk">At risk</span>':'<span class="tag fits">Fits</span>'}</td></tr>`}).join('')
@@ -1261,6 +1307,73 @@ function render(){
     `</ul><p style="margin-top:9px">Try adding a study day, raising your daily hours, starting earlier, or asking your lecturer about an extension or a smaller scope.</p>`;
   save();
 }
+
+/* ---------- timetable import ---------- */
+const DAY_NAMES_EN=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+const DAY_NAMES_AR=['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'];
+function parseTimetable(text){
+  const classes=[];
+  const lines=text.split(/\n/).map(l=>l.trim()).filter(Boolean);
+  for(const line of lines){
+    const m=line.match(/^(sunday|monday|tuesday|wednesday|thursday|friday|saturday|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)\s+(\d{1,2}[:.]\d{2})\s*[-–to]+\s*(\d{1,2}[:.]\d{2})\s+([A-Za-z]{2,6}\d{3,5})\s*(.*)/i);
+    if(m){
+      let dayIdx=DAY_NAMES_EN.indexOf(m[1].toLowerCase());
+      if(dayIdx<0)dayIdx=DAY_NAMES_AR.indexOf(m[1]);
+      const from=m[2].replace('.',':'),to=m[3].replace('.',':');
+      classes.push({course:m[4].toUpperCase(),day:dayIdx,from,to,room:m[5].trim()});
+      continue;
+    }
+    const m2=line.match(/([A-Za-z]{2,6}\d{3,5})\s+(sunday|monday|tuesday|wednesday|thursday|friday|saturday|الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)\s+(\d{1,2}[:.]\d{2})\s*[-–to]+\s*(\d{1,2}[:.]\d{2})\s*(.*)/i);
+    if(m2){
+      let dayIdx=DAY_NAMES_EN.indexOf(m2[2].toLowerCase());
+      if(dayIdx<0)dayIdx=DAY_NAMES_AR.indexOf(m2[2]);
+      classes.push({course:m2[1].toUpperCase(),day:dayIdx,from:m2[3].replace('.',':'),to:m2[4].replace('.',':'),room:m2[5].trim()});
+    }
+  }
+  return classes;
+}
+function classHours(dayIdx){
+  return st.classes.filter(c=>c.day===dayIdx).reduce((s,c)=>{
+    const [fh,fm]=c.from.split(':').map(Number),[th,tm]=c.to.split(':').map(Number);
+    return s+(th+tm/60)-(fh+fm/60);
+  },0);
+}
+function renderTT(){
+  const _ar=_l()==='ar';
+  $('#tt-list').innerHTML=st.classes.map((c,i)=>{
+    const dn=DN()[c.day]||c.day;
+    return `<li><span class="bar"></span><div><b>${esc(c.course)}</b><small>${dn} · ${c.from}–${c.to}${c.room?' · '+esc(c.room):''}</small></div><button class="x" data-ttdel="${i}" aria-label="Remove" title="Remove">×</button></li>`;
+  }).join('');
+  $('#tt-empty').hidden=st.classes.length>0;
+  $('#tt-count').textContent=st.classes.length?(_ar?st.classes.length+' حصة':st.classes.length+' class'+(st.classes.length>1?'es':'')):'';
+}
+$('#tt-parse').addEventListener('click',()=>{
+  const text=$('#tt-paste').value.trim();
+  if(!text){$('#tt-result').hidden=true;return}
+  const found=parseTimetable(text);
+  const res=$('#tt-result');
+  if(found.length){
+    const existing=st.classes.map(c=>c.course+c.day+c.from);
+    let added=0;
+    for(const c of found){if(!existing.includes(c.course+c.day+c.from)){st.classes.push(c);added++}}
+    res.textContent=(_l()==='ar'?'تم اكتشاف ':'Detected ')+found.length+(_l()==='ar'?' حصة':' class'+(found.length>1?'es':''))+(added<found.length?(_l()==='ar'?' (بعضها موجود مسبقاً)':' (some already added)'):'');
+    res.hidden=false;$('#tt-paste').value='';renderTT();render();
+  }else{
+    res.textContent=_l()==='ar'?'لم يتم العثور على حصص. تحقق من التنسيق.':'No classes detected. Check the format above.';
+    res.style.color='var(--bad)';res.hidden=false;
+    setTimeout(()=>{res.style.color='';},3000);
+  }
+});
+$('#tt-add').addEventListener('click',()=>{
+  const course=$('#tt-course').value.trim(),day=+$('#tt-day').value,from=$('#tt-from').value,to=$('#tt-to').value,room=$('#tt-room').value.trim();
+  if(!course){$('#tt-err').textContent='Enter a course code.';return}
+  if(!from||!to||from>=to){$('#tt-err').textContent='Check the time range.';return}
+  $('#tt-err').textContent='';
+  st.classes.push({course:course.toUpperCase(),day,from,to,room});
+  $('#tt-course').value='';$('#tt-room').value='';
+  renderTT();render();toast('Class added');
+});
+$('#tt-list').addEventListener('click',e=>{const b=e.target.closest('[data-ttdel]');if(b){st.classes.splice(+b.dataset.ttdel,1);renderTT();render();toast('Class removed')}});
 
 /* ---------- planner inputs ---------- */
 $('#days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
