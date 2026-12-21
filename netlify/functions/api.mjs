@@ -2,7 +2,7 @@
 // founder access and emailing a plan. Students never see the agent's sources.
 import { getStore } from '@netlify/blobs';
 import crypto from 'node:crypto';
-import { jobs } from '../../api/src/lib/agent.mjs';
+import { jobs, apiKey as agentApiKey } from '../../api/src/lib/agent.mjs';
 
 const env = (k, d = '') => (globalThis.Netlify?.env?.get(k) ?? process.env[k] ?? d);
 const DAILY_LIMIT = () => +(env('DAILY_MESSAGE_LIMIT', '60'));
@@ -324,7 +324,7 @@ export default async (req) => {
     }
 
     if (path === 'timetable' && req.method === 'POST') {
-      const apiKey = env('ANTHROPIC_API_KEY') || env('CLAUDE_API_KEY') || env('ANTHROPIC_KEY');
+      const apiKey = agentApiKey();
       if (!apiKey) return err(500, 'no_key', 'AI key missing');
       const TT_PROMPT = `You are a timetable parser. Extract university class information from the provided content.
 Return ONLY a JSON array of classes. Each class object must have:
