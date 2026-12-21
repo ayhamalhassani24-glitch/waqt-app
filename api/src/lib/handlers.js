@@ -133,4 +133,57 @@ async function postChat(user, body) {
   return { status: 200, body: { chatId: chat.id, title: chat.title, reply } };
 }
 
-module.exports = { userFrom, getState, putPlan, getChat, deleteChat, postChat };
+const TT_PROMPT = `You are a timetable parser. Extract university class information from the provided content.
+Return ONLY a JSON array of classes. Each class object must have:
+- "course": course code (e.g. "BSHR3206")
+- "day": day name in English lowercase (e.g. "sunday", "monday")
+- "from": start time in 24h format "HH:MM" (e.g. "08:00")
+- "to": end time in 24h format "HH:MM" (e.g. "09:50")
+- "room": room/location if found, otherwise empty string
+
+If you cannot find any class information, return an empty array [].
+Return ONLY the JSON array, no explanation.`;
+
+async function extractTimetable(user, body) {
+  const g = guard(user); if (g) return g;
+  if (!process.env.ANTHROPIC_API_KEY) return err(500, 'no_key', 'AI key missing');
+
+  const content = [];
+  if (body.image) {
+    const mediaType = body.mediaType || 'image/png';
+    content.push({ type: 'image', source: { type: 'base64', media_type: mediaType, data: body.image } });
+    content.push({ type: 'text', text: 'Extract all class/lecture information from this timetable image.' });
+  } else if (body.text) {
+    content.push({ type: 'text', text: 'Extract all class/lecture information from this text:\n\n' + String(body.text).slice(0, 8000) });
+  } else {
+    return err(400, 'empty', 'No content provided.');
+  }
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-api-key': process.env.ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01'
+    },
+    body: JSON.stringify({
+      model: process.env.CLAUDE_MODEL || 'claude-haiku-5-5',
+      max_tokens: 1500,
+      system: TT_PROMPT,
+      messages: [{ role: 'user', content }]
+    }),
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!res.ok) return err(502, 'ai_error', 'Could not process the timetable right now.');
+  const data = await res.json();
+  const raw = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  try {
+    const match = raw.match(/\[[\s\S]*\]/);
+    const classes = match ? JSON.parse(match[0]) : [];
+    return { status: 200, body: { classes } };
+  } catch {
+    return { status: 200, body: { classes: [] } };
+  }
+}
+
+module.exports = { userFrom, getState, putPlan, getChat, deleteChat, postChat, extractTimetable };

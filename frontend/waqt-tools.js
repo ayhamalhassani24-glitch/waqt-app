@@ -144,6 +144,8 @@
     });
   }
 
+  window._waqtReadFile = readFile;
+
   // ── DOCX text extraction using ZIP via DecompressionStream ──
   async function extractDocxText(ab) {
     const entries = await unzip(ab);

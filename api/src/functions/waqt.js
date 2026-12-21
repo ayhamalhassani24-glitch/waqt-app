@@ -34,3 +34,8 @@ app.http('chatById', {
   methods: ['GET', 'DELETE'], authLevel: 'anonymous', route: 'chats/{id}',
   handler: wrap((u, req) => (req.method === 'DELETE' ? h.deleteChat(u, req.params.id) : h.getChat(u, req.params.id)))
 });
+
+app.http('timetable', {
+  methods: ['POST'], authLevel: 'anonymous', route: 'timetable',
+  handler: wrap(async (u, req) => h.extractTimetable(u, await json(req)))
+});
