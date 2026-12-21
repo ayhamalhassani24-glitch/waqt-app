@@ -195,8 +195,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;bo
 .tt-empty b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:3px}
 .ses.cls{background:linear-gradient(135deg,var(--or),var(--or2))!important;color:#231000}
 .ses.cls b{font-size:12px;font-weight:700}
-.tt-or{display:flex;align-items:center;gap:12px;margin:14px 0;color:var(--soft);font-size:13px}
-.tt-or::before,.tt-or::after{content:'';flex:1;height:1px;background:var(--line)}
 .tt-parsed{font-size:13px;color:var(--good);font-weight:500;margin-top:8px}
 .tt-file-zone{display:flex;align-items:center;gap:10px;margin-top:10px}
 .tt-file-zone label{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;border:1.5px dashed var(--line);color:var(--soft);font-size:13px;cursor:pointer;transition:.2s}
@@ -986,30 +984,18 @@ p,li,td,th,label,.note,small{text-shadow:none}
   <div class="steps">
     <div>
       <div class="box" id="tt-box">
-        <div class="box-h"><span class="num" style="background:linear-gradient(135deg,var(--or),var(--or2));color:#231000">⚡</span><h3>Import your class timetable</h3><span class="hint" id="tt-count"></span></div>
-        <p class="note" style="margin-bottom:12px">Paste your timetable, upload a screenshot or document, or add classes manually. Waqt will never schedule study during a class.</p>
-        <div class="field"><label for="tt-paste">Paste timetable text</label><textarea id="tt-paste" rows="3" placeholder="Sunday 8:00-9:50 BSHR3206 Room 101&#10;Monday 10:00-11:50 ACCT2101 Room 203&#10;Tuesday 14:00-15:50 MKTG2203 Lab 3"></textarea></div>
-        <button class="btn sm blue" type="button" id="tt-parse">Detect classes</button>
+        <div class="box-h"><span class="num" style="background:linear-gradient(135deg,var(--or),var(--or2));color:#231000">⚡</span><h3 data-i18n="tt.h">Import your class timetable</h3><span class="hint" id="tt-count"></span></div>
+        <p class="note" style="margin-bottom:12px" data-i18n="tt.lede">Paste your timetable, upload a screenshot or document, or add classes manually. Waqt will never schedule study during a class.</p>
+        <div class="field"><label for="tt-paste" data-i18n="tt.pasteLabel">Paste timetable text</label><textarea id="tt-paste" rows="3" placeholder="Sunday 8:00-9:50 BSHR3206 Room 101&#10;Monday 10:00-11:50 ACCT2101 Room 203&#10;Tuesday 14:00-15:50 MKTG2203 Lab 3"></textarea></div>
+        <button class="btn sm blue" type="button" id="tt-parse" data-i18n="tt.detect">Detect classes</button>
         <p class="tt-parsed" id="tt-result" hidden></p>
         <div class="tt-file-zone">
-          <label>📷 Upload screenshot or file<input type="file" id="tt-file" accept="image/*,.pdf,.docx,.xlsx,.pptx,.csv,.txt"></label>
+          <label id="tt-upload-label" data-i18n="tt.upload">📷 Upload screenshot or file<input type="file" id="tt-file" accept="image/*,.pdf,.docx,.xlsx,.pptx,.csv,.txt"></label>
           <span class="tt-fname" id="tt-fname"></span>
-          <span class="tt-scanning" id="tt-scanning" hidden>Scanning...</span>
+          <span class="tt-scanning" id="tt-scanning" hidden data-i18n="tt.scanning">Scanning...</span>
         </div>
-        <div class="tt-or">or add manually</div>
-        <div class="two">
-          <div class="field"><label for="tt-course">Course code</label><input id="tt-course" placeholder="BSHR3206" autocomplete="off"></div>
-          <div class="field"><label for="tt-day">Day</label><select id="tt-day"><option value="6">Sunday</option><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3">Thursday</option></select></div>
-        </div>
-        <div class="two">
-          <div class="field"><label for="tt-from">From</label><input id="tt-from" type="time" value="08:00"></div>
-          <div class="field"><label for="tt-to">To</label><input id="tt-to" type="time" value="09:50"></div>
-        </div>
-        <div class="field"><label for="tt-room">Room (optional)</label><input id="tt-room" placeholder="Room 101" autocomplete="off"></div>
-        <p class="err" id="tt-err" role="alert"></p>
-        <button class="btn sm ghost" type="button" id="tt-add">Add class</button>
         <ul class="tt-classes" id="tt-list"></ul>
-        <div class="tt-empty" id="tt-empty"><b>No classes yet</b><span>Your timetable is clear — all study hours are available.</span></div>
+        <div class="tt-empty" id="tt-empty"><b data-i18n="tt.empty.h">No classes yet</b><span data-i18n="tt.empty.sub">Your timetable is clear — all study hours are available.</span></div>
       </div>
 
       <div class="box">
@@ -1353,10 +1339,15 @@ function renderTT(){
   const _ar=_l()==='ar';
   $('#tt-list').innerHTML=st.classes.map((c,i)=>{
     const dn=DN()[c.day]||c.day;
-    return `<li><span class="bar"></span><div><b>${esc(c.course)}</b><small>${dn} · ${c.from}–${c.to}${c.room?' · '+esc(c.room):''}</small></div><button class="x" data-ttdel="${i}" aria-label="Remove" title="Remove">×</button></li>`;
+    const rmLabel=_ar?'إزالة':'Remove';
+    return `<li><span class="bar"></span><div><b>${esc(c.course)}</b><small>${dn} · ${c.from}–${c.to}${c.room?' · '+esc(c.room):''}</small></div><button class="x" data-ttdel="${i}" aria-label="${rmLabel}" title="${rmLabel}">×</button></li>`;
   }).join('');
   $('#tt-empty').hidden=st.classes.length>0;
-  $('#tt-count').textContent=st.classes.length?(_ar?st.classes.length+' حصة':st.classes.length+' class'+(st.classes.length>1?'es':'')):'';
+  $('#tt-count').textContent=st.classes.length?st.classes.length+' '+(_ar?'حصص':('class'+(st.classes.length>1?'es':''))):'';
+}
+function ttDetectMsg(n,added){
+  const cls=n>1?_t('tt.classes'):_t('tt.class');
+  return _t('tt.detected')+' '+n+' '+cls+(added<n?' '+_t('tt.someExist'):'');
 }
 $('#tt-parse').addEventListener('click',()=>{
   const text=$('#tt-paste').value.trim();
@@ -1367,24 +1358,15 @@ $('#tt-parse').addEventListener('click',()=>{
     const existing=st.classes.map(c=>c.course+c.day+c.from);
     let added=0;
     for(const c of found){if(!existing.includes(c.course+c.day+c.from)){st.classes.push(c);added++}}
-    res.textContent=(_l()==='ar'?'تم اكتشاف ':'Detected ')+found.length+(_l()==='ar'?' حصة':' class'+(found.length>1?'es':''))+(added<found.length?(_l()==='ar'?' (بعضها موجود مسبقاً)':' (some already added)'):'');
+    res.textContent=ttDetectMsg(found.length,added);
     res.hidden=false;$('#tt-paste').value='';renderTT();render();
   }else{
-    res.textContent=_l()==='ar'?'لم يتم العثور على حصص. تحقق من التنسيق.':'No classes detected. Check the format above.';
+    res.textContent=_t('tt.noDetect');
     res.style.color='var(--bad)';res.hidden=false;
     setTimeout(()=>{res.style.color='';},3000);
   }
 });
-$('#tt-add').addEventListener('click',()=>{
-  const course=$('#tt-course').value.trim(),day=+$('#tt-day').value,from=$('#tt-from').value,to=$('#tt-to').value,room=$('#tt-room').value.trim();
-  if(!course){$('#tt-err').textContent='Enter a course code.';return}
-  if(!from||!to||from>=to){$('#tt-err').textContent='Check the time range.';return}
-  $('#tt-err').textContent='';
-  st.classes.push({course:course.toUpperCase(),day,from,to,room});
-  $('#tt-course').value='';$('#tt-room').value='';
-  renderTT();render();toast('Class added');
-});
-$('#tt-list').addEventListener('click',e=>{const b=e.target.closest('[data-ttdel]');if(b){st.classes.splice(+b.dataset.ttdel,1);renderTT();render();toast('Class removed')}});
+$('#tt-list').addEventListener('click',e=>{const b=e.target.closest('[data-ttdel]');if(b){st.classes.splice(+b.dataset.ttdel,1);renderTT();render();toast(_t('tt.removed'))}});
 
 $('#tt-file').addEventListener('change',async e=>{
   const file=e.target.files[0];if(!file)return;
@@ -1412,14 +1394,14 @@ $('#tt-file').addEventListener('change',async e=>{
       const existing=st.classes.map(c=>c.course+c.day+c.from);
       let added=0;
       for(const c of classes){if(!existing.includes(c.course+c.day+c.from)){st.classes.push(c);added++}}
-      res.textContent='Detected '+classes.length+' class'+(classes.length>1?'es':'')+(added<classes.length?' (some already added)':'');
+      res.textContent=ttDetectMsg(classes.length,added);
       res.style.color='';res.hidden=false;renderTT();render();
     }else{
-      res.textContent='No classes detected from this file. Try pasting the text instead.';
+      res.textContent=_t('tt.noFile');
       res.style.color='var(--bad)';res.hidden=false;setTimeout(()=>{res.style.color=''},3000);
     }
   }catch(err){
-    res.textContent='Could not read file: '+err.message;res.style.color='var(--bad)';res.hidden=false;
+    res.textContent=_t('tt.readErr')+err.message;res.style.color='var(--bad)';res.hidden=false;
     setTimeout(()=>{res.style.color=''},3000);
   }
   scanning.hidden=true;e.target.value='';

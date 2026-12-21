@@ -52,6 +52,24 @@
     'opt3.tag2': { en: 'Exam Coach', ar: 'مدرب امتحان' },
     'opt3.tag3': { en: 'Upload & Understand', ar: 'ارفع وافهم' },
 
+    // ── Timetable import ──
+    'tt.h': { en: 'Import your class timetable', ar: 'استيراد جدول حصصك' },
+    'tt.lede': { en: 'Paste your timetable, upload a screenshot or document, or add classes manually. Waqt will never schedule study during a class.', ar: 'الصق جدولك، ارفع لقطة شاشة أو مستند، أو أضف الحصص يدوياً. وقت لن يجدول دراسة أثناء الحصة.' },
+    'tt.pasteLabel': { en: 'Paste timetable text', ar: 'الصق نص الجدول' },
+    'tt.detect': { en: 'Detect classes', ar: 'اكتشف الحصص' },
+    'tt.upload': { en: '📷 Upload screenshot or file', ar: '📷 ارفع لقطة شاشة أو ملف' },
+    'tt.scanning': { en: 'Scanning...', ar: 'جاري الفحص...' },
+    'tt.empty.h': { en: 'No classes yet', ar: 'لا توجد حصص بعد' },
+    'tt.empty.sub': { en: 'Your timetable is clear — all study hours are available.', ar: 'جدولك فارغ — كل ساعات الدراسة متاحة.' },
+    'tt.detected': { en: 'Detected', ar: 'تم اكتشاف' },
+    'tt.class': { en: 'class', ar: 'حصة' },
+    'tt.classes': { en: 'classes', ar: 'حصص' },
+    'tt.someExist': { en: '(some already added)', ar: '(بعضها موجود مسبقاً)' },
+    'tt.noDetect': { en: 'No classes detected. Check the format above.', ar: 'لم يتم العثور على حصص. تحقق من التنسيق.' },
+    'tt.noFile': { en: 'No classes detected from this file. Try pasting the text instead.', ar: 'لم يتم اكتشاف حصص من هذا الملف. جرب لصق النص بدلاً من ذلك.' },
+    'tt.readErr': { en: 'Could not read file: ', ar: 'تعذر قراءة الملف: ' },
+    'tt.removed': { en: 'Class removed', ar: 'تمت إزالة الحصة' },
+
     // ── Planner panel ──
     'plan.pill': { en: 'Option 1', ar: 'الخيار ١' },
     'plan.h2': { en: 'Plan my week', ar: 'خطط أسبوعي' },
