@@ -985,15 +985,13 @@ p,li,td,th,label,.note,small{text-shadow:none}
     <div>
       <div class="box" id="tt-box">
         <div class="box-h"><span class="num" style="background:linear-gradient(135deg,var(--or),var(--or2));color:#231000">⚡</span><h3 data-i18n="tt.h">Import your class timetable</h3><span class="hint" id="tt-count"></span></div>
-        <p class="note" style="margin-bottom:12px" data-i18n="tt.lede">Paste your timetable, upload a screenshot or document, or add classes manually. Waqt will never schedule study during a class.</p>
-        <div class="field"><label for="tt-paste" data-i18n="tt.pasteLabel">Paste timetable text</label><textarea id="tt-paste" rows="3" placeholder="Sunday 8:00-9:50 BSHR3206 Room 101&#10;Monday 10:00-11:50 ACCT2101 Room 203&#10;Tuesday 14:00-15:50 MKTG2203 Lab 3"></textarea></div>
-        <button class="btn sm blue" type="button" id="tt-parse" data-i18n="tt.detect">Detect classes</button>
-        <p class="tt-parsed" id="tt-result" hidden></p>
+        <p class="note" style="margin-bottom:12px" data-i18n="tt.lede">Upload a screenshot or document of your timetable. Waqt will never schedule study during a class.</p>
         <div class="tt-file-zone">
           <label id="tt-upload-label" data-i18n="tt.upload">📷 Upload screenshot or file<input type="file" id="tt-file" accept="image/*,.pdf,.docx,.xlsx,.pptx,.csv,.txt"></label>
           <span class="tt-fname" id="tt-fname"></span>
           <span class="tt-scanning" id="tt-scanning" hidden data-i18n="tt.scanning">Scanning...</span>
         </div>
+        <p class="tt-parsed" id="tt-result" hidden></p>
         <ul class="tt-classes" id="tt-list"></ul>
         <div class="tt-empty" id="tt-empty"><b data-i18n="tt.empty.h">No classes yet</b><span data-i18n="tt.empty.sub">Your timetable is clear — all study hours are available.</span></div>
       </div>
@@ -1349,23 +1347,6 @@ function ttDetectMsg(n,added){
   const cls=n>1?_t('tt.classes'):_t('tt.class');
   return _t('tt.detected')+' '+n+' '+cls+(added<n?' '+_t('tt.someExist'):'');
 }
-$('#tt-parse').addEventListener('click',()=>{
-  const text=$('#tt-paste').value.trim();
-  if(!text){$('#tt-result').hidden=true;return}
-  const found=parseTimetable(text);
-  const res=$('#tt-result');
-  if(found.length){
-    const existing=st.classes.map(c=>c.course+c.day+c.from);
-    let added=0;
-    for(const c of found){if(!existing.includes(c.course+c.day+c.from)){st.classes.push(c);added++}}
-    res.textContent=ttDetectMsg(found.length,added);
-    res.hidden=false;$('#tt-paste').value='';renderTT();render();
-  }else{
-    res.textContent=_t('tt.noDetect');
-    res.style.color='var(--bad)';res.hidden=false;
-    setTimeout(()=>{res.style.color='';},3000);
-  }
-});
 $('#tt-list').addEventListener('click',e=>{const b=e.target.closest('[data-ttdel]');if(b){st.classes.splice(+b.dataset.ttdel,1);renderTT();render();toast(_t('tt.removed'))}});
 
 $('#tt-file').addEventListener('change',async e=>{

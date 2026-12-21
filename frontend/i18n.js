@@ -54,9 +54,7 @@
 
     // ── Timetable import ──
     'tt.h': { en: 'Import your class timetable', ar: 'استيراد جدول حصصك' },
-    'tt.lede': { en: 'Paste your timetable, upload a screenshot or document, or add classes manually. Waqt will never schedule study during a class.', ar: 'الصق جدولك، ارفع لقطة شاشة أو مستند، أو أضف الحصص يدوياً. وقت لن يجدول دراسة أثناء الحصة.' },
-    'tt.pasteLabel': { en: 'Paste timetable text', ar: 'الصق نص الجدول' },
-    'tt.detect': { en: 'Detect classes', ar: 'اكتشف الحصص' },
+    'tt.lede': { en: 'Upload a screenshot or document of your timetable. Waqt will never schedule study during a class.', ar: 'ارفع لقطة شاشة أو مستند لجدولك. وقت لن يجدول دراسة أثناء الحصة.' },
     'tt.upload': { en: '📷 Upload screenshot or file', ar: '📷 ارفع لقطة شاشة أو ملف' },
     'tt.scanning': { en: 'Scanning...', ar: 'جاري الفحص...' },
     'tt.empty.h': { en: 'No classes yet', ar: 'لا توجد حصص بعد' },
@@ -65,8 +63,7 @@
     'tt.class': { en: 'class', ar: 'حصة' },
     'tt.classes': { en: 'classes', ar: 'حصص' },
     'tt.someExist': { en: '(some already added)', ar: '(بعضها موجود مسبقاً)' },
-    'tt.noDetect': { en: 'No classes detected. Check the format above.', ar: 'لم يتم العثور على حصص. تحقق من التنسيق.' },
-    'tt.noFile': { en: 'No classes detected from this file. Try pasting the text instead.', ar: 'لم يتم اكتشاف حصص من هذا الملف. جرب لصق النص بدلاً من ذلك.' },
+    'tt.noFile': { en: 'No classes detected from this file. Try a different file.', ar: 'لم يتم اكتشاف حصص من هذا الملف. جرب ملفاً آخر.' },
     'tt.readErr': { en: 'Could not read file: ', ar: 'تعذر قراءة الملف: ' },
     'tt.removed': { en: 'Class removed', ar: 'تمت إزالة الحصة' },
 
