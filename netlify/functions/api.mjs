@@ -324,7 +324,7 @@ export default async (req) => {
     }
 
     if (path === 'timetable' && req.method === 'POST') {
-      const apiKey = env('ANTHROPIC_API_KEY');
+      const apiKey = env('ANTHROPIC_API_KEY') || env('CLAUDE_API_KEY') || env('ANTHROPIC_KEY');
       if (!apiKey) return err(500, 'no_key', 'AI key missing');
       const TT_PROMPT = `You are a timetable parser. Extract university class information from the provided content.
 Return ONLY a JSON array of classes. Each class object must have:
@@ -337,23 +337,31 @@ If you cannot find any class information, return an empty array [].
 Return ONLY the JSON array, no explanation.`;
       const content = [];
       if (body.image) {
-        content.push({ type: 'image', source: { type: 'base64', media_type: body.mediaType || 'image/png', data: body.image } });
+        content.push({ type: 'image', source: { type: 'base64', media_type: body.mediaType || 'image/jpeg', data: body.image } });
         content.push({ type: 'text', text: 'Extract all class/lecture information from this timetable image.' });
       } else if (body.text) {
         content.push({ type: 'text', text: 'Extract all class/lecture information from this text:\n\n' + String(body.text).slice(0, 8000) });
       } else {
         return err(400, 'empty', 'No content provided.');
       }
-      const r = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model: MODEL(), max_tokens: 1500, system: TT_PROMPT, messages: [{ role: 'user', content }] }),
-        signal: AbortSignal.timeout(30000)
-      });
+      const m = env('TT_MODEL', 'claude-haiku-5-5');
+      const payload = { model: m, max_tokens: 1500, system: TT_PROMPT, messages: [{ role: 'user', content }] };
+      let r;
+      try {
+        r = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(120000)
+        });
+      } catch (fetchErr) {
+        console.error('Timetable fetch error', fetchErr.message);
+        return err(502, 'timeout', 'Request timed out. Try a smaller image.');
+      }
       if (!r.ok) {
         const errBody = await r.text().catch(() => '');
-        console.error('Timetable AI error', r.status, errBody);
-        return err(502, 'ai_error', 'Could not process the timetable right now.');
+        console.error('Timetable AI error', r.status, m, errBody);
+        return err(502, 'ai_error', `AI error (${r.status}). Try again.`);
       }
       const data = await r.json();
       const raw = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
