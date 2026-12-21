@@ -371,6 +371,49 @@ Return ONLY the JSON array, no explanation.`;
       } catch { return json(200, { classes: [] }); }
     }
 
+    if (path === 'flashcards' && req.method === 'POST') {
+      const apiKey = agentApiKey();
+      if (!apiKey) return err(500, 'no_key', 'AI key missing');
+      const FC_PROMPT = `You are a flashcard generator for university students. Given study material, create flashcards.
+Return ONLY a JSON array of flashcard objects. Each object must have:
+- "q": the question (clear, concise)
+- "a": the answer (brief but complete)
+Generate 8-15 flashcards covering the key concepts. Return ONLY the JSON array, no explanation.`;
+      const content = [];
+      if (body.image) {
+        content.push({ type: 'image', source: { type: 'base64', media_type: body.mediaType || 'image/jpeg', data: body.image } });
+        content.push({ type: 'text', text: 'Create flashcards from this material.' });
+      } else if (body.text) {
+        content.push({ type: 'text', text: 'Create flashcards from this material:\n\n' + String(body.text).slice(0, 12000) });
+      } else {
+        return err(400, 'empty', 'No content provided.');
+      }
+      const m = env('TT_MODEL', 'claude-haiku-5-5');
+      const payload = { model: m, max_tokens: 3000, system: FC_PROMPT, messages: [{ role: 'user', content }] };
+      let r;
+      try {
+        r = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(120000)
+        });
+      } catch (fetchErr) {
+        return err(502, 'timeout', 'Request timed out.');
+      }
+      if (!r.ok) {
+        const errBody = await r.text().catch(() => '');
+        console.error('Flashcards AI error', r.status, errBody);
+        return err(502, 'ai_error', `AI error (${r.status}). Try again.`);
+      }
+      const data = await r.json();
+      const raw = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+      try {
+        const match = raw.match(/\[[\s\S]*\]/);
+        return json(200, { cards: match ? JSON.parse(match[0]) : [] });
+      } catch { return json(200, { cards: [] }); }
+    }
+
     if (!user) return err(401, 'signed_out', 'Please log in to Waqt.');
     if (!allowed(user)) return err(403, 'not_utas', 'Waqt is for UTAS accounts.');
     const d = await load(user.id);
