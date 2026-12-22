@@ -1268,7 +1268,7 @@ async function api(path,opts={}){
   catch(e){return{ok:false,status:0,body:{message:"Can't reach Waqt. Check your internet."}}}
 }
 function cloudSave(){if(!me||!cloudReady)return;clearTimeout(saveT);
-  saveT=setTimeout(async()=>{const r=await api('plan',{method:'PUT',body:JSON.stringify({plan:{hpd:st.hpd,days:st.days,start:st.start,tasks:st.tasks}})});
+  saveT=setTimeout(async()=>{const r=await api('plan',{method:'PUT',body:JSON.stringify({plan:{hpd:st.hpd,days:st.days,start:st.start,tasks:st.tasks,classes:st.classes}})});
     if(r.ok)toast('Plan saved to your account')},900)}
 const goLogin=()=>{location.href='/login.html?post_login_redirect_uri='+encodeURIComponent(location.pathname+location.hash)};
 const goLogout=()=>{location.href='/logout.html'};
@@ -1409,7 +1409,7 @@ function ttDetectMsg(n,added){
   const cls=n>1?_t('tt.classes'):_t('tt.class');
   return _t('tt.detected')+' '+n+' '+cls+(added<n?' '+_t('tt.someExist'):'');
 }
-$('#tt-list').addEventListener('click',e=>{const b=e.target.closest('[data-ttdel]');if(b){st.classes.splice(+b.dataset.ttdel,1);renderTT();render();toast(_t('tt.removed'))}});
+$('#tt-list').addEventListener('click',e=>{const b=e.target.closest('[data-ttdel]');if(b){st.classes.splice(+b.dataset.ttdel,1);save();renderTT();render();toast(_t('tt.removed'))}});
 
 function resizeImg(file,maxW=1200){
   return new Promise((ok,no)=>{
@@ -1453,7 +1453,7 @@ $('#tt-file').addEventListener('change',async e=>{
       let added=0;
       for(const c of classes){if(!existing.includes(c.course+c.day+c.from)){st.classes.push(c);added++}}
       res.textContent=ttDetectMsg(classes.length,added);
-      res.style.color='';res.hidden=false;renderTT();render();
+      res.style.color='';res.hidden=false;save();renderTT();render();
     }else{
       res.textContent=_t('tt.noFile');
       res.style.color='var(--bad)';res.hidden=false;setTimeout(()=>{res.style.color=''},3000);
@@ -2008,8 +2008,10 @@ async function loadAccount(){
   const pl=s.body.plan||{};
   if(Array.isArray(pl.tasks)&&(pl.tasks.length||!st.tasks.length)){
     st.tasks=pl.tasks;st.hpd=pl.hpd||st.hpd;st.days=pl.days&&pl.days.length?pl.days:st.days;st.start=pl.start||st.start}
+  if(Array.isArray(pl.classes)&&(pl.classes.length||!st.classes.length)){st.classes=pl.classes}
   cloudReady=true;
   if(!(pl.tasks&&pl.tasks.length)&&st.tasks.length)cloudSave();
+  if(!(pl.classes&&pl.classes.length)&&st.classes.length)cloudSave();
   render();paintAccount();newChat();
 }
 

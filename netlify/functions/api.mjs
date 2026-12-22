@@ -107,7 +107,7 @@ async function authRoute(path, req) {
 }
 
 // ---------- saved plans and chats ----------
-const empty = () => ({ plan: { hpd: 3, days: [0, 1, 2, 3, 6], start: null, tasks: [] }, chats: [], usage: { day: '', count: 0 } });
+const empty = () => ({ plan: { hpd: 3, days: [0, 1, 2, 3, 4], start: null, tasks: [], classes: [] }, chats: [], usage: { day: '', count: 0 } });
 const load = async (id) => ({ ...empty(), ...((await users().get(sha(id), { type: 'json' })) || {}) });
 const save = (id, d) => users().setJSON(sha(id), d);
 
@@ -122,6 +122,9 @@ function cleanPlan(p) {
     tasks: (Array.isArray(p && p.tasks) ? p.tasks : []).slice(0, 150).filter((t) => t && date(t.due)).map((t) => ({
       course: str(t.course, 40), name: str(t.name, 120), type: str(t.type, 30),
       due: date(t.due), hrs: num(t.hrs, 0.5, 500, 1), diff: num(t.diff, 1, 5, 3)
+    })),
+    classes: (Array.isArray(p && p.classes) ? p.classes : []).slice(0, 100).map((c) => ({
+      course: str(c.course, 40), day: num(c.day, 0, 6, 0), from: str(c.from, 10), to: str(c.to, 10), room: str(c.room, 40)
     }))
   };
 }
