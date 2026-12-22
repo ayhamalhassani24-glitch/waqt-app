@@ -1214,10 +1214,10 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const _t=k=>window.WAQT_I18N?window.WAQT_I18N.t(k):'';
 const _l=()=>window.WAQT_I18N?window.WAQT_I18N.getLang():'en';
-const DN_EN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-const DN_AR=['إثن','ثلا','أرب','خمي','جمع','سبت','أحد'];
-const DN_SHORT_EN=['Mo','Tu','We','Th','Fr','Sa','Su'];
-const DN_SHORT_AR=['إث','ثل','أر','خم','جم','سب','أح'];
+const DN_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DN_AR=['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'];
+const DN_SHORT_EN=['Su','Mo','Tu','We','Th','Fr','Sa'];
+const DN_SHORT_AR=['أح','إث','ثل','أر','خم','جم','سب'];
 const DN=()=>_l()==='ar'?DN_AR:DN_EN;
 const DNS=()=>_l()==='ar'?DN_SHORT_AR:DN_SHORT_EN;
 const DIFF_EN=['','Very easy','Easy','Normal','Hard','Very hard'];
@@ -1227,7 +1227,7 @@ const COLS=['#0a5cd0','#fd8702','#1f9d76','#7a4cd8','#2a9ae8','#c2410c','#0f8a8a
 const iso=d=>d.toISOString().slice(0,10);
 const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
 const addD=(d,n)=>new Date(d.getTime()+n*864e5);
-const wd=d=>(d.getUTCDay()+6)%7;
+const wd=d=>d.getUTCDay();
 const fmt=d=>d.toLocaleDateString(_l()==='ar'?'ar-SA':'en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
 const fmtLong=d=>d.toLocaleDateString(_l()==='ar'?'ar-SA':'en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const h=n=>(Math.round(n*10)/10)+(_l()==='ar'?' س':' h');
@@ -1235,7 +1235,7 @@ const now=new Date();
 const TODAY=iso(new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())));
 
 /* ---------- state ---------- */
-let st={hpd:3,days:[0,1,2,3,6],start:TODAY,tasks:[],classes:[],week:0};
+let st={hpd:3,days:[0,1,2,3,4],start:TODAY,tasks:[],classes:[],week:0};
 try{const s=JSON.parse(localStorage.getItem('waqt')||'null');if(s&&Array.isArray(s.tasks)){if(!Array.isArray(s.classes))s.classes=[];st={...st,...s,week:0}}}catch(e){}
 let me=null,cloudReady=false,saveT=null,chats=[],chatId=null,sending=false,fbRating=0,histLen=0;
 const save=()=>{try{localStorage.setItem('waqt',JSON.stringify(st))}catch(e){}cloudSave()};
@@ -1289,7 +1289,7 @@ function plan(){
   const days=[];
   for(let d=start;d<=last||days.length<7;d=addD(d,1)){
     const on=st.days.includes(wd(d));
-    const dayOfWeek=(d.getUTCDay()+6)%7;
+    const dayOfWeek=d.getUTCDay();
     const clsHrs=classHours(dayOfWeek);
     const avail=Math.max(0,hpd-clsHrs);
     const dayCls=st.classes.filter(c=>c.day===dayOfWeek);
@@ -1303,7 +1303,7 @@ function plan(){
     days.push(day);
     if(days.length>400)break;
   }
-  for(const t of tasks){t.cap=days.filter(x=>{const ch=classHours((x.d.getUTCDay()+6)%7);return x.on&&x.d<t.d}).length*hpd-days.filter(x=>x.on&&x.d<t.d).reduce((s,x)=>s+classHours((x.d.getUTCDay()+6)%7),0);if(t.d<=start)t.cap=0}
+  for(const t of tasks){t.cap=days.filter(x=>{const ch=classHours(x.d.getUTCDay());return x.on&&x.d<t.d}).length*hpd-days.filter(x=>x.on&&x.d<t.d).reduce((s,x)=>s+classHours(x.d.getUTCDay()),0);if(t.d<=start)t.cap=0}
   return{days,tasks,hpd,start};
 }
 function weeksOf(days){
@@ -1360,8 +1360,8 @@ function render(){
 }
 
 /* ---------- timetable import ---------- */
-const DAY_NAMES_EN=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
-const DAY_NAMES_AR=['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'];
+const DAY_NAMES_EN=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+const DAY_NAMES_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function parseTimetable(text){
   const classes=[];
   const lines=text.split(/\n/).map(l=>l.trim()).filter(Boolean);
