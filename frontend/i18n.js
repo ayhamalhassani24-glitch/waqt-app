@@ -8,9 +8,6 @@
     'nav.plan': { en: 'Plan my week', ar: 'خطط أسبوعي' },
     'nav.agent': { en: 'AI agent', ar: 'المساعد الذكي' },
     'nav.tools': { en: 'Study tools', ar: 'أدوات الدراسة' },
-    'nav.dash': { en: 'Dashboard', ar: 'لوحة' },
-    'nav.focus': { en: 'Focus', ar: 'تركيز' },
-    'nav.fc': { en: 'Flashcards', ar: 'بطاقات' },
     'nav.team': { en: 'Our team', ar: 'فريقنا' },
     'nav.feedback': { en: 'Feedback', ar: 'ملاحظات' },
     'brand.sub': { en: 'Study planner · UTAS', ar: 'مخطط الدراسة · UTAS' },
@@ -34,11 +31,11 @@
     'chooser.open': { en: 'Open ✓', ar: 'مفتوح ✓' },
 
     // Option 1
-    'opt1.title': { en: '1 · Plan my week', ar: '١ · خطط أسبوعي' },
-    'opt1.desc': { en: 'Fill three simple boxes: your study hours, your tasks, and Waqt builds the timetable. Every deadline is checked.', ar: 'املأ ثلاثة حقول بسيطة: ساعات دراستك، مهامك، ووقت يبني الجدول. كل موعد نهائي يُفحص.' },
-    'opt1.tag1': { en: 'Weekly timetable', ar: 'جدول أسبوعي' },
-    'opt1.tag2': { en: 'Deadline check', ar: 'فحص المواعيد' },
-    'opt1.tag3': { en: 'PDF · Excel · PPT', ar: 'PDF · Excel · PPT' },
+    'opt1.title': { en: '1 · Study Dashboard', ar: '١ · لوحة الدراسة' },
+    'opt1.desc': { en: 'Track your streaks, tasks completed, focus time, and study completion at a glance.', ar: 'تابع سلاسلك، المهام المنجزة، وقت التركيز، ونسبة الإنجاز بنظرة واحدة.' },
+    'opt1.tag1': { en: 'Streaks', ar: 'سلاسل' },
+    'opt1.tag2': { en: 'Focus Time', ar: 'وقت التركيز' },
+    'opt1.tag3': { en: 'Progress', ar: 'التقدم' },
 
     // Option 2
     'opt2.title': { en: '2 · Ask the AI agent', ar: '٢ · اسأل المساعد الذكي' },
@@ -55,61 +52,14 @@
     'opt3.tag2': { en: 'Exam Coach', ar: 'مدرب امتحان' },
     'opt3.tag3': { en: 'Upload & Understand', ar: 'ارفع وافهم' },
 
-    // ── New features chooser ──
-    'opt4.title': { en: '4 · Study Dashboard', ar: '٤ · لوحة الدراسة' },
-    'opt4.desc': { en: 'Live stats, streaks, heatmap, and AI insights about your study habits.', ar: 'إحصائيات حية، سلسلة أيام، خريطة حرارية، ورؤى ذكية عن عاداتك الدراسية.' },
-    'opt4.tag1': { en: 'Streaks', ar: 'سلاسل' },
-    'opt4.tag2': { en: 'Heatmap', ar: 'خريطة حرارية' },
-    'opt4.tag3': { en: 'AI Insights', ar: 'رؤى ذكية' },
-    'opt5.title': { en: '5 · Focus Mode', ar: '٥ · وضع التركيز' },
-    'opt5.desc': { en: 'Immersive full-screen timer with particles, progress ring, and motivational nudges.', ar: 'مؤقت غامر بملء الشاشة مع جسيمات وحلقة تقدم ورسائل تحفيزية.' },
-    'opt5.tag1': { en: 'Pomodoro', ar: 'بومودورو' },
-    'opt5.tag2': { en: 'Deep Focus', ar: 'تركيز عميق' },
-    'opt5.tag3': { en: 'Particles', ar: 'جسيمات' },
-    'opt6.title': { en: '6 · AI Flashcards', ar: '٦ · بطاقات ذكية' },
-    'opt6.desc': { en: 'Upload any material and generate interactive flashcards with spaced repetition.', ar: 'ارفع أي مادة وأنشئ بطاقات تفاعلية مع التكرار المتباعد.' },
-    'opt6.tag1': { en: 'Auto-Generate', ar: 'إنشاء تلقائي' },
-    'opt6.tag2': { en: 'Flip & Swipe', ar: 'اقلب واسحب' },
-    'opt6.tag3': { en: 'Spaced Repetition', ar: 'تكرار متباعد' },
 
-    // ── Dashboard ──
-    'dash.pill': { en: 'Option 4', ar: 'الخيار ٤' },
-    'dash.h2': { en: 'Study Dashboard', ar: 'لوحة الدراسة' },
-    'dash.lede': { en: 'Your study habits at a glance — streaks, focus time, task completion, and smart insights.', ar: 'عاداتك الدراسية بنظرة — سلاسل، وقت تركيز، إنجاز مهام، ورؤى ذكية.' },
-    'dash.streakLabel': { en: 'Day streak', ar: 'سلسلة أيام' },
-    'dash.streakSub': { en: 'consecutive study days', ar: 'أيام دراسة متواصلة' },
-    'dash.tasksLabel': { en: 'Tasks done', ar: 'مهام منجزة' },
-    'dash.tasksSub': { en: 'completed this week', ar: 'أُنجزت هذا الأسبوع' },
-    'dash.hoursLabel': { en: 'Focus time', ar: 'وقت التركيز' },
-    'dash.hoursSub': { en: 'total this week', ar: 'إجمالي هذا الأسبوع' },
-    'dash.scoreLabel': { en: 'Focus score', ar: 'نقاط التركيز' },
-    'dash.scoreSub': { en: 'AI prediction', ar: 'توقع ذكي' },
-    'dash.heatH': { en: 'Study Heatmap — Last 4 Weeks', ar: 'خريطة حرارية — آخر ٤ أسابيع' },
-
-    // ── Focus Mode ──
-    'focus.pill': { en: 'Option 5', ar: 'الخيار ٥' },
-    'focus.h2': { en: 'Focus Mode', ar: 'وضع التركيز' },
-    'focus.lede': { en: 'Immersive timer with ambient particles. Pick a preset or set a custom duration.', ar: 'مؤقت غامر مع جسيمات. اختر إعداد مسبق أو مدة مخصصة.' },
-    'focus.ready': { en: 'Ready', ar: 'جاهز' },
-    'focus.start': { en: 'Start Focus', ar: 'ابدأ التركيز' },
-    'focus.pause': { en: 'Pause', ar: 'إيقاف مؤقت' },
-    'focus.resume': { en: 'Resume', ar: 'استئناف' },
-    'focus.stop': { en: 'Stop', ar: 'إيقاف' },
-    'focus.todayLabel': { en: 'Sessions today', ar: 'جلسات اليوم' },
-    'focus.totalLabel': { en: 'Total focus', ar: 'إجمالي التركيز' },
-    'focus.bestLabel': { en: 'Best streak', ar: 'أفضل سلسلة' },
-
-    // ── Flashcards ──
-    'fc.pill': { en: 'Option 6', ar: 'الخيار ٦' },
-    'fc.h2': { en: 'AI Flashcards', ar: 'بطاقات ذكية' },
-    'fc.lede': { en: 'Upload any PDF, notes, or document — Waqt generates flashcards instantly. Flip, rate, and track progress.', ar: 'ارفع أي ملف أو ملاحظات — وقت ينشئ بطاقات فوراً. اقلب وقيّم وتابع تقدمك.' },
-    'fc.uploadBtn': { en: 'Upload material to generate flashcards', ar: 'ارفع مادة لإنشاء بطاقات' },
-    'fc.question': { en: 'QUESTION', ar: 'السؤال' },
-    'fc.answer': { en: 'ANSWER', ar: 'الإجابة' },
-    'fc.dunno': { en: "Don't know", ar: 'لا أعرف' },
-    'fc.know': { en: 'Got it!', ar: 'عرفتها!' },
-    'fc.emptyH': { en: 'No flashcards yet', ar: 'لا بطاقات بعد' },
-    'fc.emptySub': { en: 'Upload a document above and Waqt will create flashcards from it.', ar: 'ارفع مستنداً أعلاه ووقت سينشئ بطاقات منه.' },
+    // ── Dashboard Banner ──
+    'dash.h2': { en: '📊 Study Dashboard', ar: '📊 لوحة الدراسة' },
+    'dash.streak': { en: 'Day Streak', ar: 'سلسلة أيام' },
+    'dash.tasks': { en: 'Tasks Done', ar: 'مهام منجزة' },
+    'dash.focus': { en: 'Focus Time', ar: 'وقت التركيز' },
+    'dash.completion': { en: 'Completion', ar: 'نسبة الإنجاز' },
+    'dash.expand': { en: 'View details', ar: 'عرض التفاصيل' },
 
     // ── Timetable import ──
     'tt.h': { en: 'Import your class timetable', ar: 'استيراد جدول حصصك' },
@@ -438,18 +388,11 @@
     'tool.focus.desc': { en: 'Start a countdown timer that stays visible while you study anywhere in the app.', ar: 'ابدأ مؤقت عد تنازلي يبقى ظاهراً أثناء دراستك في أي مكان.' },
     'tool.focus.badge': { en: 'Countdown', ar: 'عد تنازلي' },
 
-    // Flashcards chooser (renumbered to opt4)
-    'opt4.title': { en: '4 · AI Flashcards', ar: '4 · بطاقات ذكية' },
-    'opt4.desc': { en: 'Upload any material and generate interactive flashcards with spaced repetition.', ar: 'ارفع أي مادة وأنشئ بطاقات تعليمية تفاعلية مع التكرار المتباعد.' },
-    'opt4.tag1': { en: 'Auto-Generate', ar: 'إنشاء تلقائي' },
-    'opt4.tag2': { en: 'Flip & Swipe', ar: 'اقلب وامسح' },
-    'opt4.tag3': { en: 'Spaced Repetition', ar: 'تكرار متباعد' },
-
     // Updated tools description
-    'opt3.desc': { en: '6 smart tools: recovery plans, exam coaching, quiz, dashboard, focus timer, and instant explanations.', ar: '6 أدوات ذكية: خطط تعافي، تدريب امتحانات، اختبارات، لوحة دراسة، مؤقت تركيز، وشرح فوري.' },
+    'opt3.desc': { en: '5 smart tools: recovery plans, exam coaching, quiz, focus timer, and instant explanations.', ar: '5 أدوات ذكية: خطط تعافي، تدريب امتحانات، اختبارات، مؤقت تركيز، وشرح فوري.' },
     'opt3.tag1': { en: 'Quiz & Coach', ar: 'اختبار وتدريب' },
     'opt3.tag2': { en: 'Focus Timer', ar: 'مؤقت تركيز' },
-    'opt3.tag3': { en: 'Dashboard', ar: 'لوحة الدراسة' },
+    'opt3.tag3': { en: 'Understand', ar: 'افهم' },
   };
 
   // ── State ──

@@ -145,6 +145,7 @@
   }
 
   window._waqtReadFile = readFile;
+  window._waqtOpenDashboard = function() { openDashboard(); };
 
   // ── DOCX text extraction using ZIP via DecompressionStream ──
   async function extractDocxText(ab) {
@@ -248,9 +249,8 @@
   const TOOLS = [
     { id: 'recovery', icon: '⚡', color: '#e04545', titleKey: 'tool.recovery.title', descKey: 'tool.recovery.desc', badgeKey: 'tool.recovery.badge' },
     { id: 'coach',    icon: '🎯', color: '#4d63ae', titleKey: 'tool.coach.title', descKey: 'tool.coach.desc', badgeKey: 'tool.coach.badge' },
-    { id: 'understand', icon: '📚', color: '#2bb3a3', titleKey: 'tool.understand.title', descKey: 'tool.understand.desc', badgeKey: 'tool.understand.badge' },
     { id: 'quiz', icon: '🧠', color: '#9b59b6', titleKey: 'tool.quiz.title', descKey: 'tool.quiz.desc', badgeKey: 'tool.quiz.badge' },
-    { id: 'dashboard', icon: '📊', color: '#fd8702', titleKey: 'tool.dashboard.title', descKey: 'tool.dashboard.desc', badgeKey: 'tool.dashboard.badge' },
+    { id: 'understand', icon: '📚', color: '#2bb3a3', titleKey: 'tool.understand.title', descKey: 'tool.understand.desc', badgeKey: 'tool.understand.badge' },
     { id: 'focus', icon: '⏱️', color: '#2a86f0', titleKey: 'tool.focus.title', descKey: 'tool.focus.desc', badgeKey: 'tool.focus.badge' }
   ];
 
@@ -283,7 +283,7 @@
 
   // ── Tool openers ──
   function openTool(id) {
-    if (id !== 'dashboard' && id !== 'focus' && !token()) {
+    if (id !== 'focus' && !token()) {
       const gate = document.getElementById('gate-btn');
       if (gate) gate.click();
       return;
@@ -293,7 +293,6 @@
       case 'coach':    openCoach(); break;
       case 'understand': openUnderstand(); break;
       case 'quiz':       openQuiz(); break;
-      case 'dashboard':  openDashboard(); break;
       case 'focus':      openFocus(); break;
     }
   }
