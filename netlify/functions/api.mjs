@@ -378,13 +378,20 @@ Return ONLY the JSON array, no explanation.`;
       const apiKey = agentApiKey();
       if (!apiKey) return err(500, 'no_key', 'AI key missing');
       const lang = body.lang || 'en';
+      const diff = body.difficulty || 'medium';
+      const diffGuide = diff === 'easy'
+        ? 'Generate EASY questions: basic recall, definitions, simple true/false concepts, and straightforward facts. Questions should test surface-level understanding. Use clear, simple language.'
+        : diff === 'hard'
+        ? 'Generate HARD questions: application, analysis, and critical thinking. Include tricky distractors, scenario-based questions, "which of the following is NOT", and questions requiring deep understanding or combining multiple concepts.'
+        : 'Generate MEDIUM questions: a mix of recall and understanding. Some straightforward, some requiring application of concepts. Moderate difficulty.';
       const QUIZ_PROMPT = `You are a quiz generator for university students. Given study material, create a multiple-choice quiz.
 Return ONLY a JSON array of question objects. Each object must have:
 - "q": the question text (clear, specific)
 - "options": an array of exactly 4 answer choices (strings)
 - "correct": the index (0-3) of the correct option
 - "explanation": a brief explanation of why the correct answer is right (1-2 sentences)
-Generate 10-15 questions covering the key concepts, varying difficulty.${lang === 'ar' ? ' Write all text in Arabic.' : ''}
+${diffGuide}
+Generate 10-15 questions covering the key concepts.${lang === 'ar' ? ' Write all text in Arabic.' : ''}
 Return ONLY the JSON array, no explanation.`;
       const content = [];
       if (body.image) {

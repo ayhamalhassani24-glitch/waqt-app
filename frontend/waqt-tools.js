@@ -513,7 +513,22 @@
           <div class="w3drop" id="w3quiz-drop"><div class="w3drop-icon">📄</div>${_t('tool.dropHint') || 'Drop a file here or click to browse'}<input type="file" accept=".txt,.md,.csv,.json,.py,.java,.c,.cpp,.js,.html,.pdf,.docx,.xlsx,.xls,.pptx,image/*" hidden></div>
           <p id="w3quiz-fname" style="font-size:13px;color:#dd750d;margin-top:6px"></p></div>
         <div class="w3field"><label>${_t('tool.quiz.pasteLabel') || 'Or paste your notes'}</label>
-          <textarea rows="4" id="w3quiz-text" placeholder="${_t('tool.quiz.pasteHint') || 'Paste lecture notes, slides text, etc.'}"></textarea></div>`;
+          <textarea rows="4" id="w3quiz-text" placeholder="${_t('tool.quiz.pasteHint') || 'Paste lecture notes, slides text, etc.'}"></textarea></div>
+        <div class="w3field"><label>${_l() === 'ar' ? 'مستوى الصعوبة' : 'Difficulty Level'}</label>
+          <div id="w3quiz-diff" style="display:flex;gap:8px;margin-top:6px">
+            <button type="button" class="w3diff-btn" data-diff="easy" style="flex:1;padding:10px;border-radius:10px;border:2px solid #2ecc71;background:transparent;color:#2ecc71;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s">🟢 ${_l() === 'ar' ? 'سهل' : 'Easy'}</button>
+            <button type="button" class="w3diff-btn active" data-diff="medium" style="flex:1;padding:10px;border-radius:10px;border:2px solid #f39c12;background:#f39c12;color:#000;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s">🟡 ${_l() === 'ar' ? 'متوسط' : 'Medium'}</button>
+            <button type="button" class="w3diff-btn" data-diff="hard" style="flex:1;padding:10px;border-radius:10px;border:2px solid #e74c3c;background:transparent;color:#e74c3c;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s">🔴 ${_l() === 'ar' ? 'صعب' : 'Hard'}</button>
+          </div></div>`;
+      let difficulty = 'medium';
+      body.querySelectorAll('.w3diff-btn').forEach(b => {
+        b.onclick = () => {
+          body.querySelectorAll('.w3diff-btn').forEach(x => { x.style.background = 'transparent'; x.style.color = x.dataset.diff === 'easy' ? '#2ecc71' : x.dataset.diff === 'medium' ? '#f39c12' : '#e74c3c'; });
+          b.style.background = b.dataset.diff === 'easy' ? '#2ecc71' : b.dataset.diff === 'medium' ? '#f39c12' : '#e74c3c';
+          b.style.color = '#000';
+          difficulty = b.dataset.diff;
+        };
+      });
       const drop = body.querySelector('#w3quiz-drop');
       const inp = drop.querySelector('input');
       const fname = body.querySelector('#w3quiz-fname');
@@ -544,9 +559,9 @@
           let payload;
           if (mat === '__IMAGE__' && file) {
             const b64 = await window.resizeImg(file, 1200);
-            payload = { image: b64, mediaType: 'image/jpeg', lang: _l() };
+            payload = { image: b64, mediaType: 'image/jpeg', lang: _l(), difficulty: difficulty };
           } else {
-            payload = { text: mat, lang: _l() };
+            payload = { text: mat, lang: _l(), difficulty: difficulty };
           }
           const t = token();
           const r = await fetch('/api/quiz', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t }, body: JSON.stringify(payload) });
