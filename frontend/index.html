@@ -133,7 +133,7 @@ nav.sticky{box-shadow:0 12px 34px #00061e2e}
 }
 
 /* ---------- option chooser ---------- */
-.chooser{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.chooser{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:24px}
 .opt{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;text-align:left;padding:22px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--soft);font-size:15px;box-shadow:var(--shadow);transition:transform .18s,border-color .18s}
 .opt:hover{transform:translateY(-3px);border-color:var(--blue2)}
 .opt .ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--zone);color:var(--blue)}
@@ -920,7 +920,7 @@ p,li,td,th,label,.note,small{text-shadow:none}
 @media(max-width:600px){.dash-stats{grid-template-columns:repeat(2,1fr);gap:10px}.dash-val{font-size:24px}}
 
 /* ---- chooser layout ---- */
-.chooser{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.chooser{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 @media(max-width:600px){.chooser{grid-template-columns:1fr!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -996,7 +996,7 @@ p,li,td,th,label,.note,small{text-shadow:none}
 
 <section class="band" id="start"><div class="wrap">
   <h2 data-i18n="chooser.h2">Choose how to use Waqt</h2>
-  <p class="lede" style="margin-top:9px" data-i18n="chooser.lede">Three ways to work. Pick one and everything you need opens right below it.</p>
+  <p class="lede" style="margin-top:9px" data-i18n="chooser.lede">Four ways to work. Pick one and everything you need opens right below it.</p>
   <div class="chooser" role="group" aria-label="Choose how to use Waqt">
     <button class="opt" type="button" onclick="document.getElementById('dash-banner').scrollIntoView({behavior:'smooth'});if(window._waqtOpenDashboard)window._waqtOpenDashboard()" aria-pressed="false">
       <span class="pick" data-i18n="chooser.open">Open ✓</span>
@@ -1004,17 +1004,23 @@ p,li,td,th,label,.note,small{text-shadow:none}
       <span><b data-i18n="opt1.title">1 · Study Dashboard</b><span data-i18n="opt1.desc">Track your streaks, tasks completed, focus time, and study completion at a glance.</span>
         <span class="tagrow"><i data-i18n="opt1.tag1">Streaks</i><i data-i18n="opt1.tag2">Focus Time</i><i data-i18n="opt1.tag3">Progress</i></span></span>
     </button>
+    <button class="opt" type="button" data-mode="planner" aria-pressed="false">
+      <span class="pick" data-i18n="chooser.open">Open ✓</span>
+      <span class="ic"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="9" width="36" height="33" rx="7" stroke="currentColor" stroke-width="3"/><path d="M6 19h36M16 5v8M32 5v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="13" y="25" width="9" height="6" rx="2" fill="#fd8702"/><rect x="26" y="25" width="9" height="6" rx="2" fill="currentColor" opacity=".4"/><rect x="13" y="34" width="13" height="4" rx="2" fill="currentColor" opacity=".4"/></svg></span>
+      <span><b data-i18n="opt2.title">2 · Plan my week</b><span data-i18n="opt2.desc">Fill three simple boxes: your study hours, your tasks, and Waqt builds the timetable. Every deadline is checked.</span>
+        <span class="tagrow"><i data-i18n="opt2.tag1">Weekly timetable</i><i data-i18n="opt2.tag2">Deadline check</i><i data-i18n="opt2.tag3">PDF · Excel · PPT</i></span></span>
+    </button>
     <button class="opt" type="button" data-mode="agent" id="agent-card" aria-pressed="false">
       <span class="pick" data-i18n="chooser.open">Open ✓</span>
       <span class="ic"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9 10h30a5 5 0 0 1 5 5v15a5 5 0 0 1-5 5H22l-9 7v-7h-4a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="22" r="3" fill="#fd8702"/><circle cx="30" cy="22" r="3" fill="#fd8702"/></svg></span>
-      <span><b data-i18n="opt2.title">2 · Ask the AI agent</b><span data-i18n="opt2.desc">Chat about priorities, exam prep, a missed session or a group project. Voice input and file attachments supported.</span>
-        <span class="tagrow"><i data-i18n="opt2.tag1">Study advice</i><i data-i18n="opt2.tag2">Voice input</i><i data-i18n="opt2.tag3">File attach</i><i data-i18n="opt2.tag4">Emails your plan</i></span></span>
+      <span><b data-i18n="opt3.title">3 · Ask the AI agent</b><span data-i18n="opt3.desc">Chat about priorities, exam prep, a missed session or a group project. Voice input and file attachments supported.</span>
+        <span class="tagrow"><i data-i18n="opt3.tag1">Study advice</i><i data-i18n="opt3.tag2">Voice input</i><i data-i18n="opt3.tag3">File attach</i><i data-i18n="opt3.tag4">Emails your plan</i></span></span>
     </button>
     <button class="opt" type="button" data-mode="tools" id="tools-card" aria-pressed="false">
       <span class="pick" data-i18n="chooser.open">Open ✓</span>
       <span class="ic"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8" y="6" width="32" height="36" rx="6" stroke="currentColor" stroke-width="3"/><path d="M16 16h16M16 24h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="8" fill="#fd8702" stroke="currentColor" stroke-width="2"/><path d="M30 32l2 2 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span><b data-i18n="opt3.title">3 · AI study tools</b><span data-i18n="opt3.desc">5 smart tools: recovery plans, exam coaching, quiz, focus timer, and instant explanations.</span>
-        <span class="tagrow"><i data-i18n="opt3.tag1">Quiz &amp; Coach</i><i data-i18n="opt3.tag2">Focus Timer</i><i data-i18n="opt3.tag3">Understand</i></span></span>
+      <span><b data-i18n="opt4.title">4 · AI study tools</b><span data-i18n="opt4.desc">5 smart tools: recovery plans, exam coaching, quiz, focus timer, and instant explanations.</span>
+        <span class="tagrow"><i data-i18n="opt4.tag1">Quiz &amp; Coach</i><i data-i18n="opt4.tag2">Focus Timer</i><i data-i18n="opt4.tag3">Understand</i></span></span>
     </button>
   </div>
 </div></section>

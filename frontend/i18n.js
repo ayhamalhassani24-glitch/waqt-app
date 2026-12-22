@@ -27,30 +27,37 @@
 
     // ── Chooser ──
     'chooser.h2': { en: 'Choose how to use Waqt', ar: 'اختر كيف تستخدم وقت' },
-    'chooser.lede': { en: 'Three ways to work. Pick one and everything you need opens right below it.', ar: 'ثلاث طرق للعمل. اختر واحدة وكل ما تحتاجه يظهر أسفلها.' },
+    'chooser.lede': { en: 'Four ways to work. Pick one and everything you need opens right below it.', ar: 'أربع طرق للعمل. اختر واحدة وكل ما تحتاجه يظهر أسفلها.' },
     'chooser.open': { en: 'Open ✓', ar: 'مفتوح ✓' },
 
-    // Option 1
+    // Option 1 — Dashboard
     'opt1.title': { en: '1 · Study Dashboard', ar: '١ · لوحة الدراسة' },
     'opt1.desc': { en: 'Track your streaks, tasks completed, focus time, and study completion at a glance.', ar: 'تابع سلاسلك، المهام المنجزة، وقت التركيز، ونسبة الإنجاز بنظرة واحدة.' },
     'opt1.tag1': { en: 'Streaks', ar: 'سلاسل' },
     'opt1.tag2': { en: 'Focus Time', ar: 'وقت التركيز' },
     'opt1.tag3': { en: 'Progress', ar: 'التقدم' },
 
-    // Option 2
-    'opt2.title': { en: '2 · Ask the AI agent', ar: '٢ · اسأل المساعد الذكي' },
-    'opt2.desc': { en: 'Chat about priorities, exam prep, a missed session or a group project. Voice input and file attachments supported.', ar: 'تحدث عن الأولويات، التحضير للامتحان، جلسة فائتة أو مشروع جماعي. يدعم الإدخال الصوتي وإرفاق الملفات.' },
-    'opt2.tag1': { en: 'Study advice', ar: 'نصائح دراسية' },
-    'opt2.tag2': { en: 'Voice input', ar: 'إدخال صوتي' },
-    'opt2.tag3': { en: 'File attach', ar: 'إرفاق ملف' },
-    'opt2.tag4': { en: 'Emails your plan', ar: 'يرسل خطتك بالإيميل' },
+    // Option 2 — Plan
+    'opt2.title': { en: '2 · Plan my week', ar: '٢ · خطط أسبوعي' },
+    'opt2.desc': { en: 'Fill three simple boxes: your study hours, your tasks, and Waqt builds the timetable. Every deadline is checked.', ar: 'املأ ثلاثة حقول بسيطة: ساعات دراستك، مهامك، ووقت يبني الجدول. كل موعد نهائي يُفحص.' },
+    'opt2.tag1': { en: 'Weekly timetable', ar: 'جدول أسبوعي' },
+    'opt2.tag2': { en: 'Deadline check', ar: 'فحص المواعيد' },
+    'opt2.tag3': { en: 'PDF · Excel · PPT', ar: 'PDF · Excel · PPT' },
 
-    // Option 3
-    'opt3.title': { en: '3 · AI study tools', ar: '٣ · أدوات دراسة ذكية' },
-    'opt3.desc': { en: 'Upload your material and use smart tools: recovery plans, exam coaching, and instant explanations.', ar: 'ارفع مادتك واستخدم أدوات ذكية: خطط تعافي، تدريب امتحان، وشروحات فورية.' },
-    'opt3.tag1': { en: 'Smart Recovery', ar: 'تعافي ذكي' },
-    'opt3.tag2': { en: 'Exam Coach', ar: 'مدرب امتحان' },
-    'opt3.tag3': { en: 'Upload & Understand', ar: 'ارفع وافهم' },
+    // Option 3 — Agent
+    'opt3.title': { en: '3 · Ask the AI agent', ar: '٣ · اسأل المساعد الذكي' },
+    'opt3.desc': { en: 'Chat about priorities, exam prep, a missed session or a group project. Voice input and file attachments supported.', ar: 'تحدث عن الأولويات، التحضير للامتحان، جلسة فائتة أو مشروع جماعي. يدعم الإدخال الصوتي وإرفاق الملفات.' },
+    'opt3.tag1': { en: 'Study advice', ar: 'نصائح دراسية' },
+    'opt3.tag2': { en: 'Voice input', ar: 'إدخال صوتي' },
+    'opt3.tag3': { en: 'File attach', ar: 'إرفاق ملف' },
+    'opt3.tag4': { en: 'Emails your plan', ar: 'يرسل خطتك بالإيميل' },
+
+    // Option 4 — Tools
+    'opt4.title': { en: '4 · AI study tools', ar: '٤ · أدوات دراسة ذكية' },
+    'opt4.desc': { en: '5 smart tools: recovery plans, exam coaching, quiz, focus timer, and instant explanations.', ar: '5 أدوات ذكية: خطط تعافي، تدريب امتحانات، اختبارات، مؤقت تركيز، وشرح فوري.' },
+    'opt4.tag1': { en: 'Quiz & Coach', ar: 'اختبار وتدريب' },
+    'opt4.tag2': { en: 'Focus Timer', ar: 'مؤقت تركيز' },
+    'opt4.tag3': { en: 'Understand', ar: 'افهم' },
 
 
     // ── Dashboard Banner ──
@@ -388,11 +395,6 @@
     'tool.focus.desc': { en: 'Start a countdown timer that stays visible while you study anywhere in the app.', ar: 'ابدأ مؤقت عد تنازلي يبقى ظاهراً أثناء دراستك في أي مكان.' },
     'tool.focus.badge': { en: 'Countdown', ar: 'عد تنازلي' },
 
-    // Updated tools description
-    'opt3.desc': { en: '5 smart tools: recovery plans, exam coaching, quiz, focus timer, and instant explanations.', ar: '5 أدوات ذكية: خطط تعافي، تدريب امتحانات، اختبارات، مؤقت تركيز، وشرح فوري.' },
-    'opt3.tag1': { en: 'Quiz & Coach', ar: 'اختبار وتدريب' },
-    'opt3.tag2': { en: 'Focus Timer', ar: 'مؤقت تركيز' },
-    'opt3.tag3': { en: 'Understand', ar: 'افهم' },
   };
 
   // ── State ──
