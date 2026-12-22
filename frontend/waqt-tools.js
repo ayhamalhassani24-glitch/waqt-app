@@ -514,21 +514,11 @@
           <p id="w3quiz-fname" style="font-size:13px;color:#dd750d;margin-top:6px"></p></div>
         <div class="w3field"><label>${_t('tool.quiz.pasteLabel') || 'Or paste your notes'}</label>
           <textarea rows="4" id="w3quiz-text" placeholder="${_t('tool.quiz.pasteHint') || 'Paste lecture notes, slides text, etc.'}"></textarea></div>
-        <div class="w3field"><label>${_l() === 'ar' ? 'مستوى الصعوبة' : 'Difficulty Level'}</label>
-          <div id="w3quiz-diff" style="display:flex;gap:8px;margin-top:6px">
-            <button type="button" class="w3diff-btn" data-diff="easy" style="flex:1;padding:10px;border-radius:10px;border:2px solid #2ecc71;background:transparent;color:#2ecc71;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s">🟢 ${_l() === 'ar' ? 'سهل' : 'Easy'}</button>
-            <button type="button" class="w3diff-btn active" data-diff="medium" style="flex:1;padding:10px;border-radius:10px;border:2px solid #f39c12;background:#f39c12;color:#000;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s">🟡 ${_l() === 'ar' ? 'متوسط' : 'Medium'}</button>
-            <button type="button" class="w3diff-btn" data-diff="hard" style="flex:1;padding:10px;border-radius:10px;border:2px solid #e74c3c;background:transparent;color:#e74c3c;font-weight:700;font-size:14px;cursor:pointer;transition:all .2s">🔴 ${_l() === 'ar' ? 'صعب' : 'Hard'}</button>
-          </div></div>`;
+        <label style="font-size:13px;color:#8faad4;margin-bottom:6px;display:block">${_l() === 'ar' ? 'مستوى الصعوبة' : 'Difficulty Level'}</label>
+        <div class="w3levels"><div class="w3lv" data-diff="easy">🟢 ${_l() === 'ar' ? 'سهل' : 'Easy'}</div><div class="w3lv on" data-diff="medium">🟡 ${_l() === 'ar' ? 'متوسط' : 'Medium'}</div><div class="w3lv" data-diff="hard">🔴 ${_l() === 'ar' ? 'صعب' : 'Hard'}</div></div>`;
       let difficulty = 'medium';
-      body.querySelectorAll('.w3diff-btn').forEach(b => {
-        b.onclick = () => {
-          body.querySelectorAll('.w3diff-btn').forEach(x => { x.style.background = 'transparent'; x.style.color = x.dataset.diff === 'easy' ? '#2ecc71' : x.dataset.diff === 'medium' ? '#f39c12' : '#e74c3c'; });
-          b.style.background = b.dataset.diff === 'easy' ? '#2ecc71' : b.dataset.diff === 'medium' ? '#f39c12' : '#e74c3c';
-          b.style.color = '#000';
-          difficulty = b.dataset.diff;
-        };
-      });
+      const diffBtns = body.querySelectorAll('.w3lv');
+      diffBtns.forEach(l => l.onclick = () => { difficulty = l.dataset.diff; diffBtns.forEach(x => x.classList.toggle('on', x === l)); });
       const drop = body.querySelector('#w3quiz-drop');
       const inp = drop.querySelector('input');
       const fname = body.querySelector('#w3quiz-fname');
