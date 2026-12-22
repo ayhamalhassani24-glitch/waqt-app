@@ -895,67 +895,16 @@ p,li,td,th,label,.note,small{text-shadow:none}
 }
 @media(max-width:760px){.umark{display:none}}
 
-/* ========== DASHBOARD ========== */
-.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:22px}
-.dcard{background:var(--glass);border:1px solid var(--edge);border-radius:var(--r);padding:20px;position:relative;overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s}
-.dcard:hover{transform:translateY(-3px);box-shadow:0 16px 40px #00061e30}
-.dcard::before{content:"";position:absolute;inset:0;opacity:.12;pointer-events:none}
-.dcard.streak::before{background:linear-gradient(135deg,#fd8702,#ffb347)}
-.dcard.tasks-done::before{background:linear-gradient(135deg,#49d79e,#2bb87a)}
-.dcard.hours::before{background:linear-gradient(135deg,#2a86f0,#56b3f1)}
-.dcard.predict::before{background:linear-gradient(135deg,#a855f7,#7c3aed)}
-.dcard .dval{font-size:clamp(32px,4vw,48px);font-weight:800;letter-spacing:-.03em;line-height:1;margin-bottom:4px;font-variant-numeric:tabular-nums}
-.dcard .dval.streak-v{color:var(--or)}
-.dcard .dval.tasks-v{color:var(--good)}
-.dcard .dval.hours-v{color:var(--blue2)}
-.dcard .dval.predict-v{color:#a855f7}
-.dcard .dlbl{font-size:13px;color:var(--soft);font-weight:500}
-.dcard .dsub{font-size:12px;color:var(--soft);margin-top:6px;opacity:.7}
-.heatmap{margin-top:22px;background:var(--glass);border:1px solid var(--edge);border-radius:var(--r);padding:20px}
-.heatmap h3{font-size:15px;margin-bottom:14px;color:var(--soft)}
-.hm-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.hm-cell{aspect-ratio:1;border-radius:6px;background:var(--glass2);border:1px solid var(--edge);position:relative;transition:transform .15s}
-.hm-cell:hover{transform:scale(1.15);z-index:2}
-.hm-cell.l1{background:#0a5cd033;border-color:#0a5cd066}
-.hm-cell.l2{background:#0a5cd066;border-color:#0a5cd099}
-.hm-cell.l3{background:#0a5cd099;border-color:#0a5cd0cc}
-.hm-cell.l4{background:var(--blue);border-color:var(--blue2);box-shadow:0 0 10px #0a5cd055}
-.hm-labels{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
-.hm-labels span{font-size:11px;text-align:center;color:var(--soft)}
-.insights{margin-top:16px;display:grid;gap:10px}
-.insight{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--glass2);border:1px solid var(--edge)}
-.insight .ii{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:18px}
-.insight .ii.green{background:#49d79e22;color:var(--good)}
-.insight .ii.orange{background:#fd870222;color:var(--or)}
-.insight .ii.red{background:#d6402a22;color:var(--bad)}
-.insight .ii.blue{background:#0a5cd022;color:var(--blue2)}
-.insight p{font-size:14px;line-height:1.4}
-
-/* ========== FOCUS MODE ========== */
-.focus-wrap{display:flex;flex-direction:column;align-items:center;gap:24px;margin-top:22px}
-.focus-ring{position:relative;width:min(320px,80vw);aspect-ratio:1}
-.focus-ring svg{width:100%;height:100%}
-.focus-ring .time{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
-.focus-ring .time b{display:block;font-size:clamp(42px,8vw,64px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.focus-ring .time span{font-size:14px;color:var(--soft)}
-.focus-controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.focus-controls button{min-width:100px}
-.focus-presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.focus-presets button{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--edge);background:var(--glass2);font-size:14px;font-weight:500;transition:all .2s}
-.focus-presets button:hover,.focus-presets button.on{border-color:var(--or);color:var(--or);box-shadow:0 0 14px #fd870033}
-.focus-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:420px}
-.focus-stats .fs{text-align:center;padding:14px;border-radius:14px;background:var(--glass2);border:1px solid var(--edge)}
-.focus-stats .fs b{display:block;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
-.focus-stats .fs span{font-size:12px;color:var(--soft)}
-.focus-msg{font-size:15px;color:var(--soft);text-align:center;min-height:24px;transition:opacity .3s}
-#focus-particles{position:fixed;inset:0;pointer-events:none;z-index:35;opacity:0;transition:opacity .6s}
-.focus-active #focus-particles{opacity:1}
-.focus-active nav,.focus-active #dock,.focus-active .hero,.focus-active footer,.focus-active .chooser,.focus-active .founders,.focus-active #feedback{display:none!important}
-.focus-active .band.mode:not(#focusmode){display:none!important}
-.focus-active #focusmode{padding-top:60px}
-.focus-active body,.focus-active{background:#050e26}
-.focus-exit{position:fixed;top:20px;right:20px;z-index:50;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--edge);background:var(--glass2);display:grid;place-items:center;font-size:20px;color:var(--soft);backdrop-filter:blur(10px)}
-.focus-exit:hover{border-color:var(--bad);color:var(--bad)}
+/* ========== FLOATING FOCUS TIMER ========== */
+.focus-float{position:fixed;bottom:90px;right:20px;z-index:60;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:20px;background:rgba(5,14,38,.92);border:1.5px solid var(--edge);backdrop-filter:blur(14px);box-shadow:0 8px 32px #000a;animation:ffSlide .4s var(--ease)}
+@keyframes ffSlide{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.ff-ring{position:relative;width:48px;height:48px;flex:none}
+.ff-ring svg{width:100%;height:100%}
+.ff-ring span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--or)}
+.ff-ctrls{display:flex;gap:6px}
+.ff-ctrls button{width:32px;height:32px;border-radius:50%;border:1px solid var(--edge);background:var(--glass2);font-size:14px;display:grid;place-items:center;transition:all .2s}
+.ff-ctrls button:hover{border-color:var(--or);color:var(--or)}
+@media(max-width:600px){.focus-float{bottom:76px;right:10px;padding:8px 10px}.ff-ring{width:40px;height:40px}}
 
 /* ========== FLASHCARDS ========== */
 .fc-upload{margin-top:22px;padding:30px;border:2px dashed var(--edge);border-radius:var(--r);text-align:center;background:var(--glass2);transition:border-color .2s}
@@ -1005,7 +954,7 @@ p,li,td,th,label,.note,small{text-shadow:none}
 <nav><div class="wrap">
   <a class="brand" href="#top"><img src="logo.svg" alt=""><span>Waqt<small data-i18n="brand.sub">Study planner · UTAS</small></span></a>
   <div class="navlinks">
-    <a href="#start" data-i18n="nav.plan">Plan my week</a><a href="#start" data-i18n="nav.agent">AI agent</a><a href="#tools-card" data-i18n="nav.tools">Study tools</a><a href="#dash-card" data-i18n="nav.dash">Dashboard</a><a href="#focus-card" data-i18n="nav.focus">Focus</a><a href="#fc-card" data-i18n="nav.fc">Flashcards</a><a href="#founders" data-i18n="nav.team">Our team</a><a href="#feedback" data-i18n="nav.feedback">Feedback</a>
+    <a href="#start" data-i18n="nav.plan">Plan my week</a><a href="#start" data-i18n="nav.agent">AI agent</a><a href="#tools-card" data-i18n="nav.tools">Study tools</a><a href="#fc-card" data-i18n="nav.fc">Flashcards</a><a href="#founders" data-i18n="nav.team">Our team</a><a href="#feedback" data-i18n="nav.feedback">Feedback</a>
   </div>
   <button class="btn sm ghost" type="button" id="lang-toggle" style="margin-left:4px;font-weight:600">عربي</button>
   <div class="acct" id="acct"></div>
@@ -1050,7 +999,7 @@ p,li,td,th,label,.note,small{text-shadow:none}
 <main>
 <section class="band" id="start"><div class="wrap">
   <h2 data-i18n="chooser.h2">Choose how to use Waqt</h2>
-  <p class="lede" style="margin-top:9px" data-i18n="chooser.lede">Three ways to work. Pick one and everything you need opens right below it.</p>
+  <p class="lede" style="margin-top:9px" data-i18n="chooser.lede">Four ways to work. Pick one and everything you need opens right below it.</p>
   <div class="chooser" role="group" aria-label="Choose how to use Waqt">
     <button class="opt" type="button" data-mode="planner" aria-pressed="true">
       <span class="pick" data-i18n="chooser.open">Open ✓</span>
@@ -1067,26 +1016,14 @@ p,li,td,th,label,.note,small{text-shadow:none}
     <button class="opt" type="button" data-mode="tools" id="tools-card" aria-pressed="false">
       <span class="pick" data-i18n="chooser.open">Open ✓</span>
       <span class="ic"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8" y="6" width="32" height="36" rx="6" stroke="currentColor" stroke-width="3"/><path d="M16 16h16M16 24h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="8" fill="#fd8702" stroke="currentColor" stroke-width="2"/><path d="M30 32l2 2 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span><b data-i18n="opt3.title">3 · AI study tools</b><span data-i18n="opt3.desc">Upload your material and use smart tools: recovery plans, exam coaching, and instant explanations.</span>
-        <span class="tagrow"><i data-i18n="opt3.tag1">Smart Recovery</i><i data-i18n="opt3.tag2">Exam Coach</i><i data-i18n="opt3.tag3">Upload &amp; Understand</i></span></span>
-    </button>
-    <button class="opt" type="button" data-mode="dashboard" id="dash-card" aria-pressed="false">
-      <span class="pick" data-i18n="chooser.open">Open ✓</span>
-      <span class="ic"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="10" width="16" height="12" rx="4" stroke="currentColor" stroke-width="3"/><rect x="26" y="6" width="16" height="16" rx="4" fill="#fd8702" stroke="currentColor" stroke-width="2"/><rect x="6" y="26" width="16" height="16" rx="4" stroke="currentColor" stroke-width="3"/><rect x="26" y="26" width="16" height="12" rx="4" stroke="currentColor" stroke-width="3"/></svg></span>
-      <span><b data-i18n="opt4.title">4 · Study Dashboard</b><span data-i18n="opt4.desc">Live stats, streaks, heatmap, and AI insights about your study habits.</span>
-        <span class="tagrow"><i data-i18n="opt4.tag1">Streaks</i><i data-i18n="opt4.tag2">Heatmap</i><i data-i18n="opt4.tag3">AI Insights</i></span></span>
-    </button>
-    <button class="opt" type="button" data-mode="focus" id="focus-card" aria-pressed="false">
-      <span class="pick" data-i18n="chooser.open">Open ✓</span>
-      <span class="ic"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="12" stroke="#fd8702" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M24 14v10l7 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span><b data-i18n="opt5.title">5 · Focus Mode</b><span data-i18n="opt5.desc">Immersive full-screen timer with particles, progress ring, and motivational nudges.</span>
-        <span class="tagrow"><i data-i18n="opt5.tag1">Pomodoro</i><i data-i18n="opt5.tag2">Deep Focus</i><i data-i18n="opt5.tag3">Particles</i></span></span>
+      <span><b data-i18n="opt3.title">3 · AI study tools</b><span data-i18n="opt3.desc">6 smart tools: recovery plans, exam coaching, quiz, dashboard, focus timer, and instant explanations.</span>
+        <span class="tagrow"><i data-i18n="opt3.tag1">Quiz &amp; Coach</i><i data-i18n="opt3.tag2">Focus Timer</i><i data-i18n="opt3.tag3">Dashboard</i></span></span>
     </button>
     <button class="opt" type="button" data-mode="flashcards" id="fc-card" aria-pressed="false">
       <span class="pick" data-i18n="chooser.open">Open ✓</span>
       <span class="ic"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8" y="12" width="28" height="20" rx="5" stroke="currentColor" stroke-width="3" transform="rotate(-3 22 22)"/><rect x="12" y="16" width="28" height="20" rx="5" fill="#fd8702" stroke="currentColor" stroke-width="2"/><path d="M20 26h12M20 30h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>
-      <span><b data-i18n="opt6.title">6 · AI Flashcards</b><span data-i18n="opt6.desc">Upload any material and generate interactive flashcards with spaced repetition.</span>
-        <span class="tagrow"><i data-i18n="opt6.tag1">Auto-Generate</i><i data-i18n="opt6.tag2">Flip & Swipe</i><i data-i18n="opt6.tag3">Spaced Repetition</i></span></span>
+      <span><b data-i18n="opt4.title">4 · AI Flashcards</b><span data-i18n="opt4.desc">Upload any material and generate interactive flashcards with spaced repetition.</span>
+        <span class="tagrow"><i data-i18n="opt4.tag1">Auto-Generate</i><i data-i18n="opt4.tag2">Flip & Swipe</i><i data-i18n="opt4.tag3">Spaced Repetition</i></span></span>
     </button>
   </div>
 </div></section>
@@ -1217,60 +1154,21 @@ p,li,td,th,label,.note,small{text-shadow:none}
   <div class="w3tools" id="w3tools"></div>
 </div></section>
 
-<!-- ============ OPTION 4: DASHBOARD ============ -->
-<section class="band mode" id="dashboard" hidden style="padding-top:6px"><div class="wrap">
-  <div class="panel-head"><span class="pill" data-i18n="dash.pill">Option 4</span><h2 data-i18n="dash.h2">Study Dashboard</h2></div>
-  <p class="lede" data-i18n="dash.lede">Your study habits at a glance — streaks, focus time, task completion, and smart insights.</p>
-  <div class="dash-grid" id="dash-cards">
-    <div class="dcard streak"><div class="dval streak-v" id="dash-streak">0</div><div class="dlbl" data-i18n="dash.streakLabel">Day streak</div><div class="dsub" data-i18n="dash.streakSub">consecutive study days</div></div>
-    <div class="dcard tasks-done"><div class="dval tasks-v" id="dash-tasks">0</div><div class="dlbl" data-i18n="dash.tasksLabel">Tasks done</div><div class="dsub" data-i18n="dash.tasksSub">completed this week</div></div>
-    <div class="dcard hours"><div class="dval hours-v" id="dash-hours">0h</div><div class="dlbl" data-i18n="dash.hoursLabel">Focus time</div><div class="dsub" data-i18n="dash.hoursSub">total this week</div></div>
-    <div class="dcard predict"><div class="dval predict-v" id="dash-score">—</div><div class="dlbl" data-i18n="dash.scoreLabel">Focus score</div><div class="dsub" data-i18n="dash.scoreSub">AI prediction</div></div>
+<!-- Floating focus timer (persistent countdown) -->
+<div id="focus-float" class="focus-float" hidden>
+  <div class="ff-ring">
+    <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="#20305f" stroke-width="3"/><circle id="ff-arc" cx="30" cy="30" r="26" fill="none" stroke="var(--or)" stroke-width="3" stroke-linecap="round" transform="rotate(-90 30 30)" stroke-dasharray="163.36" stroke-dashoffset="0"/></svg>
+    <span id="ff-time">25:00</span>
   </div>
-  <div class="heatmap" id="dash-heatmap">
-    <h3 data-i18n="dash.heatH">Study Heatmap — Last 4 Weeks</h3>
-    <div class="hm-grid" id="hm-grid"></div>
-    <div class="hm-labels" id="hm-labels"></div>
+  <div class="ff-ctrls">
+    <button type="button" id="ff-pause" title="Pause">⏸</button>
+    <button type="button" id="ff-stop" title="Stop">⏹</button>
   </div>
-  <div class="insights" id="dash-insights"></div>
-</div></section>
+</div>
 
-<!-- ============ OPTION 5: FOCUS MODE ============ -->
-<section class="band mode" id="focusmode" hidden style="padding-top:6px"><div class="wrap">
-  <div class="panel-head"><span class="pill" data-i18n="focus.pill">Option 5</span><h2 data-i18n="focus.h2">Focus Mode</h2></div>
-  <p class="lede" data-i18n="focus.lede">Immersive timer with ambient particles. Pick a preset or set a custom duration.</p>
-  <div class="focus-wrap">
-    <div class="focus-presets" id="focus-presets">
-      <button type="button" data-min="25" class="on">25 min</button>
-      <button type="button" data-min="50">50 min</button>
-      <button type="button" data-min="90">90 min</button>
-      <button type="button" data-min="0">Custom</button>
-    </div>
-    <div class="focus-ring">
-      <svg viewBox="0 0 200 200">
-        <circle cx="100" cy="100" r="90" fill="none" stroke="var(--edge)" stroke-width="6"/>
-        <circle id="focus-arc" cx="100" cy="100" r="90" fill="none" stroke="var(--or)" stroke-width="6" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="565.48" stroke-dashoffset="0" style="transition:stroke-dashoffset .5s"/>
-      </svg>
-      <div class="time"><b id="focus-time">25:00</b><span id="focus-label" data-i18n="focus.ready">Ready</span></div>
-    </div>
-    <div class="focus-controls">
-      <button class="btn" type="button" id="focus-start" data-i18n="focus.start">Start Focus</button>
-      <button class="btn ghost" type="button" id="focus-pause" hidden data-i18n="focus.pause">Pause</button>
-      <button class="btn ghost" type="button" id="focus-stop" hidden data-i18n="focus.stop">Stop</button>
-    </div>
-    <div class="focus-msg" id="focus-msg"></div>
-    <div class="focus-stats">
-      <div class="fs"><b id="fs-today">0</b><span data-i18n="focus.todayLabel">Sessions today</span></div>
-      <div class="fs"><b id="fs-total">0h</b><span data-i18n="focus.totalLabel">Total focus</span></div>
-      <div class="fs"><b id="fs-best">0</b><span data-i18n="focus.bestLabel">Best streak</span></div>
-    </div>
-  </div>
-</div></section>
-<canvas id="focus-particles" aria-hidden="true"></canvas>
-
-<!-- ============ OPTION 6: FLASHCARDS ============ -->
+<!-- ============ OPTION 4: FLASHCARDS ============ -->
 <section class="band mode" id="flashcardsmode" hidden style="padding-top:6px"><div class="wrap">
-  <div class="panel-head"><span class="pill" data-i18n="fc.pill">Option 6</span><h2 data-i18n="fc.h2">AI Flashcards</h2></div>
+  <div class="panel-head"><span class="pill" data-i18n="fc.pill">Option 4</span><h2 data-i18n="fc.h2">AI Flashcards</h2></div>
   <p class="lede" data-i18n="fc.lede">Upload any PDF, notes, or document — Waqt generates flashcards instantly. Flip, rate, and track progress.</p>
   <div class="fc-upload">
     <label for="fc-file">📄 <span data-i18n="fc.uploadBtn">Upload material to generate flashcards</span></label>
@@ -1334,7 +1232,7 @@ p,li,td,th,label,.note,small{text-shadow:none}
     <p data-i18n="footer.desc">An AI study planner built by UTAS students. Waqt is not an official UTAS system, and study plans are guidance rather than a guarantee of results.</p>
   </div>
   <div><h4>Waqt</h4><ul>
-    <li><a href="#start" data-i18n="nav.plan">Plan my week</a></li><li><a href="#agent-card" data-i18n="nav.agent">AI agent</a></li><li><a href="#tools-card" data-i18n="nav.tools">Study tools</a></li><li><a href="#dash-card" data-i18n="nav.dash">Dashboard</a></li><li><a href="#focus-card" data-i18n="nav.focus">Focus</a></li><li><a href="#fc-card" data-i18n="nav.fc">Flashcards</a></li><li><a href="#founders" data-i18n="nav.team">Our team</a></li><li><a href="#feedback" data-i18n="nav.feedback">Feedback</a></li></ul></div>
+    <li><a href="#start" data-i18n="nav.plan">Plan my week</a></li><li><a href="#agent-card" data-i18n="nav.agent">AI agent</a></li><li><a href="#tools-card" data-i18n="nav.tools">Study tools</a></li><li><a href="#fc-card" data-i18n="nav.fc">Flashcards</a></li><li><a href="#founders" data-i18n="nav.team">Our team</a></li><li><a href="#feedback" data-i18n="nav.feedback">Feedback</a></li></ul></div>
   <div><h4 data-i18n="footer.legal">Legal</h4><ul>
     <li><a href="privacy.html" data-i18n="footer.privacy">Privacy</a></li><li><a href="terms.html" data-i18n="footer.terms">Terms of use</a></li>
     <li><a href="mailto:waqtapplication@gmail.com" data-i18n="footer.contact">Contact the team</a></li></ul></div>
@@ -1557,6 +1455,7 @@ function resizeImg(file,maxW=1200){
     img.src=URL.createObjectURL(file);
   });
 }
+window.resizeImg=resizeImg;
 $('#tt-file').addEventListener('change',async e=>{
   const file=e.target.files[0];if(!file)return;
   const fname=$('#tt-fname'),scanning=$('#tt-scanning'),res=$('#tt-result');
@@ -2145,13 +2044,12 @@ async function loadAccount(){
 }
 
 /* ---------- modes ---------- */
-var ALL_MODES=['planner','agent','tools','dashboard','focusmode','flashcardsmode'];
-var MODE_MAP={planner:'planner',agent:'agent',tools:'tools',dashboard:'dashboard',focus:'focusmode',flashcards:'flashcardsmode'};
+var ALL_MODES=['planner','agent','tools','flashcardsmode'];
+var MODE_MAP={planner:'planner',agent:'agent',tools:'tools',flashcards:'flashcardsmode'};
 function showMode(m,scroll){
   var sec=MODE_MAP[m]||m;
   ALL_MODES.forEach(id=>{$('#'+id).hidden=id!==sec});
   document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
-  if(m==='dashboard')renderDashboard();
   if(scroll)$('#start').scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
@@ -2161,13 +2059,9 @@ document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
 addEventListener('hashchange',()=>{const hsh=location.hash.slice(1);
   if(hsh==='agent'||hsh==='agent-card'||hsh==='planner')showMode(hsh==='agent-card'?'agent':hsh,true);
   if(hsh==='tools'||hsh==='tools-card')showMode('tools',true);
-  if(hsh==='dashboard'||hsh==='dash-card')showMode('dashboard',true);
-  if(hsh==='focus'||hsh==='focus-card')showMode('focus',true);
   if(hsh==='flashcards'||hsh==='fc-card')showMode('flashcards',true)});
 if(location.hash.slice(1)==='agent'||location.hash.slice(1)==='agent-card')showMode('agent');
 if(location.hash.slice(1)==='tools'||location.hash.slice(1)==='tools-card')showMode('tools');
-if(location.hash.slice(1)==='dashboard')showMode('dashboard');
-if(location.hash.slice(1)==='focus')showMode('focus');
 if(location.hash.slice(1)==='flashcards')showMode('flashcards');
 
 /* ---------- clock ticks ---------- */
@@ -2211,170 +2105,6 @@ $('#ticks').innerHTML=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;
     });
   })},{threshold:.5});
   document.querySelectorAll('.stats b').forEach(function(el){io2.observe(el)});
-})();
-
-/* ========== DASHBOARD ========== */
-function getDashData(){
-  var focus=JSON.parse(localStorage.getItem('waqt_focus')||'{"sessions":[],"total":0}');
-  var tasks=st.tasks||[];
-  var now=new Date();
-  var weekStart=new Date(now);weekStart.setDate(now.getDate()-now.getDay());weekStart.setHours(0,0,0,0);
-  var doneTasks=tasks.filter(t=>t.done);
-  var weekDone=doneTasks.filter(t=>{var d=new Date(t.doneAt||0);return d>=weekStart});
-  var weekSessions=focus.sessions.filter(s=>{var d=new Date(s.at);return d>=weekStart});
-  var weekMin=weekSessions.reduce((a,s)=>a+s.min,0);
-  var streak=0;
-  var day=new Date();day.setHours(0,0,0,0);
-  for(var i=0;i<365;i++){
-    var d=new Date(day);d.setDate(day.getDate()-i);
-    var dk=d.toISOString().slice(0,10);
-    if(focus.sessions.some(s=>s.at&&s.at.startsWith(dk))||tasks.some(t=>t.doneAt&&t.doneAt.startsWith(dk)))streak++;
-    else break;
-  }
-  return{streak:streak,weekDone:weekDone.length,weekMin:weekMin,totalTasks:tasks.length,doneTasks:doneTasks.length,sessions:focus.sessions};
-}
-function renderDashboard(){
-  var d=getDashData();
-  $('#dash-streak').textContent=d.streak;
-  $('#dash-tasks').textContent=d.weekDone;
-  $('#dash-hours').textContent=d.weekMin>=60?Math.floor(d.weekMin/60)+'h '+d.weekMin%60+'m':d.weekMin+'m';
-  var pct=d.totalTasks?Math.round(d.doneTasks/d.totalTasks*100):0;
-  $('#dash-score').textContent=pct+'%';
-  var grid=$('#hm-grid');grid.innerHTML='';
-  var labels=$('#hm-labels');labels.innerHTML='';
-  var dayNames=_l()==='ar'?['ح','ن','ث','ر','خ','ج','س']:['M','T','W','T','F','S','S'];
-  dayNames.forEach(n=>{var sp=document.createElement('span');sp.textContent=n;labels.appendChild(sp)});
-  for(var i=27;i>=0;i--){
-    var dt=new Date();dt.setDate(dt.getDate()-i);dt.setHours(0,0,0,0);
-    var dk=dt.toISOString().slice(0,10);
-    var mins=d.sessions.filter(s=>s.at&&s.at.startsWith(dk)).reduce((a,s)=>a+s.min,0);
-    var cell=document.createElement('div');cell.className='hm-cell';
-    if(mins>0)cell.classList.add(mins>=120?'l4':mins>=60?'l3':mins>=25?'l2':'l1');
-    cell.title=dk+': '+mins+' min';
-    grid.appendChild(cell);
-  }
-  var ins=$('#dash-insights');ins.innerHTML='';
-  var insights=[];
-  if(d.streak>=7)insights.push({icon:'🔥',cls:'green',text:(_l()==='ar'?'سلسلة رائعة! ':'Amazing! ')+d.streak+(_l()==='ar'?' يوم متواصل':' day streak — keep it up!')});
-  else if(d.streak>=3)insights.push({icon:'📈',cls:'blue',text:(_l()==='ar'?'جيد! ':'Good! ')+d.streak+(_l()==='ar'?' أيام متواصلة':' days in a row')});
-  else insights.push({icon:'💡',cls:'orange',text:_l()==='ar'?'ابدأ سلسلة دراسية — ادرس اليوم!':'Start a study streak — study today!'});
-  if(d.weekDone>5)insights.push({icon:'✅',cls:'green',text:_l()==='ar'?'أسبوع منتج! أنجزت '+d.weekDone+' مهام':'Productive week! You completed '+d.weekDone+' tasks'});
-  if(d.weekMin<60)insights.push({icon:'⏰',cls:'red',text:_l()==='ar'?'ركز أكثر هذا الأسبوع — الوقت يمضي':'Try to focus more this week — time is ticking'});
-  insights.forEach(it=>{
-    var div=document.createElement('div');div.className='insight';
-    div.innerHTML='<div class="ii '+it.cls+'">'+it.icon+'</div><p>'+it.text+'</p>';
-    ins.appendChild(div);
-  });
-}
-
-/* ========== FOCUS MODE ========== */
-(function(){
-  var dur=25*60,left=dur,running=false,paused=false,timer=null;
-  var arc=$('#focus-arc'),timeEl=$('#focus-time'),labelEl=$('#focus-label');
-  var startBtn=$('#focus-start'),pauseBtn=$('#focus-pause'),stopBtn=$('#focus-stop'),msgEl=$('#focus-msg');
-  var CIRC=2*Math.PI*90;
-  var focusStore=JSON.parse(localStorage.getItem('waqt_focus')||'{"sessions":[],"total":0}');
-  var motivations=[
-    'Stay focused, you got this!','Deep work builds mastery.','One session at a time.',
-    'Your future self will thank you.','Focus is a superpower.',
-    'ركز، أنت تقدر!','جلسة واحدة في كل مرة.','التركيز قوة خارقة.'
-  ];
-  function fmt(s){var m=Math.floor(s/60),ss=s%60;return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0')}
-  function paint(){
-    var pct=dur>0?(dur-left)/dur:0;
-    arc.style.strokeDashoffset=CIRC*(1-pct);
-    timeEl.textContent=fmt(left);
-  }
-  function updateStats(){
-    var today=new Date().toISOString().slice(0,10);
-    var todaySess=focusStore.sessions.filter(s=>s.at&&s.at.startsWith(today)).length;
-    var totalMin=focusStore.sessions.reduce((a,s)=>a+s.min,0);
-    var best=0,cur=0;
-    var days=[...new Set(focusStore.sessions.map(s=>(s.at||'').slice(0,10)))].sort();
-    for(var i=0;i<days.length;i++){
-      if(i===0||new Date(days[i])-new Date(days[i-1])<=86400000)cur++;else cur=1;
-      if(cur>best)best=cur;
-    }
-    $('#fs-today').textContent=todaySess;
-    $('#fs-total').textContent=totalMin>=60?Math.floor(totalMin/60)+'h':totalMin+'m';
-    $('#fs-best').textContent=best;
-  }
-  function stop(completed){
-    clearInterval(timer);running=false;paused=false;
-    startBtn.hidden=false;pauseBtn.hidden=true;stopBtn.hidden=true;
-    document.body.classList.remove('focus-active');
-    var exitBtn=$('.focus-exit');if(exitBtn)exitBtn.remove();
-    if(completed){
-      var mins=Math.round(dur/60);
-      focusStore.sessions.push({at:new Date().toISOString(),min:mins});
-      focusStore.total+=mins;
-      localStorage.setItem('waqt_focus',JSON.stringify(focusStore));
-      msgEl.textContent=_l()==='ar'?'🎉 أحسنت! انتهت الجلسة':'🎉 Well done! Session complete';
-      toast(_l()==='ar'?'انتهت جلسة التركيز':'Focus session complete!');
-    }else{
-      msgEl.textContent='';
-    }
-    labelEl.textContent=_t('focus.ready')||'Ready';
-    left=dur;paint();updateStats();
-  }
-  function tick(){
-    if(left<=0){stop(true);return}
-    left--;paint();
-    if(left===Math.floor(dur/2)){msgEl.textContent=motivations[Math.floor(Math.random()*motivations.length)]}
-  }
-  startBtn.addEventListener('click',function(){
-    if(running)return;
-    running=true;paused=false;
-    startBtn.hidden=true;pauseBtn.hidden=false;stopBtn.hidden=false;
-    labelEl.textContent=_l()==='ar'?'ركز الآن':'Focusing…';
-    msgEl.textContent=motivations[Math.floor(Math.random()*motivations.length)];
-    document.body.classList.add('focus-active');
-    var eb=document.createElement('button');eb.className='focus-exit';eb.textContent='✕';eb.title='Exit';
-    eb.onclick=function(){stop(false)};document.body.appendChild(eb);
-    timer=setInterval(tick,1000);
-    initParticles();
-  });
-  pauseBtn.addEventListener('click',function(){
-    if(paused){paused=false;timer=setInterval(tick,1000);pauseBtn.textContent=_t('focus.pause')||'Pause';labelEl.textContent=_l()==='ar'?'ركز الآن':'Focusing…';}
-    else{paused=true;clearInterval(timer);pauseBtn.textContent=_t('focus.resume')||'Resume';labelEl.textContent=_l()==='ar'?'متوقف مؤقتاً':'Paused';}
-  });
-  stopBtn.addEventListener('click',function(){stop(false)});
-  document.querySelectorAll('#focus-presets button').forEach(b=>{
-    b.addEventListener('click',function(){
-      document.querySelectorAll('#focus-presets button').forEach(x=>x.classList.remove('on'));
-      b.classList.add('on');
-      var m=parseInt(b.dataset.min);
-      if(m===0){var c=prompt(_l()==='ar'?'كم دقيقة؟':'How many minutes?','30');m=parseInt(c)||25;}
-      dur=m*60;left=dur;paint();
-    });
-  });
-  paint();updateStats();
-
-  var pCanvas=$('#focus-particles'),pCtx=pCanvas?pCanvas.getContext('2d'):null;
-  var particles=[];var pAnim=null;
-  function initParticles(){
-    if(!pCanvas||!pCtx)return;
-    pCanvas.width=window.innerWidth;pCanvas.height=window.innerHeight;
-    particles=[];
-    for(var i=0;i<60;i++){
-      particles.push({x:Math.random()*pCanvas.width,y:Math.random()*pCanvas.height,
-        r:Math.random()*2+0.5,dx:(Math.random()-0.5)*0.4,dy:-(Math.random()*0.3+0.1),
-        o:Math.random()*0.5+0.2});
-    }
-    if(!pAnim)animParticles();
-  }
-  function animParticles(){
-    if(!document.body.classList.contains('focus-active')){pAnim=null;return}
-    pCtx.clearRect(0,0,pCanvas.width,pCanvas.height);
-    particles.forEach(p=>{
-      p.x+=p.dx;p.y+=p.dy;
-      if(p.y<-10)p.y=pCanvas.height+10;
-      if(p.x<-10)p.x=pCanvas.width+10;if(p.x>pCanvas.width+10)p.x=-10;
-      pCtx.beginPath();pCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
-      pCtx.fillStyle='rgba(10,92,208,'+p.o+')';pCtx.fill();
-    });
-    pAnim=requestAnimationFrame(animParticles);
-  }
 })();
 
 /* ========== FLASHCARDS ========== */
@@ -2509,8 +2239,6 @@ render();newChat();paintAccount();loadAccount();
     {id:'start',  label:'Plan',     icon:'<path d="M4 6h16M4 12h11M4 18h7"/>'},
     {id:'agent-card',label:'Agent', icon:'<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M9 15c1.5 1 4.5 1 6 0"/>'},
     {id:'tools-card',label:'Tools', icon:'<rect x="5" y="3" width="14" height="18" rx="3" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M9 8h6M9 12h4"/><circle cx="15" cy="16" r="3.5" fill="currentColor"/>'},
-    {id:'dash-card',label:'Dashboard',icon:'<rect x="3" y="5" width="8" height="6" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="6" rx="2"/>'},
-    {id:'focus-card',label:'Focus',icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'},
     {id:'fc-card',label:'Cards',icon:'<rect x="4" y="6" width="14" height="10" rx="3" transform="rotate(-3 11 11)"/><rect x="6" y="8" width="14" height="10" rx="3"/>'},
     {id:'founders',label:'Team',    icon:'<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.9-4.5 5.5-4.5S14 16 14.6 19M16 8.2a3 3 0 010 5.6M18 19c-.3-1.8-1-3-2-3.8"/>'},
     {id:'feedback',label:'Feedback',icon:'<path d="M20 14.5a2.5 2.5 0 01-2.5 2.5H9l-4 3V6.5A2.5 2.5 0 017.5 4h10A2.5 2.5 0 0120 6.5z"/>'}

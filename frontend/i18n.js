@@ -417,6 +417,39 @@
     'tool.understand.qHint': { en: 'e.g. Explain the main concepts, Summarize this chapter…', ar: 'مثلاً: اشرح المفاهيم الرئيسية، لخّص هذا الفصل…' },
     'tool.understand.btn': { en: 'Explain this', ar: 'اشرح هذا' },
     'tool.understand.noMaterial': { en: 'Upload or paste something first', ar: 'ارفع أو الصق شيء أولاً' },
+
+    // Quiz tool
+    'tool.quiz.title': { en: 'Quiz Me', ar: 'اختبرني' },
+    'tool.quiz.desc': { en: 'Upload material and get a multiple-choice quiz with instant feedback and scoring.', ar: 'ارفع مادتك واحصل على اختبار متعدد الخيارات مع تقييم فوري.' },
+    'tool.quiz.badge': { en: 'Multiple Choice', ar: 'اختيار متعدد' },
+    'tool.quiz.uploadLabel': { en: 'Upload your study material', ar: 'ارفع مادتك الدراسية' },
+    'tool.quiz.pasteLabel': { en: 'Or paste your notes', ar: 'أو الصق ملاحظاتك' },
+    'tool.quiz.pasteHint': { en: 'Paste lecture notes, slides text, etc.', ar: 'الصق ملاحظات المحاضرة أو نص الشرائح…' },
+    'tool.quiz.btn': { en: 'Generate Quiz', ar: 'أنشئ اختبار' },
+    'tool.quiz.noMaterial': { en: 'Upload or paste material first', ar: 'ارفع أو الصق مادة أولاً' },
+
+    // Dashboard tool
+    'tool.dashboard.title': { en: 'Study Dashboard', ar: 'لوحة الدراسة' },
+    'tool.dashboard.desc': { en: 'View your streaks, focus time, heatmap, and study insights.', ar: 'عرض سلاسل دراستك، وقت التركيز، خريطة الحرارة، ورؤى ذكية.' },
+    'tool.dashboard.badge': { en: 'Stats', ar: 'إحصائيات' },
+
+    // Focus tool
+    'tool.focus.title': { en: 'Focus Timer', ar: 'مؤقت التركيز' },
+    'tool.focus.desc': { en: 'Start a countdown timer that stays visible while you study anywhere in the app.', ar: 'ابدأ مؤقت عد تنازلي يبقى ظاهراً أثناء دراستك في أي مكان.' },
+    'tool.focus.badge': { en: 'Countdown', ar: 'عد تنازلي' },
+
+    // Flashcards chooser (renumbered to opt4)
+    'opt4.title': { en: '4 · AI Flashcards', ar: '4 · بطاقات ذكية' },
+    'opt4.desc': { en: 'Upload any material and generate interactive flashcards with spaced repetition.', ar: 'ارفع أي مادة وأنشئ بطاقات تعليمية تفاعلية مع التكرار المتباعد.' },
+    'opt4.tag1': { en: 'Auto-Generate', ar: 'إنشاء تلقائي' },
+    'opt4.tag2': { en: 'Flip & Swipe', ar: 'اقلب وامسح' },
+    'opt4.tag3': { en: 'Spaced Repetition', ar: 'تكرار متباعد' },
+
+    // Updated tools description
+    'opt3.desc': { en: '6 smart tools: recovery plans, exam coaching, quiz, dashboard, focus timer, and instant explanations.', ar: '6 أدوات ذكية: خطط تعافي، تدريب امتحانات، اختبارات، لوحة دراسة، مؤقت تركيز، وشرح فوري.' },
+    'opt3.tag1': { en: 'Quiz & Coach', ar: 'اختبار وتدريب' },
+    'opt3.tag2': { en: 'Focus Timer', ar: 'مؤقت تركيز' },
+    'opt3.tag3': { en: 'Dashboard', ar: 'لوحة الدراسة' },
   };
 
   // ── State ──

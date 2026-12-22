@@ -248,7 +248,10 @@
   const TOOLS = [
     { id: 'recovery', icon: '⚡', color: '#e04545', titleKey: 'tool.recovery.title', descKey: 'tool.recovery.desc', badgeKey: 'tool.recovery.badge' },
     { id: 'coach',    icon: '🎯', color: '#4d63ae', titleKey: 'tool.coach.title', descKey: 'tool.coach.desc', badgeKey: 'tool.coach.badge' },
-    { id: 'understand', icon: '📚', color: '#2bb3a3', titleKey: 'tool.understand.title', descKey: 'tool.understand.desc', badgeKey: 'tool.understand.badge' }
+    { id: 'understand', icon: '📚', color: '#2bb3a3', titleKey: 'tool.understand.title', descKey: 'tool.understand.desc', badgeKey: 'tool.understand.badge' },
+    { id: 'quiz', icon: '🧠', color: '#9b59b6', titleKey: 'tool.quiz.title', descKey: 'tool.quiz.desc', badgeKey: 'tool.quiz.badge' },
+    { id: 'dashboard', icon: '📊', color: '#fd8702', titleKey: 'tool.dashboard.title', descKey: 'tool.dashboard.desc', badgeKey: 'tool.dashboard.badge' },
+    { id: 'focus', icon: '⏱️', color: '#2a86f0', titleKey: 'tool.focus.title', descKey: 'tool.focus.desc', badgeKey: 'tool.focus.badge' }
   ];
 
   function init() {
@@ -280,7 +283,7 @@
 
   // ── Tool openers ──
   function openTool(id) {
-    if (!token()) {
+    if (id !== 'dashboard' && id !== 'focus' && !token()) {
       const gate = document.getElementById('gate-btn');
       if (gate) gate.click();
       return;
@@ -289,6 +292,9 @@
       case 'recovery': openRecovery(); break;
       case 'coach':    openCoach(); break;
       case 'understand': openUnderstand(); break;
+      case 'quiz':       openQuiz(); break;
+      case 'dashboard':  openDashboard(); break;
+      case 'focus':      openFocus(); break;
     }
   }
 
@@ -499,7 +505,278 @@
     });
   }
 
-  // ── 4. Voice + File: injected into the agent composer ──
+  // ── 4. Quiz Me (Multiple Choice) ──
+  function openQuiz() {
+    openModal('🧠 ' + (_t('tool.quiz.title') || 'Quiz Me'), body => {
+      let material = '', file = null;
+      body.innerHTML = `
+        <div class="w3field"><label>${_t('tool.quiz.uploadLabel') || 'Upload your study material'}</label>
+          <div class="w3drop" id="w3quiz-drop"><div class="w3drop-icon">📄</div>${_t('tool.dropHint') || 'Drop a file here or click to browse'}<input type="file" accept=".txt,.md,.csv,.json,.py,.java,.c,.cpp,.js,.html,.pdf,.docx,.xlsx,.xls,.pptx,image/*" hidden></div>
+          <p id="w3quiz-fname" style="font-size:13px;color:#dd750d;margin-top:6px"></p></div>
+        <div class="w3field"><label>${_t('tool.quiz.pasteLabel') || 'Or paste your notes'}</label>
+          <textarea rows="4" id="w3quiz-text" placeholder="${_t('tool.quiz.pasteHint') || 'Paste lecture notes, slides text, etc.'}"></textarea></div>`;
+      const drop = body.querySelector('#w3quiz-drop');
+      const inp = drop.querySelector('input');
+      const fname = body.querySelector('#w3quiz-fname');
+      const ta = body.querySelector('#w3quiz-text');
+      drop.onclick = () => inp.click();
+      drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+      drop.ondragleave = () => drop.classList.remove('over');
+      drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) pickFile(e.dataTransfer.files[0]); };
+      inp.onchange = () => { if (inp.files[0]) pickFile(inp.files[0]); };
+      async function pickFile(f) {
+        fname.textContent = '⏳ Reading ' + f.name + '…';
+        try {
+          if (f.type.startsWith('image/')) { file = f; material = '__IMAGE__'; fname.textContent = '✅ ' + f.name; }
+          else { material = await readFile(f); file = f; fname.textContent = '✅ ' + f.name + ' (' + Math.round(material.length/1000) + 'k chars)'; }
+        } catch (e) { fname.textContent = '❌ ' + e.message; }
+      }
+      const quizArea = document.createElement('div');
+      quizArea.style.marginTop = '16px';
+      const btn = document.createElement('button');
+      btn.className = 'w3submit';
+      btn.textContent = _t('tool.quiz.btn') || 'Generate Quiz';
+      btn.onclick = async () => {
+        const mat = material || ta.value.trim();
+        if (!mat) { fname.textContent = '❌ ' + (_t('tool.quiz.noMaterial') || 'Upload or paste material first'); return; }
+        btn.disabled = true;
+        quizArea.innerHTML = '<p style="color:#8faad4;text-align:center">⏳ ' + (_l() === 'ar' ? 'جاري إنشاء الاختبار…' : 'Generating quiz…') + '</p>';
+        try {
+          let payload;
+          if (mat === '__IMAGE__' && file) {
+            const b64 = await window.resizeImg(file, 1200);
+            payload = { image: b64, mediaType: 'image/jpeg', lang: _l() };
+          } else {
+            payload = { text: mat, lang: _l() };
+          }
+          const t = token();
+          const r = await fetch('/api/quiz', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t }, body: JSON.stringify(payload) });
+          if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || 'Request failed');
+          const data = await r.json();
+          if (!data.questions || !data.questions.length) throw new Error('No questions generated');
+          runQuiz(quizArea, data.questions);
+        } catch (e) { quizArea.innerHTML = '<p style="color:#d6402a">❌ ' + e.message + '</p>'; }
+        btn.disabled = false;
+      };
+      body.appendChild(btn);
+      body.appendChild(quizArea);
+    });
+  }
+
+  function runQuiz(container, questions) {
+    let idx = 0, score = 0, answers = [];
+    function showQ() {
+      const q = questions[idx];
+      const isAr = _l() === 'ar';
+      let html = '<div style="margin-bottom:8px;font-size:13px;color:#8faad4">' + (isAr ? 'السؤال ' : 'Question ') + (idx + 1) + ' / ' + questions.length + '</div>';
+      html += '<div style="font-size:17px;font-weight:600;margin-bottom:16px;line-height:1.5">' + esc(q.q) + '</div>';
+      html += '<div class="w3quiz-opts">';
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, i) => {
+        html += '<button class="w3quiz-opt" data-i="' + i + '"><span class="w3qlet">' + letters[i] + '</span>' + esc(opt) + '</button>';
+      });
+      html += '</div>';
+      html += '<div id="w3quiz-feedback" style="margin-top:14px;display:none"></div>';
+      container.innerHTML = html;
+      container.querySelectorAll('.w3quiz-opt').forEach(btn => {
+        btn.onclick = () => handleAnswer(btn, q);
+      });
+    }
+    function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function handleAnswer(btn, q) {
+      const chosen = +btn.dataset.i;
+      const correct = q.correct;
+      answers.push({ chosen, correct, q: q.q });
+      container.querySelectorAll('.w3quiz-opt').forEach(b => { b.disabled = true; b.onclick = null; });
+      container.querySelectorAll('.w3quiz-opt').forEach(b => {
+        const i = +b.dataset.i;
+        if (i === correct) b.classList.add('w3q-correct');
+        if (i === chosen && chosen !== correct) b.classList.add('w3q-wrong');
+      });
+      if (chosen === correct) score++;
+      const fb = container.querySelector('#w3quiz-feedback');
+      fb.style.display = 'block';
+      const isRight = chosen === correct;
+      const isAr = _l() === 'ar';
+      fb.innerHTML = '<div style="padding:14px;border-radius:14px;background:' + (isRight ? '#49d79e18;border:1px solid #49d79e44' : '#d6402a18;border:1px solid #d6402a44') + '">'
+        + '<b style="color:' + (isRight ? 'var(--good)' : 'var(--bad)') + '">' + (isRight ? (isAr ? '✅ صحيح!' : '✅ Correct!') : (isAr ? '❌ خطأ' : '❌ Wrong')) + '</b>'
+        + (q.explanation ? '<p style="margin-top:8px;font-size:14px;color:#a7b6dc;line-height:1.5">' + esc(q.explanation) + '</p>' : '')
+        + '</div>';
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'w3submit';
+      nextBtn.style.cssText = 'margin-top:12px';
+      nextBtn.textContent = idx < questions.length - 1 ? (isAr ? 'السؤال التالي →' : 'Next Question →') : (isAr ? 'عرض النتيجة' : 'See Results');
+      nextBtn.onclick = () => { idx++; if (idx < questions.length) showQ(); else showResults(); };
+      fb.appendChild(nextBtn);
+    }
+    function showResults() {
+      const pct = Math.round(score / questions.length * 100);
+      const isAr = _l() === 'ar';
+      let grade, color, emoji;
+      if (pct >= 90) { grade = isAr ? 'ممتاز!' : 'Excellent!'; color = '#49d79e'; emoji = '🏆'; }
+      else if (pct >= 70) { grade = isAr ? 'جيد جداً' : 'Great Job!'; color = '#2a86f0'; emoji = '🌟'; }
+      else if (pct >= 50) { grade = isAr ? 'جيد' : 'Good Try'; color = '#ffb347'; emoji = '📚'; }
+      else { grade = isAr ? 'تحتاج مراجعة' : 'Keep Studying'; color = '#d6402a'; emoji = '💪'; }
+      let html = '<div style="text-align:center;padding:28px 0">'
+        + '<div style="font-size:56px;margin-bottom:12px">' + emoji + '</div>'
+        + '<div style="font-size:36px;font-weight:800;color:' + color + ';margin-bottom:6px">' + pct + '%</div>'
+        + '<div style="font-size:22px;font-weight:700;margin-bottom:4px">' + grade + '</div>'
+        + '<div style="font-size:15px;color:#8faad4">' + score + ' / ' + questions.length + (isAr ? ' إجابة صحيحة' : ' correct') + '</div>'
+        + '</div>';
+      html += '<div style="margin-top:16px">';
+      questions.forEach((q, i) => {
+        const a = answers[i];
+        const isRight = a.chosen === a.correct;
+        html += '<div style="padding:12px;margin-bottom:8px;border-radius:12px;background:' + (isRight ? '#49d79e10' : '#d6402a10') + ';border:1px solid ' + (isRight ? '#49d79e33' : '#d6402a33') + '">'
+          + '<div style="font-size:13px;font-weight:600;margin-bottom:4px">' + (isRight ? '✅' : '❌') + ' ' + esc(q.q) + '</div>';
+        if (!isRight) html += '<div style="font-size:12px;color:#a7b6dc">' + (isAr ? 'الجواب الصحيح: ' : 'Correct: ') + esc(q.options[q.correct]) + '</div>';
+        if (q.explanation) html += '<div style="font-size:12px;color:#8faad4;margin-top:4px">' + esc(q.explanation) + '</div>';
+        html += '</div>';
+      });
+      html += '</div>';
+      const retryBtn = '<button class="w3submit" style="margin-top:14px" onclick="this.closest(\'.w3modal-body\').querySelector(\'.w3submit\').click()">' + (isAr ? 'اختبار جديد' : 'New Quiz') + '</button>';
+      container.innerHTML = html + retryBtn;
+    }
+    showQ();
+  }
+
+  // ── 5. Dashboard (modal) ──
+  function openDashboard() {
+    openModal('📊 ' + (_t('tool.dashboard.title') || 'Study Dashboard'), body => {
+      const focus = JSON.parse(localStorage.getItem('waqt_focus') || '{"sessions":[],"total":0}');
+      const p = plan();
+      const tasks = (p && p.tasks) || [];
+      const now = new Date();
+      const weekStart = new Date(now); weekStart.setDate(now.getDate() - now.getDay()); weekStart.setHours(0,0,0,0);
+      const doneTasks = tasks.filter(t => t.done);
+      const weekDone = doneTasks.filter(t => { const d = new Date(t.doneAt || 0); return d >= weekStart; });
+      const weekSessions = focus.sessions.filter(s => { const d = new Date(s.at); return d >= weekStart; });
+      const weekMin = weekSessions.reduce((a, s) => a + s.min, 0);
+      let streak = 0;
+      const day = new Date(); day.setHours(0,0,0,0);
+      for (let i = 0; i < 365; i++) {
+        const d = new Date(day); d.setDate(day.getDate() - i);
+        const dk = d.toISOString().slice(0, 10);
+        if (focus.sessions.some(s => s.at && s.at.startsWith(dk)) || tasks.some(t => t.doneAt && t.doneAt.startsWith(dk))) streak++;
+        else break;
+      }
+      const pct = tasks.length ? Math.round(doneTasks.length / tasks.length * 100) : 0;
+      const isAr = _l() === 'ar';
+      const fmtMin = m => m >= 60 ? Math.floor(m/60) + 'h ' + m%60 + 'm' : m + 'm';
+
+      let html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px">';
+      [{v: streak, l: isAr ? 'سلسلة الدراسة' : 'Day Streak', c: '#fd8702'}, {v: weekDone.length, l: isAr ? 'مهام الأسبوع' : 'Tasks This Week', c: '#49d79e'}, {v: fmtMin(weekMin), l: isAr ? 'وقت التركيز' : 'Focus Time', c: '#2a86f0'}, {v: pct + '%', l: isAr ? 'نسبة الإنجاز' : 'Completion', c: '#a855f7'}].forEach(s => {
+        html += '<div style="text-align:center;padding:16px;border-radius:14px;background:#0c173680;border:1px solid #20305f"><div style="font-size:28px;font-weight:800;color:' + s.c + '">' + s.v + '</div><div style="font-size:12px;color:#a7b6dc;margin-top:4px">' + s.l + '</div></div>';
+      });
+      html += '</div>';
+
+      html += '<h4 style="margin-top:20px;font-size:14px;color:#8faad4">' + (isAr ? 'خريطة الدراسة — آخر 4 أسابيع' : 'Study Heatmap — Last 4 Weeks') + '</h4>';
+      html += '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px">';
+      const dayLabels = isAr ? ['ح','ن','ث','ر','خ','ج','س'] : ['M','T','W','T','F','S','S'];
+      dayLabels.forEach(d => { html += '<div style="text-align:center;font-size:10px;color:#8faad4">' + d + '</div>'; });
+      for (let i = 27; i >= 0; i--) {
+        const dt = new Date(); dt.setDate(dt.getDate() - i); dt.setHours(0,0,0,0);
+        const dk = dt.toISOString().slice(0, 10);
+        const mins = focus.sessions.filter(s => s.at && s.at.startsWith(dk)).reduce((a, s) => a + s.min, 0);
+        const bg = mins >= 120 ? '#0a5cd0' : mins >= 60 ? '#0a5cd099' : mins >= 25 ? '#0a5cd066' : mins > 0 ? '#0a5cd033' : '#0c173680';
+        html += '<div style="aspect-ratio:1;border-radius:4px;background:' + bg + ';border:1px solid #20305f" title="' + dk + ': ' + mins + ' min"></div>';
+      }
+      html += '</div>';
+
+      html += '<div style="margin-top:16px">';
+      if (streak >= 7) html += '<div style="padding:10px 14px;border-radius:12px;background:#49d79e15;border:1px solid #49d79e33;font-size:14px;margin-bottom:8px">🔥 ' + (isAr ? 'سلسلة رائعة! ' + streak + ' يوم متواصل' : 'Amazing! ' + streak + ' day streak — keep it up!') + '</div>';
+      else if (streak >= 3) html += '<div style="padding:10px 14px;border-radius:12px;background:#0a5cd015;border:1px solid #0a5cd033;font-size:14px;margin-bottom:8px">📈 ' + (isAr ? streak + ' أيام متواصلة!' : streak + ' days in a row!') + '</div>';
+      else html += '<div style="padding:10px 14px;border-radius:12px;background:#fd870215;border:1px solid #fd870233;font-size:14px;margin-bottom:8px">💡 ' + (isAr ? 'ابدأ سلسلة دراسية — ادرس اليوم!' : 'Start a study streak — study today!') + '</div>';
+      if (weekMin < 60) html += '<div style="padding:10px 14px;border-radius:12px;background:#d6402a15;border:1px solid #d6402a33;font-size:14px;margin-bottom:8px">⏰ ' + (isAr ? 'ركز أكثر هذا الأسبوع' : 'Try to focus more this week') + '</div>';
+      html += '</div>';
+      body.innerHTML = html;
+    });
+  }
+
+  // ── 6. Focus Timer (floating countdown) ──
+  let focusDur = 25 * 60, focusLeft = 0, focusRunning = false, focusPaused = false, focusTimer = null;
+  const FCIRC = 2 * Math.PI * 26;
+  const focusStore = JSON.parse(localStorage.getItem('waqt_focus') || '{"sessions":[],"total":0}');
+
+  function ffFmt(s) { const m = Math.floor(s / 60), ss = s % 60; return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0'); }
+  function ffPaint() {
+    const arc = document.getElementById('ff-arc');
+    const time = document.getElementById('ff-time');
+    if (!arc || !time) return;
+    const pct = focusDur > 0 ? (focusDur - focusLeft) / focusDur : 0;
+    arc.style.strokeDashoffset = FCIRC * (1 - pct);
+    time.textContent = ffFmt(focusLeft);
+  }
+  function ffStop(completed) {
+    clearInterval(focusTimer); focusRunning = false; focusPaused = false;
+    const el = document.getElementById('focus-float');
+    if (el) el.hidden = true;
+    if (completed) {
+      const mins = Math.round(focusDur / 60);
+      focusStore.sessions.push({ at: new Date().toISOString(), min: mins });
+      focusStore.total += mins;
+      localStorage.setItem('waqt_focus', JSON.stringify(focusStore));
+      if (window.toast) window.toast(_l() === 'ar' ? '🎉 انتهت جلسة التركيز!' : '🎉 Focus session complete!');
+    }
+  }
+  function ffTick() {
+    if (focusLeft <= 0) { ffStop(true); return; }
+    focusLeft--; ffPaint();
+  }
+  function startFocus(mins) {
+    if (focusRunning) return;
+    focusDur = mins * 60; focusLeft = focusDur; focusRunning = true; focusPaused = false;
+    const el = document.getElementById('focus-float');
+    if (el) el.hidden = false;
+    ffPaint();
+    focusTimer = setInterval(ffTick, 1000);
+  }
+
+  function openFocus() {
+    openModal('⏱️ ' + (_t('tool.focus.title') || 'Focus Timer'), body => {
+      const isAr = _l() === 'ar';
+      const today = new Date().toISOString().slice(0, 10);
+      const todaySess = focusStore.sessions.filter(s => s.at && s.at.startsWith(today)).length;
+      const totalMin = focusStore.sessions.reduce((a, s) => a + s.min, 0);
+
+      let html = '<p style="color:#8faad4;margin-bottom:16px">' + (isAr ? 'اختر مدة التركيز وابدأ. المؤقت يبقى ظاهراً أثناء دراستك.' : 'Pick a duration and start. The timer stays visible while you study.') + '</p>';
+      html += '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:20px">';
+      [25, 50, 90].forEach(m => {
+        html += '<button class="w3submit w3focus-preset" data-m="' + m + '" style="width:auto;padding:10px 24px">' + m + ' ' + (isAr ? 'دقيقة' : 'min') + '</button>';
+      });
+      html += '<button class="w3submit w3focus-preset" data-m="0" style="width:auto;padding:10px 24px;background:transparent;border:1.5px solid #20305f">' + (isAr ? 'مخصص' : 'Custom') + '</button>';
+      html += '</div>';
+      if (focusRunning) {
+        html += '<div style="text-align:center;padding:16px;border-radius:14px;background:#fd870215;border:1px solid #fd870233"><p style="color:var(--or);font-weight:600">' + (isAr ? '⏱️ المؤقت يعمل الآن: ' : '⏱️ Timer running: ') + ffFmt(focusLeft) + '</p></div>';
+      }
+      html += '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px">';
+      html += '<div style="text-align:center;padding:14px;border-radius:14px;background:#0c173680;border:1px solid #20305f"><b style="font-size:22px">' + todaySess + '</b><div style="font-size:12px;color:#8faad4;margin-top:4px">' + (isAr ? 'جلسات اليوم' : 'Sessions today') + '</div></div>';
+      html += '<div style="text-align:center;padding:14px;border-radius:14px;background:#0c173680;border:1px solid #20305f"><b style="font-size:22px">' + (totalMin >= 60 ? Math.floor(totalMin/60) + 'h' : totalMin + 'm') + '</b><div style="font-size:12px;color:#8faad4;margin-top:4px">' + (isAr ? 'إجمالي التركيز' : 'Total focus') + '</div></div>';
+      html += '</div>';
+      body.innerHTML = html;
+      body.querySelectorAll('.w3focus-preset').forEach(btn => {
+        btn.onclick = () => {
+          let m = +btn.dataset.m;
+          if (m === 0) { const c = prompt(isAr ? 'كم دقيقة؟' : 'How many minutes?', '30'); m = parseInt(c) || 25; }
+          startFocus(m);
+          closeModal();
+        };
+      });
+    });
+  }
+
+  // wire floating timer buttons
+  setTimeout(() => {
+    const pauseBtn = document.getElementById('ff-pause');
+    const stopBtn = document.getElementById('ff-stop');
+    if (pauseBtn) pauseBtn.onclick = () => {
+      if (focusPaused) { focusPaused = false; focusTimer = setInterval(ffTick, 1000); pauseBtn.textContent = '⏸'; }
+      else { focusPaused = true; clearInterval(focusTimer); pauseBtn.textContent = '▶'; }
+    };
+    if (stopBtn) stopBtn.onclick = () => ffStop(false);
+  }, 100);
+
+  // ── 7. Voice + File: injected into the agent composer ──
   function initAgentVoiceFile() {
     const composer = document.querySelector('#chatbox .composer');
     if (!composer || composer.querySelector('.w3composer-extra')) return;

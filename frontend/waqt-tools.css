@@ -110,6 +110,14 @@
 /* small voice button (coach follow-up) */
 .w3voice.w3voice-sm{width:42px;height:42px;font-size:18px;flex-shrink:0}
 
+/* quiz options */
+.w3quiz-opts{display:grid;gap:10px}
+.w3quiz-opt{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;border:1.5px solid #20305f;background:#0c173680;text-align:left;font:inherit;font-size:15px;color:#e9efff;cursor:pointer;transition:all .2s}
+.w3quiz-opt:hover:not(:disabled){border-color:#0a5cd0;background:#0a5cd015}
+.w3qlet{width:32px;height:32px;flex:none;border-radius:8px;background:#1e3060;display:grid;place-items:center;font-weight:700;font-size:14px}
+.w3quiz-opt.w3q-correct{border-color:#49d79e;background:#49d79e18}.w3quiz-opt.w3q-correct .w3qlet{background:#49d79e;color:#000}
+.w3quiz-opt.w3q-wrong{border-color:#d6402a;background:#d6402a18}.w3quiz-opt.w3q-wrong .w3qlet{background:#d6402a;color:#fff}
+
 @media(max-width:600px){
   .w3tools{grid-template-columns:1fr}
   .w3modal{width:100vw;max-height:100vh;border-radius:18px 18px 0 0}

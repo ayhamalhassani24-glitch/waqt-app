@@ -371,6 +371,53 @@ Return ONLY the JSON array, no explanation.`;
       } catch { return json(200, { classes: [] }); }
     }
 
+    if (path === 'quiz' && req.method === 'POST') {
+      const apiKey = agentApiKey();
+      if (!apiKey) return err(500, 'no_key', 'AI key missing');
+      const lang = body.lang || 'en';
+      const QUIZ_PROMPT = `You are a quiz generator for university students. Given study material, create a multiple-choice quiz.
+Return ONLY a JSON array of question objects. Each object must have:
+- "q": the question text (clear, specific)
+- "options": an array of exactly 4 answer choices (strings)
+- "correct": the index (0-3) of the correct option
+- "explanation": a brief explanation of why the correct answer is right (1-2 sentences)
+Generate 10-15 questions covering the key concepts, varying difficulty.${lang === 'ar' ? ' Write all text in Arabic.' : ''}
+Return ONLY the JSON array, no explanation.`;
+      const content = [];
+      if (body.image) {
+        content.push({ type: 'image', source: { type: 'base64', media_type: body.mediaType || 'image/jpeg', data: body.image } });
+        content.push({ type: 'text', text: 'Create a multiple-choice quiz from this material.' });
+      } else if (body.text) {
+        content.push({ type: 'text', text: 'Create a multiple-choice quiz from this material:\n\n' + String(body.text).slice(0, 12000) });
+      } else {
+        return err(400, 'empty', 'No content provided.');
+      }
+      const m = env('TT_MODEL', 'claude-haiku-5-5');
+      const payload = { model: m, max_tokens: 4000, system: QUIZ_PROMPT, messages: [{ role: 'user', content }] };
+      let r;
+      try {
+        r = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(120000)
+        });
+      } catch (fetchErr) {
+        return err(502, 'timeout', 'Request timed out.');
+      }
+      if (!r.ok) {
+        const errBody = await r.text().catch(() => '');
+        console.error('Quiz AI error', r.status, errBody);
+        return err(502, 'ai_error', `AI error (${r.status}). Try again.`);
+      }
+      const data = await r.json();
+      const raw = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+      try {
+        const match = raw.match(/\[[\s\S]*\]/);
+        return json(200, { questions: match ? JSON.parse(match[0]) : [] });
+      } catch { return json(200, { questions: [] }); }
+    }
+
     if (path === 'flashcards' && req.method === 'POST') {
       const apiKey = agentApiKey();
       if (!apiKey) return err(500, 'no_key', 'AI key missing');
