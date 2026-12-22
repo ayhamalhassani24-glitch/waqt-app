@@ -671,13 +671,16 @@
 
       html += '<h4 style="margin-top:20px;font-size:14px;color:#8faad4">' + (isAr ? 'خريطة الدراسة — آخر 4 أسابيع' : 'Study Heatmap — Last 4 Weeks') + '</h4>';
       html += '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px">';
-      const dayLabels = isAr ? ['ح','ن','ث','ر','خ','ج','س'] : ['M','T','W','T','F','S','S'];
-      dayLabels.forEach(d => { html += '<div style="text-align:center;font-size:10px;color:#8faad4">' + d + '</div>'; });
-      for (let i = 27; i >= 0; i--) {
-        const dt = new Date(); dt.setDate(dt.getDate() - i); dt.setHours(0,0,0,0);
-        const dk = dt.toISOString().slice(0, 10);
-        const mins = focus.sessions.filter(s => s.at && s.at.startsWith(dk)).reduce((a, s) => a + s.min, 0);
-        const bg = mins >= 120 ? '#0a5cd0' : mins >= 60 ? '#0a5cd099' : mins >= 25 ? '#0a5cd066' : mins > 0 ? '#0a5cd033' : '#0c173680';
+      const dayLabels = isAr ? ['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'] : ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      dayLabels.forEach(d => { html += '<div style="text-align:center;font-size:9px;color:#8faad4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + d + '</div>'; });
+      var heatStart = new Date(); heatStart.setDate(heatStart.getDate() - 27); heatStart.setHours(0,0,0,0);
+      var startDay = heatStart.getDay();
+      for (var pad = 0; pad < startDay; pad++) html += '<div></div>';
+      for (var i = 27; i >= 0; i--) {
+        var dt = new Date(); dt.setDate(dt.getDate() - i); dt.setHours(0,0,0,0);
+        var dk = dt.toISOString().slice(0, 10);
+        var mins = focus.sessions.filter(function(s) { return s.at && s.at.startsWith(dk); }).reduce(function(a, s) { return a + s.min; }, 0);
+        var bg = mins >= 120 ? '#0a5cd0' : mins >= 60 ? '#0a5cd099' : mins >= 25 ? '#0a5cd066' : mins > 0 ? '#0a5cd033' : '#0c173680';
         html += '<div style="aspect-ratio:1;border-radius:4px;background:' + bg + ';border:1px solid #20305f" title="' + dk + ': ' + mins + ' min"></div>';
       }
       html += '</div>';
