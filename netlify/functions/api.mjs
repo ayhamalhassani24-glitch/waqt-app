@@ -424,9 +424,12 @@ Return ONLY the JSON array, no explanation.`;
       const data = await r.json();
       const raw = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
       try {
-        const match = raw.match(/\[[\s\S]*\]/);
-        return json(200, { questions: match ? JSON.parse(match[0]) : [] });
-      } catch { return json(200, { questions: [] }); }
+        const cleaned = raw.replace(/```(?:json)?\s*/g, '').replace(/```\s*/g, '').trim();
+        const match = cleaned.match(/\[[\s\S]*\]/);
+        if (!match) { console.error('Quiz: no JSON array in response', raw.slice(0, 500)); return json(200, { questions: [] }); }
+        const questions = JSON.parse(match[0]);
+        return json(200, { questions });
+      } catch (e) { console.error('Quiz JSON parse error', e.message, raw.slice(0, 500)); return json(200, { questions: [] }); }
     }
 
     if (!user) return err(401, 'signed_out', 'Please log in to Waqt.');
