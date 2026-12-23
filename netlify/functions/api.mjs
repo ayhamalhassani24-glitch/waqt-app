@@ -391,7 +391,8 @@ Return ONLY a JSON array of question objects. Each object must have:
 - "correct": the index (0-3) of the correct option
 - "explanation": a brief explanation of why the correct answer is right (1-2 sentences)
 ${diffGuide}
-Generate 10-15 questions covering the key concepts.${lang === 'ar' ? ' Write all text in Arabic.' : ''}
+Generate 10-15 questions covering the key concepts.
+IMPORTANT: Distribute the correct answers evenly across all 4 options (indices 0, 1, 2, 3). Do NOT make all or most correct answers the same index. Each option index should be correct roughly the same number of times. Randomize which option is correct for each question.${lang === 'ar' ? ' Write all text in Arabic.' : ''}
 Return ONLY the JSON array, no explanation.`;
       const content = [];
       if (body.image) {
